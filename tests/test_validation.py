@@ -21,6 +21,12 @@ def test_full_dataset(tmp_path: Path) -> None:
     assert summary["verifier_agreement"]["accepted_agreed"] == summary["accepted"]
     assert summary["render_qa"]["accepted_passed"] == summary["accepted"]
     assert 0 <= summary["verifier_agreement"]["disagreed"] <= 5
+    cases = summary["verifier_agreement"]["disagreement_cases"]
+    assert len(cases) == summary["verifier_agreement"]["disagreed"]
+    assert {case["task_id"] for case in cases} == {
+        row["task_id"] for row in read_jsonl(out / "validation" / "rejections.jsonl")
+        if row["reason"] == "verifier_mismatch"
+    }
     tasks = read_jsonl(out / "tasks.jsonl")
     assert all(set(task["plot_ids"]) <= set(task["visible_labels"]) for task in tasks)
 

@@ -100,14 +100,14 @@ def _generate(config: Config, output: Path) -> dict:
             rejections.extend(Rejection(task.task_id, task.family, task.map_id, "outside_oversample")
                               for task in proposals if task.task_id not in sampled_ids)
     eligible = []
-    qa_passes = verified = mismatches = 0
+    qa_passes = verified = 0
+    disagreement_cases = []
     seen: set[tuple[str, str, str]] = set()
     for candidate in candidates:
         verifier, qa, symbols = evidence[candidate.map_id]
         answer, naive = verifier.recompute(candidate.model_dump(mode="json"))
         verification = answer == candidate.answer and naive == candidate.naive_answer
         verified += int(verification)
-        mismatches += int(not verification)
         reasons = [qa[key] for key in candidate.plot_ids if qa[key]]
         if candidate.is_north_probe and qa[candidate.naive_answer]:
             reasons.append(qa[candidate.naive_answer])
@@ -117,6 +117,12 @@ def _generate(config: Config, output: Path) -> dict:
         key = candidate.image_path, candidate.question, str(candidate.answer)
         if not verification:
             reason = "verifier_mismatch"
+            disagreement_cases.append({
+                "task_id": candidate.task_id, "map_id": candidate.map_id, "family": candidate.family,
+                "plot_ids": candidate.plot_ids, "generator_answer": candidate.answer,
+                "verifier_answer": answer, "generator_naive_answer": candidate.naive_answer,
+                "verifier_naive_answer": naive,
+            })
         elif reasons:
             reason = reasons[0]
         elif key in seen:
@@ -132,6 +138,7 @@ def _generate(config: Config, output: Path) -> dict:
     validation = output / "validation"
     rejection_path = validation / "rejections.jsonl"
     write_jsonl(rejection_path, (asdict(record) for record in rejections))
+    mismatches = len(disagreement_cases)
     if mismatches > len(candidates) * config.max_verifier_disagreement:
         failed = [record.task_id for record in rejections if record.reason == "verifier_mismatch"]
         raise ValueError(f"Independent verifier disagreed on {mismatches}/{len(candidates)} candidates: {failed}")
@@ -154,7 +161,8 @@ def _generate(config: Config, output: Path) -> dict:
         "oversampled": len(candidates), "accepted": len(final), "rejected": len(rejections),
         "rejected_by_reason": dict(Counter(record.reason for record in rejections)),
         "verifier_agreement": {"agreed": verified, "checked": len(candidates), "accepted_agreed": len(final),
-                               "rate": verified / len(candidates), "disagreed": mismatches},
+                               "rate": verified / len(candidates), "disagreed": mismatches,
+                               "disagreement_cases": disagreement_cases},
         "render_qa": {"passed": qa_passes, "checked": len(candidates), "rate": qa_passes / len(candidates),
                       "accepted_passed": len(final), "labelled_plots": visible_total, "plots": all_plots},
         "balance": balance, "dedupe": {"status": "pass", "minimum_hamming": minimum, "pairs": len(distances),

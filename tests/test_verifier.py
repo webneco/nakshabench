@@ -44,3 +44,14 @@ def test_verifier_imports() -> None:
             else:
                 continue
             assert imported <= sys.stdlib_module_names | {"numpy"}
+
+
+def test_road_frontage_grid_offset() -> None:
+    import numpy as np
+
+    from nakshabench.verifier.geometry import length, overlaps
+
+    plot = np.array([[[-47.86, 202.42], [-55.08, 166.82]]])
+    road = np.array([[[-55.08, 166.83], [-47.86, 202.43]]])
+    assert not overlaps(plot, road, 1e-8)
+    assert length(overlaps(plot, road, 0.01)) == pytest.approx(36.3149624)

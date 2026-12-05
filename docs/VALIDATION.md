@@ -51,3 +51,9 @@ On Linux with Python 3.12, a clean checkout in a path containing spaces installe
 The pinned requirements also resolved to binary wheels for 64-bit Windows on Python 3.12 and 3.13 using pip's target-platform download check.
 
 The supplied PowerShell 5.1 transcript records a successful native Windows offline run with Python 3.12.10. It generated 36 maps and 180 tasks, passed determinism, and scored the oracle 180/180 and random baseline 36/180. The transcript predates the expanded direction sample. Native Windows pytest is still pending. The connected Linux checkout passed all 25 baseline tests.
+
+## Worked verifier example
+
+The only disputed proposal in the recorded sample is `map-034-d815e4bb-road_access-919`, which asks whether plot 919 touches a road. Literal polygon-boundary intersection gives 0 m of shared frontage and the generator answers `no`. The independent verifier answers `yes` after projecting 36.315 m of nearly coincident frontage within its 0.01 m tolerance.
+
+The plot segment runs from `(-47.86, 202.42)` to `(-55.08, 166.82)` and the matching road segment runs from `(-47.86, 202.43)` to `(-55.08, 166.83)`. Their perpendicular separation is about 0.002 m. The edges have no common line, and their separation is below a rendered pixel. This is a near-contact ambiguity at the scene precision. The proposal stays rejected, and both answers appear under `verifier_agreement.disagreement_cases` in the validation summary.
