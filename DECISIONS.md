@@ -24,3 +24,4 @@
 - Skip the optional CI workflow. The offline suite and fresh-checkout run are the verification gates for this submission.
 - Run the fresh checkout against empty result directories so bundled response caches cannot satisfy the offline verification.
 - Limit pytest discovery to the repository test directory so nested verification checkouts do not duplicate test modules.
+- Select Python 3.12 explicitly in setup and use wheel-only dependency installation so newer launcher defaults cannot trigger native builds of the frozen pins.

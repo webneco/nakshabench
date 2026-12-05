@@ -57,9 +57,12 @@ Analytical chance predicts 39.81 correct answers. The offline draw produced 36 (
 ## Reproduce in Windows PowerShell
 
 ```powershell
-py -3 -m venv ".venv"
-& ".\.venv\Scripts\python.exe" -m pip install -r "requirements.txt"
-& ".\.venv\Scripts\python.exe" -m pip install -e .
-& ".\.venv\Scripts\nakshabench.exe" all --models mock
-& ".\.venv\Scripts\python.exe" -m pytest -q
+py -3.12 -m venv ".venv312"
+if ($LASTEXITCODE -ne 0) { throw "Python 3.12 is required." }
+& ".\.venv312\Scripts\python.exe" -m pip install --only-binary=:all: -r "requirements.txt"
+if ($LASTEXITCODE -ne 0) { throw "Wheel installation failed." }
+& ".\.venv312\Scripts\python.exe" -m pip install --no-deps -e "."
+if ($LASTEXITCODE -ne 0) { throw "Package installation failed." }
+& ".\.venv312\Scripts\nakshabench.exe" all --models mock
+& ".\.venv312\Scripts\python.exe" -m pytest -q
 ```

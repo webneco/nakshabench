@@ -459,9 +459,12 @@ footer{border-top:1px solid #d8cfba;font-size:.9rem}
     &quot;rate&quot;: 0.9981481481481481
   }
 }</pre></details></section>
-<section id="reproduce"><h2>Reproduce in Windows PowerShell</h2><pre><code>py -3 -m venv &quot;.venv&quot;
-&amp; &quot;.\.venv\Scripts\python.exe&quot; -m pip install -r &quot;requirements.txt&quot;
-&amp; &quot;.\.venv\Scripts\python.exe&quot; -m pip install -e .
-&amp; &quot;.\.venv\Scripts\nakshabench.exe&quot; all --models mock
-&amp; &quot;.\.venv\Scripts\python.exe&quot; -m pytest -q</code></pre></section>
+<section id="reproduce"><h2>Reproduce in Windows PowerShell</h2><pre><code>py -3.12 -m venv &quot;.venv312&quot;
+if ($LASTEXITCODE -ne 0) { throw &quot;Python 3.12 is required.&quot; }
+&amp; &quot;.\.venv312\Scripts\python.exe&quot; -m pip install --only-binary=:all: -r &quot;requirements.txt&quot;
+if ($LASTEXITCODE -ne 0) { throw &quot;Wheel installation failed.&quot; }
+&amp; &quot;.\.venv312\Scripts\python.exe&quot; -m pip install --no-deps -e &quot;.&quot;
+if ($LASTEXITCODE -ne 0) { throw &quot;Package installation failed.&quot; }
+&amp; &quot;.\.venv312\Scripts\nakshabench.exe&quot; all --models mock
+&amp; &quot;.\.venv312\Scripts\python.exe&quot; -m pytest -q</code></pre></section>
 </main><footer>Geometry-verified tasks on synthetic cadastral survey sheets.</footer></body></html>

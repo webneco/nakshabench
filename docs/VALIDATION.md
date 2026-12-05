@@ -47,3 +47,5 @@ The `outside_oversample` rows were geometry-eligible proposals outside the cappe
 ## Fresh checkout
 
 On Linux with Python 3.12, a clean checkout in a path containing spaces installed the pinned requirements and ran the complete offline pipeline into empty directories. The regenerated dataset manifest and Markdown report matched the committed copies byte for byte. All 25 tests passed. Native Windows execution and live provider accuracy remain unverified.
+
+The pinned requirements also resolved to binary wheels for 64-bit Windows on Python 3.12 and 3.13 using pip's target-platform download check.

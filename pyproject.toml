@@ -6,13 +6,17 @@ build-backend = "setuptools.build_meta"
 name = "nakshabench"
 version = "1.0.0"
 description = "Deterministic synthetic cadastral map benchmark"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.14"
+dynamic = ["dependencies"]
 
 [project.scripts]
 nakshabench = "nakshabench.cli:app"
 
 [tool.setuptools.packages.find]
 include = ["nakshabench*"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
 
 [tool.setuptools.data-files]
 "share/nakshabench/config" = ["config/default.yaml"]

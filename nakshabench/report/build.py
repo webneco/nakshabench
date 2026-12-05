@@ -18,11 +18,14 @@ from nakshabench.schemas import Result, Task
 from nakshabench.tasks.sampler import levels
 
 HEADERS = ("Model or baseline", "Accuracy (95% Wilson CI)", "Best family", "Worst family", "Ignored north")
-REPRODUCE = r'''py -3 -m venv ".venv"
-& ".\.venv\Scripts\python.exe" -m pip install -r "requirements.txt"
-& ".\.venv\Scripts\python.exe" -m pip install -e .
-& ".\.venv\Scripts\nakshabench.exe" all --models mock
-& ".\.venv\Scripts\python.exe" -m pytest -q'''
+REPRODUCE = r'''py -3.12 -m venv ".venv312"
+if ($LASTEXITCODE -ne 0) { throw "Python 3.12 is required." }
+& ".\.venv312\Scripts\python.exe" -m pip install --only-binary=:all: -r "requirements.txt"
+if ($LASTEXITCODE -ne 0) { throw "Wheel installation failed." }
+& ".\.venv312\Scripts\python.exe" -m pip install --no-deps -e "."
+if ($LASTEXITCODE -ne 0) { throw "Package installation failed." }
+& ".\.venv312\Scripts\nakshabench.exe" all --models mock
+& ".\.venv312\Scripts\python.exe" -m pytest -q'''
 
 STYLE = """
 :root{background:#f3eedf;color:#25382c;font-family:system-ui,sans-serif;scroll-behavior:smooth}

@@ -12,17 +12,22 @@ A scanned village map may be the visual index to a land record in India. Locatin
 
 ## Quickstart
 
-Use Python 3.11 or newer. The pinned build was verified on Python 3.12.
+The pinned dependencies support Python 3.11 through 3.13. The commands below use Python 3.12, which ran the full suite on Linux.
 
 **Windows PowerShell**
 
+Run `py -0p` to list installed interpreters. If Python 3.12 is missing, install it with `winget install --id Python.Python.3.12 --exact --architecture x64`. The Windows setup uses a separate environment named `.venv312`.
+
 ```powershell
 Set-Location -LiteralPath "E:\Webneco Apps\nakshabench"
-py -3 -m venv ".venv"
-& ".\.venv\Scripts\python.exe" -m pip install -r "requirements.txt"
-& ".\.venv\Scripts\python.exe" -m pip install -e "."
-& ".\.venv\Scripts\nakshabench.exe" all --models mock
-& ".\.venv\Scripts\python.exe" -m pytest -q
+py -3.12 -m venv ".venv312"
+if ($LASTEXITCODE -ne 0) { throw "Python 3.12 is required." }
+& ".\.venv312\Scripts\python.exe" -m pip install --only-binary=:all: -r "requirements.txt"
+if ($LASTEXITCODE -ne 0) { throw "Wheel installation failed." }
+& ".\.venv312\Scripts\python.exe" -m pip install --no-deps -e "."
+if ($LASTEXITCODE -ne 0) { throw "Package installation failed." }
+& ".\.venv312\Scripts\nakshabench.exe" all --models mock
+& ".\.venv312\Scripts\python.exe" -m pytest -q
 ```
 
 The equivalent setup script is `& ".\scripts\run_all.ps1" --models mock`.
@@ -31,9 +36,9 @@ The equivalent setup script is `& ".\scripts\run_all.ps1" --models mock`.
 
 ```bash
 cd "/path/to/nakshabench"
-python3 -m venv ".venv"
-"./.venv/bin/python" -m pip install -r "requirements.txt"
-"./.venv/bin/python" -m pip install -e "."
+python3.12 -m venv ".venv"
+"./.venv/bin/python" -m pip install --only-binary=:all: -r "requirements.txt"
+"./.venv/bin/python" -m pip install --no-deps -e "."
 "./.venv/bin/nakshabench" all --models mock
 "./.venv/bin/python" -m pytest -q
 ```
