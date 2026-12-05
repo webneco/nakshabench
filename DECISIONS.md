@@ -6,3 +6,5 @@
 - Choose symbol hosts with enough interior clearance for a separately drawn plot number and symbol.
 - Dissolve the snapped land and road partition to recover the village outline with the same boundary nodes as its plots.
 - Measure the font tiers by rendered numeral height. Keep text upright through rotation, and distinguish blocks with muted fills and boxed letters.
+- Count only single-piece straight shared edges for scale tasks, with centimetre tolerance for an intermediate snapped node.
+- Require every counted neighbour or block member to have a label. An unlabelled shape could otherwise be mistaken for a road fragment.
