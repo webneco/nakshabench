@@ -1,6 +1,9 @@
 from pathlib import Path
 
-from nakshabench.config import load_config
+import pytest
+
+from nakshabench.config import Config, load_config
+from nakshabench.generate import pipeline
 from nakshabench.generate.pipeline import generate, validate
 from nakshabench.io import read_jsonl
 
@@ -19,3 +22,22 @@ def test_full_dataset(tmp_path: Path) -> None:
     assert 0 <= summary["verifier_agreement"]["disagreed"] <= 5
     tasks = read_jsonl(out / "tasks.jsonl")
     assert all(set(task["plot_ids"]) <= set(task["visible_labels"]) for task in tasks)
+
+
+def test_generation_preserves_previous_dataset_on_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    out = tmp_path / "published"
+    out.mkdir()
+    previous = out / "tasks.jsonl"
+    previous.write_text("previous\n", encoding="utf-8")
+
+    def fail(_config: Config, staged: Path) -> dict:
+        staged.mkdir()
+        (staged / "tasks.jsonl").write_text("partial\n", encoding="utf-8")
+        raise RuntimeError("simulated validation failure")
+
+    monkeypatch.setattr(pipeline, "_generate", fail)
+    with pytest.raises(RuntimeError, match="simulated validation failure"):
+        pipeline.generate(load_config(), out)
+    assert previous.read_text(encoding="utf-8") == "previous\n"

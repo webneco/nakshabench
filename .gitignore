@@ -11,3 +11,5 @@ runs/
 candidate_pool*
 
 .evaluation.lock
+data/run_info.json
+reports/human_audit.html

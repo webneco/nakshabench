@@ -1,0 +1,85 @@
+# NakshaBench
+
+NakshaBench generates fictional village cadastral maps and visual questions with exact, geometry-derived answers.<br>
+An independent verifier and pixel-level quality gates check every accepted question.<br>
+The evaluation measures where multimodal models struggle with map literacy, Devanagari numerals, and rotated north.
+
+Built for the Innodata AI Hackathon 2026, Challenge 02, Visual Task Factory.
+
+## Why cadastral maps
+
+A scanned village map may be the visual index to a land record in India. Locating plot numbers, following road frontage, and interpreting a north arrow are everyday map-reading tasks that digitisation systems need to handle. NakshaBench isolates those tasks with known answers and controlled scan variation. It uses fictional maps and carries no ownership or legal claim.
+
+## Quickstart
+
+Use Python 3.11 or newer. The pinned build was verified on Python 3.12.
+
+**Windows PowerShell**
+
+```powershell
+Set-Location -LiteralPath "E:\Webneco Apps\nakshabench"
+py -3 -m venv ".venv"
+& ".\.venv\Scripts\python.exe" -m pip install -r "requirements.txt"
+& ".\.venv\Scripts\python.exe" -m pip install -e "."
+& ".\.venv\Scripts\nakshabench.exe" all --models mock
+& ".\.venv\Scripts\python.exe" -m pytest -q
+```
+
+The equivalent setup script is `& ".\scripts\run_all.ps1" --models mock`.
+
+**macOS and Linux**
+
+```bash
+cd "/path/to/nakshabench"
+python3 -m venv ".venv"
+"./.venv/bin/python" -m pip install -r "requirements.txt"
+"./.venv/bin/python" -m pip install -e "."
+"./.venv/bin/nakshabench" all --models mock
+"./.venv/bin/python" -m pytest -q
+```
+
+The equivalent setup script is `bash "./scripts/run_all.sh" --models mock`. Open [report.html](reports/report.html) in a browser after the run.
+
+For live evaluation, add exact model IDs under `models` in [config/default.yaml](config/default.yaml) and set the matching provider keys in your process environment. The supported variable names appear in [.env.example](.env.example). Run `nakshabench all --models all`. The pipeline selects configured, keyed models, uses one selected model for the blind baseline, and falls back to offline adapters when no provider is configured. Set `blind_model` to choose which available model runs question-only. Each real model shares its call cap across retries and both modes within the same result directory.
+
+## CLI
+
+| Command | Purpose |
+| --- | --- |
+| `nakshabench generate --seed 20261206 --out "data"` | Generate maps, scene JSON, rendered evidence, tasks, and the manifest. |
+| `nakshabench validate --out "data" --repeat` | Check the ledger and independently reproduce the manifest. |
+| `nakshabench evaluate --models all --tasks "data/tasks.jsonl"` | Run all available models or use `--models mock` for offline adapters. |
+| `nakshabench baselines` | Calculate analytical chance, score the random and majority references, and run an available blind model. |
+| `nakshabench audit --n 30` | Build `reports/human_audit.html` with embedded maps. |
+| `nakshabench audit-score "nakshabench-audit-answers.json"` | Save scored human answers to `validation/human_audit.json`. |
+| `nakshabench report` | Rebuild the HTML report and Markdown summary from recorded results. |
+| `nakshabench all --models mock` | Run offline generation, repeat validation, evaluation, baselines, audit preparation, and reporting. |
+
+## Headline results
+
+<!-- results:start -->
+| Model or baseline | Accuracy (95% Wilson CI) | Best family | Worst family | Ignored north |
+| --- | --- | --- | --- | --- |
+| Oracle (offline key check) | 100.0% (97.9% to 100.0%) | All tied (100.0%) | All tied (100.0%) | 0/6 (0.0%) |
+| Random (offline draw) | 20.0% (14.8% to 26.4%) | area_compare, road_access (46.2%) | label_symbol (0.0%) | 1/6 (16.7%) |
+| Random (analytical) | 22.1% expected |  |  |  |
+| Family majority (in-sample) | 21.7% (16.3% to 28.2%) | road_access (50.0%) | label_symbol (3.8%) |  |
+| Blind (question only) | Pending |  |  |  |
+| Human audit | Pending |  |  |  |
+
+These rows come from the latest recorded benchmark report.
+<!-- results:end -->
+
+## Repository map
+
+| Location | Contents |
+| --- | --- |
+| `nakshabench/generate/`, `render/`, `tasks/` | Scene construction, scan simulation, task families, and sampling. |
+| `nakshabench/verifier/`, `qa/` | Independent geometry and render, leakage, and deduplication checks. |
+| `nakshabench/evaluate/`, `audit/`, `report/` | Providers, baselines, human audit, and portable findings. |
+| `data/`, `validation/` | Frozen benchmark, SHA-256 manifest, rejection ledger, and validation results. |
+| `results/`, `reports/` | Offline evaluation traces and benchmark report. |
+| [samples/](samples/README.md) | Ten maps, their questions, and recorded answers. |
+| [docs/](docs/TECHNICAL.md) | Technical summary, validation evidence, judging rubric, and demo script. |
+
+The code and synthetic dataset are released under the [MIT License](LICENSE). The bundled Noto fonts carry their own [SIL Open Font Licenses](fonts/LICENSES).

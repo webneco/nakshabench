@@ -1,0 +1,125 @@
+"""Refresh the submission documentation and curated evidence from a full run."""
+from collections import Counter, defaultdict
+from pathlib import Path
+from shutil import copyfile
+
+from nakshabench.io import read_json, read_jsonl, write_json
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def refresh_readme(summary: str) -> None:
+    lines = summary.splitlines()
+    table_start = next(index for index, line in enumerate(lines) if line.startswith("| Model or baseline"))
+    table_end = next(index for index in range(table_start, len(lines)) if not lines[index].startswith("|"))
+    path = ROOT / "README.md"
+    readme = path.read_text(encoding="utf-8")
+    start, payload = readme.split("<!-- results:start -->", maxsplit=1)
+    _, end = payload.split("<!-- results:end -->", maxsplit=1)
+    note = "These rows come from the latest recorded benchmark report."
+    path.write_text(start + "<!-- results:start -->\n" + "\n".join(lines[table_start:table_end])
+                    + "\n\n" + note + "\n<!-- results:end -->" + end, encoding="utf-8", newline="\n")
+
+
+def refresh_validation(summary: dict) -> None:
+    agreement = summary["verifier_agreement"]
+    render = summary["render_qa"]
+    balance = summary["balance"]
+    dedupe = summary["dedupe"]
+    deterministic = summary["determinism"]
+    text = f"""# Validation evidence
+
+The master seed is {summary['seed']}. The frozen benchmark contains **{summary['accepted']} tasks across {summary['maps']} maps**.
+
+| Check | Observed result |
+| --- | --- |
+| Proposal ledger | {summary['candidates']} total, {summary['accepted']} accepted, {summary['rejected']} rejected. |
+| Oversampled verifier and QA pool | {summary['oversampled']} proposals. |
+| Independent verifier | {agreement['agreed']}/{agreement['checked']} in the checked pool and {agreement['accepted_agreed']}/{summary['accepted']} accepted. |
+| Pixel QA | {render['passed']}/{render['checked']} in the checked pool and {render['accepted_passed']}/{summary['accepted']} accepted. |
+| Rendered labels | {render['labelled_plots']}/{render['plots']} plots have labels. |
+| Byte-for-byte regeneration | {deterministic['status']}, {deterministic.get('matching_files', 0)} matching files. |
+| Image deduplication | {dedupe['status']}, {dedupe['pairs']} pairs, minimum {dedupe['minimum_hamming']} Hamming bits. |
+| Accepted duplicate tasks | {dedupe['duplicate_accepted_tasks']}. |
+| Road-access yes rate | {balance['road_yes_rate']:.1%}, with equal yes/no counts in each six-map batch. |
+| Area comparison first-listed rate | {balance['area_first_rate']:.1%}. |
+| Scale choice counts | {', '.join(f'{letter}={count}' for letter, count in balance['scale_letters'].items())}. |
+| Pearson correlation of label with area | {balance['plot_label_area_pearson_r']:.4f}. |
+| Rotated direction questions | {balance['direction_rotated_rate']:.1%}, with {balance['direction_distinct_naive']} distinct page-up alternatives. |
+
+Each accepted answer has two independent geometric computations. The second reads the saved JSON and uses shoelace moments, collinear segment overlap, and point-in-polygon tests with no GEOS, SciPy, or generator import. It rejects a disagreement even when the disagreement concerns eligibility rather than the answer itself.
+
+The render check uses supersampled label boxes, polygon margins, visible numeral height, non-empty pre-scan text, and symbol containment. Questions with unreadable plot numbers are rejected. Render metadata is saved for inspection.
+
+The manifest covers rendered PNGs, scene JSON, render metadata, accepted tasks, and the validation ledger. The environment and timestamp file is outside the comparison. The manifest itself does not hash itself. Byte stability was tested in repeat runs on the same Linux environment.
+
+## Rejections
+
+| Reason | Count |
+| --- | ---: |
+"""
+    text += "".join(f"| `{name}` | {count} |\n" for name, count in summary["rejected_by_reason"].items())
+    text += ("\nThe `outside_oversample` rows were geometry-eligible proposals outside the capped checking pool. "
+             "The `stratified_not_selected` rows passed checking and were omitted to meet family and difficulty quotas. "
+             "The [full validation record](../validation/validation_summary.json) includes coverage tables, integer histograms, and per-map perceptual hashes.\n")
+    (ROOT / "docs" / "VALIDATION.md").write_text(text, encoding="utf-8", newline="\n")
+
+
+def curate_samples() -> None:
+    tasks = read_jsonl(ROOT / "data" / "tasks.jsonl")
+    index = read_json(ROOT / "results" / "index.json")
+    by_map: dict[str, list[dict]] = defaultdict(list)
+    for task in tasks:
+        by_map[task["map_id"]].append(task)
+    all_results = {}
+    for name, record in index["models"].items():
+        all_results[name] = {row["task_id"]: row for row in read_jsonl(ROOT / "results" / record["file"])}
+    remaining = set(by_map)
+    used: Counter = Counter()
+    chosen = []
+    while len(chosen) < 10 and remaining:
+        def score(map_id: str) -> tuple[float, str]:
+            tasks_here = by_map[map_id]
+            knobs = tasks_here[0]["knobs"]
+            traits = list(knobs.items()) + [("family", family) for family in {task["family"] for task in tasks_here}]
+            return sum(1 / (used[trait] + 1) for trait in traits), map_id
+
+        map_id = max(remaining, key=score)
+        remaining.remove(map_id)
+        chosen.append(map_id)
+        used.update(by_map[map_id][0]["knobs"].items())
+        used.update(("family", task["family"]) for task in by_map[map_id])
+
+    root = ROOT / "samples"
+    model_names = ", ".join(all_results)
+    rows = ["# NakshaBench sample index", "",
+            f"Each sample includes a map and its accepted tasks with responses and correctness for {model_names}.", "",
+            "| Map | Plots / labels | Rotation | Scan | Script | Tasks and answers |",
+            "| --- | --- | --- | ---: | --- | --- |"]
+    for map_id in sorted(chosen):
+        tasks_here = by_map[map_id]
+        first = tasks_here[0]
+        scene = read_json(ROOT / "data" / first["scene_path"])
+        directory = root / map_id
+        directory.mkdir(parents=True, exist_ok=True)
+        copyfile(ROOT / "data" / first["image_path"], directory / "map.png")
+        records = [{"task": task, "model_responses": {name: responses[task["task_id"]]
+                                                      for name, responses in all_results.items()}}
+                   for task in tasks_here]
+        write_json(directory / "tasks.json", {"map_id": map_id, "scene_name": scene["name"], "records": records})
+        knobs = first["knobs"]
+        rows.append(f"| [{scene['name']}]({map_id}/map.png) | {knobs['plot_count_tier']} / {knobs['label_px_tier']} | "
+                    f"{knobs['rotation']} | {knobs['degradation']} | {knobs['script']} | "
+                    f"[{len(tasks_here)} tasks]({map_id}/tasks.json) |")
+    rows += ["", "Six renderer smoke outputs also appear in [preview/](preview/).", ""]
+    (root / "README.md").write_text("\n".join(rows), encoding="utf-8", newline="\n")
+
+
+def main() -> None:
+    refresh_readme((ROOT / "reports" / "summary.md").read_text(encoding="utf-8"))
+    refresh_validation(read_json(ROOT / "validation" / "validation_summary.json"))
+    curate_samples()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,5 +1,13 @@
 """NakshaBench command line."""
+from hashlib import sha256
+from pathlib import Path
+from shutil import copyfile
+
 import typer
+
+from nakshabench.config import DEFAULT_CONFIG, load_config
+from nakshabench.generate.pipeline import generate as generate_dataset, validate as validate_dataset
+from nakshabench.io import read_json, write_json
 
 app = typer.Typer(no_args_is_help=True, pretty_exceptions_show_locals=False, help="Generate and evaluate synthetic cadastral maps.")
 
@@ -7,12 +15,6 @@ app = typer.Typer(no_args_is_help=True, pretty_exceptions_show_locals=False, hel
 @app.callback()
 def main() -> None:
     """NakshaBench benchmark tools."""
-
-
-from pathlib import Path
-
-from nakshabench.config import DEFAULT_CONFIG, load_config
-from nakshabench.generate.pipeline import generate as generate_dataset, validate as validate_dataset
 
 
 @app.command()
@@ -28,7 +30,10 @@ def generate(seed: int | None = None, out: Path = Path("data"), config: Path = D
 def validate(out: Path = Path("data"), config: Path = DEFAULT_CONFIG, repeat: bool = False,
              seed: int | None = None) -> None:
     """Validate the dataset manifest and optionally regenerate it independently."""
-    summary = validate_dataset(out, load_config(config, seed=seed), repeat)
+    previous = read_json(out / "validation" / "validation_summary.json")
+    settings = load_config(config, seed=seed if seed is not None else previous["seed"],
+                           n_maps=previous["maps"], n_tasks=previous["accepted"])
+    summary = validate_dataset(out, settings, repeat)
     typer.echo(f'Validated {summary["accepted"]} tasks. Determinism: {summary["determinism"]["status"]}.')
 
 
@@ -83,3 +88,42 @@ def report(tasks: Path = Path("data/tasks.jsonl"), results: Path = Path("results
 
     build_report(tasks, results, validation, out, load_config(config))
     typer.echo(f"Report and summary written to {out}")
+
+
+@app.command("all")
+def run_all(models: str = "all", out: Path = Path("data"), results: Path = Path("results"),
+            validation: Path = Path("validation"), reports: Path = Path("reports"),
+            config: Path = DEFAULT_CONFIG, seed: int | None = None, maps: int | None = None,
+            tasks: int | None = None, repeat: bool = True) -> None:
+    """Generate, verify, evaluate and report in one command."""
+    from nakshabench.audit.human import build_audit
+    from nakshabench.evaluate.baselines import run_baselines
+    from nakshabench.evaluate.runner import run_evaluation, selected_models
+    from nakshabench.report.build import build_report
+
+    settings = load_config(config, seed=seed, n_maps=maps, n_tasks=tasks)
+    chosen = selected_models(settings, models)
+    assets = out / "tasks.jsonl"
+    typer.echo(f"Generating {settings.n_maps} maps and {settings.n_tasks} accepted tasks")
+    generate_dataset(settings, out)
+    typer.echo("Validating dataset and checking reproducibility" if repeat else "Validating dataset")
+    summary = validate_dataset(out, settings, repeat)
+    validation.mkdir(parents=True, exist_ok=True)
+    for filename in ("validation_summary.json", "rejections.jsonl"):
+        source = out / "validation" / filename
+        target = validation / filename
+        if source.resolve() != target.resolve():
+            copyfile(source, target)
+    human_path = validation / "human_audit.json"
+    if not human_path.exists():
+        write_json(human_path, {"status": "pending", "tasks_sha256": sha256(assets.read_bytes()).hexdigest()})
+    typer.echo("Evaluating " + ", ".join(model.display_name for model in chosen))
+    index = run_evaluation(assets, results, settings, chosen)
+    reference = run_baselines(assets, results, settings, blind=any(model.provider != "offline" for model in chosen))
+    build_audit(assets, reports / "human_audit.html", min(30, summary["accepted"]), settings.seed)
+    build_report(assets, results, validation, reports, settings)
+    typer.echo(f'{summary["accepted"]} accepted. Determinism: {summary["determinism"]["status"]}. '
+               f'Blind: {reference["blind"]["status"]}.')
+    for name, measure in index["models"].items():
+        typer.echo(f'{name}: {measure["correct"]}/{measure["total"]}')
+    typer.echo(f"Report: {reports / 'report.html'}")

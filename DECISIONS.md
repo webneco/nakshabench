@@ -19,3 +19,6 @@
 - Use displayed plot labels as chance support for symbol and direction questions. Use the two named plots for area comparison and the configured integer ranges for count questions.
 - Bind audit exports to the task file hash and show a balanced family selection with embedded maps. Keep the answer key out of the audit HTML.
 - Report ignored-north rates over direction tasks with a distinct page-up answer. Label offline failure examples explicitly while live model responses are pending.
+- Publish a newly generated dataset only after the staged run passes its quality gates, so a failed generation preserves the prior dataset.
+- Keep the human audit HTML reproducible on demand. The repository tracks the audit status and the answer-key-free builder.
+- Skip the optional CI workflow. The offline suite and fresh-checkout run are the verification gates for this submission.

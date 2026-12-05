@@ -1,0 +1,776 @@
+{
+  "map_id": "map-014",
+  "records": [
+    {
+      "model_responses": {
+        "oracle": {
+          "cached": false,
+          "correct": true,
+          "error": null,
+          "error_type": null,
+          "input_tokens": null,
+          "latency_ms": 0.3234680000332446,
+          "model_id": "oracle",
+          "output_tokens": null,
+          "parsed_answer": 4,
+          "prompt_version": "v1",
+          "provider": "offline",
+          "raw_response": "ANSWER: 4",
+          "task_id": "map-014-902a95c3-adjacency_count-88"
+        },
+        "random": {
+          "cached": true,
+          "correct": false,
+          "error": null,
+          "error_type": "other",
+          "input_tokens": null,
+          "latency_ms": 0.4670360001455265,
+          "model_id": "random",
+          "output_tokens": null,
+          "parsed_answer": 2,
+          "prompt_version": "v1",
+          "provider": "offline",
+          "raw_response": "ANSWER: 2",
+          "task_id": "map-014-902a95c3-adjacency_count-88"
+        }
+      },
+      "task": {
+        "answer": 4,
+        "answer_type": "integer",
+        "checks": {
+          "generator_ambiguity": true,
+          "independent_verifier": true,
+          "label_presence": true,
+          "render_qa": true,
+          "unique": true
+        },
+        "choices": null,
+        "difficulty_score": 0.4,
+        "family": "adjacency_count",
+        "generator_version": "1.0",
+        "image_path": "images/map-014.png",
+        "knobs": {
+          "degradation": 3,
+          "label_px_tier": "large",
+          "plot_count_tier": "easy",
+          "rotation": "rotated",
+          "script": "latin"
+        },
+        "map_id": "map-014",
+        "naive_answer": null,
+        "plot_ids": [
+          88,
+          183,
+          308,
+          353,
+          784
+        ],
+        "question": "How many other plots share a boundary with plot 88? Reply with only a whole number.",
+        "scene_path": "scenes/map-014.json",
+        "seed": 2418709955,
+        "target": null,
+        "task_id": "map-014-902a95c3-adjacency_count-88",
+        "tolerance": null,
+        "visible_labels": [
+          84,
+          88,
+          109,
+          152,
+          183,
+          308,
+          353,
+          534,
+          656,
+          672,
+          775,
+          784,
+          983
+        ]
+      }
+    },
+    {
+      "model_responses": {
+        "oracle": {
+          "cached": false,
+          "correct": true,
+          "error": null,
+          "error_type": null,
+          "input_tokens": null,
+          "latency_ms": 0.24562099997638143,
+          "model_id": "oracle",
+          "output_tokens": null,
+          "parsed_answer": 88,
+          "prompt_version": "v1",
+          "provider": "offline",
+          "raw_response": "ANSWER: 88",
+          "task_id": "map-014-902a95c3-area_compare-88-152"
+        },
+        "random": {
+          "cached": true,
+          "correct": true,
+          "error": null,
+          "error_type": null,
+          "input_tokens": null,
+          "latency_ms": 0.4621080001925293,
+          "model_id": "random",
+          "output_tokens": null,
+          "parsed_answer": 88,
+          "prompt_version": "v1",
+          "provider": "offline",
+          "raw_response": "ANSWER: 88",
+          "task_id": "map-014-902a95c3-area_compare-88-152"
+        }
+      },
+      "task": {
+        "answer": 88,
+        "answer_type": "plot_id",
+        "checks": {
+          "generator_ambiguity": true,
+          "independent_verifier": true,
+          "label_presence": true,
+          "render_qa": true,
+          "unique": true
+        },
+        "choices": null,
+        "difficulty_score": 0.4,
+        "family": "area_compare",
+        "generator_version": "1.0",
+        "image_path": "images/map-014.png",
+        "knobs": {
+          "degradation": 3,
+          "label_px_tier": "large",
+          "plot_count_tier": "easy",
+          "rotation": "rotated",
+          "script": "latin"
+        },
+        "map_id": "map-014",
+        "naive_answer": null,
+        "plot_ids": [
+          88,
+          152
+        ],
+        "question": "Which plot has the larger area, plot 88 or plot 152? Reply with only the plot number.",
+        "scene_path": "scenes/map-014.json",
+        "seed": 2418709955,
+        "target": null,
+        "task_id": "map-014-902a95c3-area_compare-88-152",
+        "tolerance": null,
+        "visible_labels": [
+          84,
+          88,
+          109,
+          152,
+          183,
+          308,
+          353,
+          534,
+          656,
+          672,
+          775,
+          784,
+          983
+        ]
+      }
+    },
+    {
+      "model_responses": {
+        "oracle": {
+          "cached": false,
+          "correct": true,
+          "error": null,
+          "error_type": null,
+          "input_tokens": null,
+          "latency_ms": 0.1951750000444008,
+          "model_id": "oracle",
+          "output_tokens": null,
+          "parsed_answer": 88,
+          "prompt_version": "v1",
+          "provider": "offline",
+          "raw_response": "ANSWER: 88",
+          "task_id": "map-014-902a95c3-area_compare-88-775"
+        },
+        "random": {
+          "cached": true,
+          "correct": false,
+          "error": null,
+          "error_type": "other",
+          "input_tokens": null,
+          "latency_ms": 0.2438579999761714,
+          "model_id": "random",
+          "output_tokens": null,
+          "parsed_answer": 775,
+          "prompt_version": "v1",
+          "provider": "offline",
+          "raw_response": "ANSWER: 775",
+          "task_id": "map-014-902a95c3-area_compare-88-775"
+        }
+      },
+      "task": {
+        "answer": 88,
+        "answer_type": "plot_id",
+        "checks": {
+          "generator_ambiguity": true,
+          "independent_verifier": true,
+          "label_presence": true,
+          "render_qa": true,
+          "unique": true
+        },
+        "choices": null,
+        "difficulty_score": 0.4,
+        "family": "area_compare",
+        "generator_version": "1.0",
+        "image_path": "images/map-014.png",
+        "knobs": {
+          "degradation": 3,
+          "label_px_tier": "large",
+          "plot_count_tier": "easy",
+          "rotation": "rotated",
+          "script": "latin"
+        },
+        "map_id": "map-014",
+        "naive_answer": null,
+        "plot_ids": [
+          88,
+          775
+        ],
+        "question": "Which plot has the larger area, plot 88 or plot 775? Reply with only the plot number.",
+        "scene_path": "scenes/map-014.json",
+        "seed": 2418709955,
+        "target": null,
+        "task_id": "map-014-902a95c3-area_compare-88-775",
+        "tolerance": null,
+        "visible_labels": [
+          84,
+          88,
+          109,
+          152,
+          183,
+          308,
+          353,
+          534,
+          656,
+          672,
+          775,
+          784,
+          983
+        ]
+      }
+    },
+    {
+      "model_responses": {
+        "oracle": {
+          "cached": false,
+          "correct": true,
+          "error": null,
+          "error_type": null,
+          "input_tokens": null,
+          "latency_ms": 0.28649299997596245,
+          "model_id": "oracle",
+          "output_tokens": null,
+          "parsed_answer": 7,
+          "prompt_version": "v1",
+          "provider": "offline",
+          "raw_response": "ANSWER: 7",
+          "task_id": "map-014-902a95c3-block_count-A"
+        },
+        "random": {
+          "cached": true,
+          "correct": false,
+          "error": null,
+          "error_type": "off_by_one",
+          "input_tokens": null,
+          "latency_ms": 0.40332899993700266,
+          "model_id": "random",
+          "output_tokens": null,
+          "parsed_answer": 8,
+          "prompt_version": "v1",
+          "provider": "offline",
+          "raw_response": "ANSWER: 8",
+          "task_id": "map-014-902a95c3-block_count-A"
+        }
+      },
+      "task": {
+        "answer": 7,
+        "answer_type": "integer",
+        "checks": {
+          "generator_ambiguity": true,
+          "independent_verifier": true,
+          "label_presence": true,
+          "render_qa": true,
+          "unique": true
+        },
+        "choices": null,
+        "difficulty_score": 0.4,
+        "family": "block_count",
+        "generator_version": "1.0",
+        "image_path": "images/map-014.png",
+        "knobs": {
+          "degradation": 3,
+          "label_px_tier": "large",
+          "plot_count_tier": "easy",
+          "rotation": "rotated",
+          "script": "latin"
+        },
+        "map_id": "map-014",
+        "naive_answer": null,
+        "plot_ids": [
+          84,
+          109,
+          534,
+          656,
+          672,
+          775,
+          983
+        ],
+        "question": "How many plots are in block A? Reply with only a whole number.",
+        "scene_path": "scenes/map-014.json",
+        "seed": 2418709955,
+        "target": "A",
+        "task_id": "map-014-902a95c3-block_count-A",
+        "tolerance": null,
+        "visible_labels": [
+          84,
+          88,
+          109,
+          152,
+          183,
+          308,
+          353,
+          534,
+          656,
+          672,
+          775,
+          784,
+          983
+        ]
+      }
+    },
+    {
+      "model_responses": {
+        "oracle": {
+          "cached": false,
+          "correct": true,
+          "error": null,
+          "error_type": null,
+          "input_tokens": null,
+          "latency_ms": 0.2677839997886622,
+          "model_id": "oracle",
+          "output_tokens": null,
+          "parsed_answer": 6,
+          "prompt_version": "v1",
+          "provider": "offline",
+          "raw_response": "ANSWER: 6",
+          "task_id": "map-014-902a95c3-block_count-B"
+        },
+        "random": {
+          "cached": true,
+          "correct": false,
+          "error": null,
+          "error_type": "off_by_one",
+          "input_tokens": null,
+          "latency_ms": 0.2694769998470292,
+          "model_id": "random",
+          "output_tokens": null,
+          "parsed_answer": 5,
+          "prompt_version": "v1",
+          "provider": "offline",
+          "raw_response": "ANSWER: 5",
+          "task_id": "map-014-902a95c3-block_count-B"
+        }
+      },
+      "task": {
+        "answer": 6,
+        "answer_type": "integer",
+        "checks": {
+          "generator_ambiguity": true,
+          "independent_verifier": true,
+          "label_presence": true,
+          "render_qa": true,
+          "unique": true
+        },
+        "choices": null,
+        "difficulty_score": 0.4,
+        "family": "block_count",
+        "generator_version": "1.0",
+        "image_path": "images/map-014.png",
+        "knobs": {
+          "degradation": 3,
+          "label_px_tier": "large",
+          "plot_count_tier": "easy",
+          "rotation": "rotated",
+          "script": "latin"
+        },
+        "map_id": "map-014",
+        "naive_answer": null,
+        "plot_ids": [
+          88,
+          152,
+          183,
+          308,
+          353,
+          784
+        ],
+        "question": "How many plots are in block B? Reply with only a whole number.",
+        "scene_path": "scenes/map-014.json",
+        "seed": 2418709955,
+        "target": "B",
+        "task_id": "map-014-902a95c3-block_count-B",
+        "tolerance": null,
+        "visible_labels": [
+          84,
+          88,
+          109,
+          152,
+          183,
+          308,
+          353,
+          534,
+          656,
+          672,
+          775,
+          784,
+          983
+        ]
+      }
+    },
+    {
+      "model_responses": {
+        "oracle": {
+          "cached": false,
+          "correct": true,
+          "error": null,
+          "error_type": null,
+          "input_tokens": null,
+          "latency_ms": 0.5115520000344986,
+          "model_id": "oracle",
+          "output_tokens": null,
+          "parsed_answer": 84,
+          "prompt_version": "v1",
+          "provider": "offline",
+          "raw_response": "ANSWER: 84",
+          "task_id": "map-014-902a95c3-label_symbol-well"
+        },
+        "random": {
+          "cached": true,
+          "correct": false,
+          "error": null,
+          "error_type": "neighbour_confusion",
+          "input_tokens": null,
+          "latency_ms": 0.3235990000121092,
+          "model_id": "random",
+          "output_tokens": null,
+          "parsed_answer": 983,
+          "prompt_version": "v1",
+          "provider": "offline",
+          "raw_response": "ANSWER: 983",
+          "task_id": "map-014-902a95c3-label_symbol-well"
+        }
+      },
+      "task": {
+        "answer": 84,
+        "answer_type": "plot_id",
+        "checks": {
+          "generator_ambiguity": true,
+          "independent_verifier": true,
+          "label_presence": true,
+          "render_qa": true,
+          "unique": true
+        },
+        "choices": null,
+        "difficulty_score": 0.4,
+        "family": "label_symbol",
+        "generator_version": "1.0",
+        "image_path": "images/map-014.png",
+        "knobs": {
+          "degradation": 3,
+          "label_px_tier": "large",
+          "plot_count_tier": "easy",
+          "rotation": "rotated",
+          "script": "latin"
+        },
+        "map_id": "map-014",
+        "naive_answer": null,
+        "plot_ids": [
+          84
+        ],
+        "question": "What is the plot number of the plot that contains the well symbol? Reply with only the plot number.",
+        "scene_path": "scenes/map-014.json",
+        "seed": 2418709955,
+        "target": "well",
+        "task_id": "map-014-902a95c3-label_symbol-well",
+        "tolerance": null,
+        "visible_labels": [
+          84,
+          88,
+          109,
+          152,
+          183,
+          308,
+          353,
+          534,
+          656,
+          672,
+          775,
+          784,
+          983
+        ]
+      }
+    },
+    {
+      "model_responses": {
+        "oracle": {
+          "cached": false,
+          "correct": true,
+          "error": null,
+          "error_type": null,
+          "input_tokens": null,
+          "latency_ms": 0.2978500001518114,
+          "model_id": "oracle",
+          "output_tokens": null,
+          "parsed_answer": "yes",
+          "prompt_version": "v1",
+          "provider": "offline",
+          "raw_response": "ANSWER: yes",
+          "task_id": "map-014-902a95c3-road_access-308"
+        },
+        "random": {
+          "cached": true,
+          "correct": true,
+          "error": null,
+          "error_type": null,
+          "input_tokens": null,
+          "latency_ms": 0.37418499982777575,
+          "model_id": "random",
+          "output_tokens": null,
+          "parsed_answer": "yes",
+          "prompt_version": "v1",
+          "provider": "offline",
+          "raw_response": "ANSWER: yes",
+          "task_id": "map-014-902a95c3-road_access-308"
+        }
+      },
+      "task": {
+        "answer": "yes",
+        "answer_type": "yes_no",
+        "checks": {
+          "generator_ambiguity": true,
+          "independent_verifier": true,
+          "label_presence": true,
+          "render_qa": true,
+          "unique": true
+        },
+        "choices": null,
+        "difficulty_score": 0.4,
+        "family": "road_access",
+        "generator_version": "1.0",
+        "image_path": "images/map-014.png",
+        "knobs": {
+          "degradation": 3,
+          "label_px_tier": "large",
+          "plot_count_tier": "easy",
+          "rotation": "rotated",
+          "script": "latin"
+        },
+        "map_id": "map-014",
+        "naive_answer": null,
+        "plot_ids": [
+          308
+        ],
+        "question": "Does plot 308 touch a road? Reply with only yes or no.",
+        "scene_path": "scenes/map-014.json",
+        "seed": 2418709955,
+        "target": null,
+        "task_id": "map-014-902a95c3-road_access-308",
+        "tolerance": null,
+        "visible_labels": [
+          84,
+          88,
+          109,
+          152,
+          183,
+          308,
+          353,
+          534,
+          656,
+          672,
+          775,
+          784,
+          983
+        ]
+      }
+    },
+    {
+      "model_responses": {
+        "oracle": {
+          "cached": false,
+          "correct": true,
+          "error": null,
+          "error_type": null,
+          "input_tokens": null,
+          "latency_ms": 0.43145199992977723,
+          "model_id": "oracle",
+          "output_tokens": null,
+          "parsed_answer": "no",
+          "prompt_version": "v1",
+          "provider": "offline",
+          "raw_response": "ANSWER: no",
+          "task_id": "map-014-902a95c3-road_access-88"
+        },
+        "random": {
+          "cached": true,
+          "correct": true,
+          "error": null,
+          "error_type": null,
+          "input_tokens": null,
+          "latency_ms": 0.3545550000580988,
+          "model_id": "random",
+          "output_tokens": null,
+          "parsed_answer": "no",
+          "prompt_version": "v1",
+          "provider": "offline",
+          "raw_response": "ANSWER: no",
+          "task_id": "map-014-902a95c3-road_access-88"
+        }
+      },
+      "task": {
+        "answer": "no",
+        "answer_type": "yes_no",
+        "checks": {
+          "generator_ambiguity": true,
+          "independent_verifier": true,
+          "label_presence": true,
+          "render_qa": true,
+          "unique": true
+        },
+        "choices": null,
+        "difficulty_score": 0.4,
+        "family": "road_access",
+        "generator_version": "1.0",
+        "image_path": "images/map-014.png",
+        "knobs": {
+          "degradation": 3,
+          "label_px_tier": "large",
+          "plot_count_tier": "easy",
+          "rotation": "rotated",
+          "script": "latin"
+        },
+        "map_id": "map-014",
+        "naive_answer": null,
+        "plot_ids": [
+          88
+        ],
+        "question": "Does plot 88 touch a road? Reply with only yes or no.",
+        "scene_path": "scenes/map-014.json",
+        "seed": 2418709955,
+        "target": null,
+        "task_id": "map-014-902a95c3-road_access-88",
+        "tolerance": null,
+        "visible_labels": [
+          84,
+          88,
+          109,
+          152,
+          183,
+          308,
+          353,
+          534,
+          656,
+          672,
+          775,
+          784,
+          983
+        ]
+      }
+    },
+    {
+      "model_responses": {
+        "oracle": {
+          "cached": false,
+          "correct": true,
+          "error": null,
+          "error_type": null,
+          "input_tokens": null,
+          "latency_ms": 0.26369900001554925,
+          "model_id": "oracle",
+          "output_tokens": null,
+          "parsed_answer": "C",
+          "prompt_version": "v1",
+          "provider": "offline",
+          "raw_response": "ANSWER: C",
+          "task_id": "map-014-902a95c3-scale_length-88-353"
+        },
+        "random": {
+          "cached": true,
+          "correct": true,
+          "error": null,
+          "error_type": null,
+          "input_tokens": null,
+          "latency_ms": 0.7202480001069489,
+          "model_id": "random",
+          "output_tokens": null,
+          "parsed_answer": "C",
+          "prompt_version": "v1",
+          "provider": "offline",
+          "raw_response": "ANSWER: C",
+          "task_id": "map-014-902a95c3-scale_length-88-353"
+        }
+      },
+      "task": {
+        "answer": "C",
+        "answer_type": "choice",
+        "checks": {
+          "generator_ambiguity": true,
+          "independent_verifier": true,
+          "label_presence": true,
+          "render_qa": true,
+          "unique": true
+        },
+        "choices": {
+          "A": 130,
+          "B": 45,
+          "C": 95,
+          "D": 185
+        },
+        "difficulty_score": 0.4,
+        "family": "scale_length",
+        "generator_version": "1.0",
+        "image_path": "images/map-014.png",
+        "knobs": {
+          "degradation": 3,
+          "label_px_tier": "large",
+          "plot_count_tier": "easy",
+          "rotation": "rotated",
+          "script": "latin"
+        },
+        "map_id": "map-014",
+        "naive_answer": null,
+        "plot_ids": [
+          88,
+          353
+        ],
+        "question": "Using the scale bar, approximately how long is the straight boundary shared by plot 88 and plot 353? A) 130 m, B) 45 m, C) 95 m, D) 185 m. Reply with only the letter A, B, C, or D.",
+        "scene_path": "scenes/map-014.json",
+        "seed": 2418709955,
+        "target": null,
+        "task_id": "map-014-902a95c3-scale_length-88-353",
+        "tolerance": 2.5,
+        "visible_labels": [
+          84,
+          88,
+          109,
+          152,
+          183,
+          308,
+          353,
+          534,
+          656,
+          672,
+          775,
+          784,
+          983
+        ]
+      }
+    }
+  ],
+  "scene_name": "Palashvesh"
+}

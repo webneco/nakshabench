@@ -21,16 +21,35 @@ from nakshabench.tasks.sampler import map_plan, oversample, select_tasks
 from nakshabench.verifier import Verifier
 
 
+_DATASET_FILES = {"images", "metadata", "scenes", "validation", "manifest.sha256", "run_info.json", "tasks.jsonl"}
+
+
 def generate(config: Config, output: Path) -> dict:
+    """Publish a generated dataset only after every quality gate passes."""
+    output = output.absolute()
+    if output.is_symlink() or (output.exists() and not output.is_dir()):
+        raise ValueError(f"Expected a dataset directory at {output}")
+    if output.exists() and {item.name for item in output.iterdir()} - _DATASET_FILES:
+        raise ValueError(f"Choose a dedicated dataset directory. {output} contains unrelated files.")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=f".{output.name}-", dir=output.parent) as temporary:
+        stage = Path(temporary) / "new"
+        backup = Path(temporary) / "previous"
+        summary = _generate(config, stage)
+        if output.exists():
+            output.replace(backup)
+        try:
+            stage.replace(output)
+        except OSError:
+            if backup.exists():
+                backup.replace(output)
+            raise
+    return summary
+
+
+def _generate(config: Config, output: Path) -> dict:
     output.mkdir(parents=True, exist_ok=True)
     previous = output / "manifest.sha256"
-    if previous.exists():
-        # Replace only files owned by an earlier generation.
-        for line in previous.read_text(encoding="utf-8").splitlines():
-            relative = Path(line.split("  ", 1)[1])
-            if relative.is_absolute() or ".." in relative.parts:
-                raise ValueError("Dataset manifest contains a path outside its root")
-            (output / relative).unlink(missing_ok=True)
     rng = np.random.default_rng(config.seed ^ 0xB3AC4)
     villages = rng.permutation(VILLAGES).tolist()
     rejections: list[Rejection] = []
@@ -166,8 +185,8 @@ def validate(output: Path, config: Config, repeat: bool = False) -> dict:
             regenerated = generate(config, other)
             new_manifest = (other / "manifest.sha256").read_text(encoding="utf-8")
             summary_file = "validation/validation_summary.json"
-            compute_entries = lambda content: [line for line in content.splitlines()
-                                               if not line.endswith(f"  {summary_file}")]
+            def compute_entries(content: str) -> list[str]:
+                return [line for line in content.splitlines() if not line.endswith(f"  {summary_file}")]
             summary_base = {**summary, "determinism": {"status": "pending"}}
             if compute_entries(manifest) != compute_entries(new_manifest) or summary_base != regenerated:
                 raise ValueError("Repeat generation did not reproduce the dataset manifest")

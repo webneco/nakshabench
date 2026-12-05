@@ -18,7 +18,7 @@ from nakshabench.schemas import Result, Task
 from nakshabench.tasks.sampler import levels
 
 HEADERS = ("Model or baseline", "Accuracy (95% Wilson CI)", "Best family", "Worst family", "Ignored north")
-REPRODUCE = r'''py -3.11 -m venv ".venv"
+REPRODUCE = r'''py -3 -m venv ".venv"
 & ".\.venv\Scripts\python.exe" -m pip install -r "requirements.txt"
 & ".\.venv\Scripts\python.exe" -m pip install -e .
 & ".\.venv\Scripts\nakshabench.exe" all --models mock

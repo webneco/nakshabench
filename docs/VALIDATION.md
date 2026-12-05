@@ -1,0 +1,45 @@
+# Validation evidence
+
+The master seed is 20261206. The frozen benchmark contains **180 tasks across 36 maps**.
+
+| Check | Observed result |
+| --- | --- |
+| Proposal ledger | 6902 total, 180 accepted, 6722 rejected. |
+| Oversampled verifier and QA pool | 540 proposals. |
+| Independent verifier | 539/540 in the checked pool and 180/180 accepted. |
+| Pixel QA | 414/540 in the checked pool and 180/180 accepted. |
+| Rendered labels | 1079/1266 plots have labels. |
+| Byte-for-byte regeneration | pass, 111 matching files. |
+| Image deduplication | pass, 630 pairs, minimum 10 Hamming bits. |
+| Accepted duplicate tasks | 0. |
+| Road-access yes rate | 50.0%, with equal yes/no counts in each six-map batch. |
+| Area comparison first-listed rate | 50.0%. |
+| Scale choice counts | A=6, B=7, C=7, D=6. |
+| Pearson correlation of label with area | 0.0182. |
+| Rotated direction questions | 52.0%, with 6 distinct page-up alternatives. |
+
+Each accepted answer has two independent geometric computations. The second reads the saved JSON and uses shoelace moments, collinear segment overlap, and point-in-polygon tests with no GEOS, SciPy, or generator import. It rejects a disagreement even when the disagreement concerns eligibility rather than the answer itself.
+
+The render check uses supersampled label boxes, polygon margins, visible numeral height, non-empty pre-scan text, and symbol containment. Questions with unreadable plot numbers are rejected. Render metadata is saved for inspection.
+
+The manifest covers rendered PNGs, scene JSON, render metadata, accepted tasks, and the validation ledger. The environment and timestamp file is outside the comparison. The manifest itself does not hash itself. Byte stability was tested in repeat runs on the same Linux environment.
+
+## Rejections
+
+| Reason | Count |
+| --- | ---: |
+| `adjacency_ambiguous` | 112 |
+| `adjacency_out_of_range` | 9 |
+| `area_ratio_below_minimum` | 311 |
+| `block_count_out_of_range` | 40 |
+| `block_marker_missing` | 12 |
+| `direction_adjacency_ambiguous` | 120 |
+| `direction_no_unique_neighbour` | 921 |
+| `outside_oversample` | 4473 |
+| `road_contact_ambiguous` | 9 |
+| `scale_edge_too_short` | 355 |
+| `stratified_not_selected` | 234 |
+| `unlabelable_plot` | 125 |
+| `verifier_mismatch` | 1 |
+
+The `outside_oversample` rows were geometry-eligible proposals outside the capped checking pool. The `stratified_not_selected` rows passed checking and were omitted to meet family and difficulty quotas. The [full validation record](../validation/validation_summary.json) includes coverage tables, integer histograms, and per-map perceptual hashes.
