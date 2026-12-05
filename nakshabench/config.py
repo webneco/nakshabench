@@ -49,6 +49,7 @@ class Config(BaseModel):
     balance_min: float
     max_label_area_correlation: float
     min_rotated_direction: float
+    min_ignored_north_candidates: int = Field(default=0, ge=0)
     naive_probe_weight: float = Field(ge=0)
     max_verifier_disagreement: float
     prompt_version: str
@@ -62,6 +63,14 @@ class Config(BaseModel):
     models: dict[str, list[str]]
     blind_model: str | None
     script_misreads: dict[str, list[str]]
+
+    @property
+    def full_design(self) -> bool:
+        return self.n_maps >= 12 and self.n_tasks >= 56
+
+    @property
+    def north_probe_minimum(self) -> int:
+        return self.min_ignored_north_candidates if self.full_design else 0
 
     @model_validator(mode="after")
     def validate_models(self) -> "Config":

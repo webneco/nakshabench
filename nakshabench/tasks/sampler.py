@@ -51,26 +51,34 @@ def coverage(tasks: list[Task], config: Config) -> dict[str, dict[str, dict[str,
 
 
 def _family_totals(config: Config) -> dict[str, int]:
-    quotient, remainder = divmod(config.n_tasks, len(FAMILIES))
-    totals = {family: quotient + int(index < remainder) for index, family in enumerate(FAMILIES)}
+    families = list(FAMILIES)
+    direction_slots = 0
+    if config.north_probe_minimum:
+        direction_slots = max(ceil(config.n_tasks / len(families)), ceil(config.north_probe_minimum * 4 / 3))
+        families.remove("direction")
+        if config.n_tasks - direction_slots < len(families):
+            raise ValueError("Task budget cannot fit the north-probe minimum and every family")
+    quotient, remainder = divmod(config.n_tasks - direction_slots, len(families))
+    totals = {family: quotient + int(index < remainder) for index, family in enumerate(families)}
+    if direction_slots:
+        totals["direction"] = direction_slots
     if totals["road_access"] % 2 and config.n_tasks >= 14:
-        donors = [family for family in FAMILIES if totals[family] > totals["road_access"]]
+        donors = [family for family in families if totals[family] > totals["road_access"]]
         if donors:
             totals[donors[-1]] -= 1
             totals["road_access"] += 1
         else:
-            recipient = min((family for family in FAMILIES if family != "road_access"), key=totals.__getitem__)
+            recipient = min((family for family in families if family != "road_access"), key=totals.__getitem__)
             totals[recipient] += 1
             totals["road_access"] -= 1
-    return totals
+    return {family: totals[family] for family in FAMILIES}
 
 
 def select_tasks(pool: list[Task], config: Config) -> list[Task]:
     """Select exact family totals and minimize deviations from knob targets."""
     n = len(pool)
     rng = np.random.default_rng(config.seed ^ 0x57A7)
-    costs = [cost - config.naive_probe_weight if task.naive_answer is not None
-             and task.naive_answer != task.answer else cost
+    costs = [cost - config.naive_probe_weight if task.is_north_probe else cost
              for cost, task in zip(rng.uniform(0, .025, n), pool)]
     lo = [0.] * n
     hi = [1.] * n
@@ -94,7 +102,7 @@ def select_tasks(pool: list[Task], config: Config) -> list[Task]:
     for index, task in enumerate(pool):
         by_family[task.family].append(index)
         by_map[task.map_id].append(index)
-    full_design = config.n_maps >= 12 and config.n_tasks >= 7 * 8
+    full_design = config.full_design
     totals = _family_totals(config)
     for family, count in totals.items():
         indices = by_family[family]
@@ -148,6 +156,21 @@ def select_tasks(pool: list[Task], config: Config) -> list[Task]:
     if full_design:
         add([i for i in by_family["direction"] if pool[i].knobs.rotation == "rotated"],
             ceil(totals["direction"] * config.min_rotated_direction), np.inf)
+    if config.north_probe_minimum:
+        probes = [i for i in by_family["direction"] if pool[i].is_north_probe]
+        if len(probes) < config.north_probe_minimum:
+            raise ValueError(f"Only {len(probes)} verified north probes for {config.north_probe_minimum} required")
+        add(probes, config.north_probe_minimum, np.inf)
+        by_anchor = defaultdict(list)
+        probes_by_map = defaultdict(list)
+        for index in probes:
+            task = pool[index]
+            by_anchor[task.map_id, task.plot_ids[0]].append(index)
+            probes_by_map[task.map_id].append(index)
+        for indices in by_anchor.values():
+            add(indices, 0, 1)
+        for indices in probes_by_map.values():
+            add(indices, 0, 4)
 
     matrix = coo_array((data, (row_ids, col_ids)), shape=(len(lower), len(costs))).tocsc()
     result = milp(costs, integrality=integrality, bounds=Bounds(lo, hi),

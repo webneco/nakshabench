@@ -82,7 +82,9 @@ def summaries(tasks: list[Task], labels: list[int], areas: list[float], config: 
         "area_first_rate": first / max(1, len(compare)),
         "plot_label_area_pearson_r": correlation,
         "direction_rotated_rate": sum(task.knobs.rotation == "rotated" for task in direction) / max(1, len(direction)),
-        "direction_distinct_naive": sum(task.naive_answer is not None and task.naive_answer != task.answer for task in direction),
+        "direction_distinct_naive": sum(task.is_north_probe for task in direction),
+        "direction_distinct_naive_minimum": config.north_probe_minimum,
+        "direction_distinct_naive_maps": len({task.map_id for task in direction if task.is_north_probe}),
         "integer_histograms": {family: dict(Counter(str(task.answer) for task in tasks if task.family == family))
                                for family in ("adjacency_count", "block_count")},
     }
@@ -91,7 +93,7 @@ def summaries(tasks: list[Task], labels: list[int], areas: list[float], config: 
 def assert_quality(statistics: dict, config: Config) -> None:
     if abs(statistics["plot_label_area_pearson_r"]) >= config.max_label_area_correlation and config.n_maps >= 12:
         raise ValueError("Plot-label value correlates with area above the configured threshold")
-    if config.n_maps < 12 or config.n_tasks < 56:
+    if not config.full_design:
         return
     for key in ("area_first_rate", "road_yes_rate"):
         if not config.balance_min <= statistics[key] <= 1 - config.balance_min:
@@ -104,6 +106,8 @@ def assert_quality(statistics: dict, config: Config) -> None:
         raise ValueError("Scale choice positions are unbalanced")
     if statistics["direction_rotated_rate"] < config.min_rotated_direction:
         raise ValueError("Insufficient rotated direction questions")
+    if statistics["direction_distinct_naive"] < config.north_probe_minimum:
+        raise ValueError("Insufficient direction questions with visible page-up alternatives")
     if not all(count for family in statistics["family_by_knob"].values() for knob in family.values()
                for count in knob.values()):
         raise ValueError("A family-by-knob cell is empty")

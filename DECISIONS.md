@@ -25,3 +25,4 @@
 - Run the fresh checkout against empty result directories so bundled response caches cannot satisfy the offline verification.
 - Limit pytest discovery to the repository test directory so nested verification checkouts do not duplicate test modules.
 - Select Python 3.12 explicitly in setup and use wheel-only dependency installation so newer launcher defaults cannot trigger native builds of the frozen pins.
+- Reserve 40 of 192 tasks for direction and require at least 30 verified probes whose distinct page-up answer is visible. Limit probes to one per anchor and four per map to spread the sample. The 192-task design leaves 16 of the shared 400 requests for Gemini retries after vision and blind.

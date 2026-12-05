@@ -85,6 +85,15 @@ class Task(BaseModel):
     # Evaluation-only vocabulary derives from the rendered map.
     visible_labels: list[int] = Field(default_factory=list)
 
+    @property
+    def is_north_probe(self) -> bool:
+        return (
+            self.family == "direction"
+            and self.naive_answer is not None
+            and self.naive_answer != self.answer
+            and self.naive_answer in self.visible_labels
+        )
+
 
 class Result(BaseModel):
     task_id: str

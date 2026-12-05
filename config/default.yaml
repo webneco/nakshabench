@@ -1,6 +1,6 @@
 seed: 20261206
 n_maps: 36
-n_tasks: 180
+n_tasks: 192
 candidate_multiplier: 3
 plot_counts:
   easy: [8, 15]
@@ -40,6 +40,7 @@ hamming_min: 5
 balance_min: 0.45
 max_label_area_correlation: 0.1
 min_rotated_direction: 0.4
+min_ignored_north_candidates: 30
 naive_probe_weight: 0.25
 max_verifier_disagreement: 0.01
 prompt_version: v1

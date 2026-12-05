@@ -15,7 +15,8 @@ def test_full_dataset(tmp_path: Path) -> None:
     repeated = validate(out, config, repeat=True)
     assert repeated["determinism"]["status"] == "pass"
     assert repeated["dedupe"]["status"] == "pass"
-    assert summary["accepted"] == 180 and summary["maps"] == 36
+    assert summary["accepted"] == config.n_tasks == 192 and summary["maps"] == 36
+    assert summary["balance"]["direction_distinct_naive"] >= 30
     assert summary["accepted"] + summary["rejected"] == summary["candidates"]
     assert summary["verifier_agreement"]["accepted_agreed"] == summary["accepted"]
     assert summary["render_qa"]["accepted_passed"] == summary["accepted"]

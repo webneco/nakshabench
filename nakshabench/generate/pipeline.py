@@ -79,13 +79,18 @@ def _generate(config: Config, output: Path) -> dict:
         for family, propose in FAMILIES.items():
             # Bound raw proposals per family and map, keeping hard cases in the denominator.
             options = []
-            for candidate in islice(propose(context), max(24, len(scene.plots))):
+            limit = None if family == "direction" and config.north_probe_minimum else max(24, len(scene.plots))
+            for candidate in islice(propose(context), limit):
                 if isinstance(candidate, Rejection):
                     rejections.append(candidate)
                 else:
                     options.append(candidate)
             if family == "block_count":
                 options.sort(key=lambda task: not set(task.plot_ids) <= set(metadata.label_boxes))
+            if family == "direction" and config.north_probe_minimum:
+                options.sort(key=lambda task: not (
+                    task.is_north_probe and set(task.plot_ids) <= set(metadata.label_boxes)
+                ))
             groups[family][map_id] = options
 
     candidates = oversample(groups, config)
@@ -104,6 +109,8 @@ def _generate(config: Config, output: Path) -> dict:
         verified += int(verification)
         mismatches += int(not verification)
         reasons = [qa[key] for key in candidate.plot_ids if qa[key]]
+        if candidate.is_north_probe and qa[candidate.naive_answer]:
+            reasons.append(qa[candidate.naive_answer])
         if symbols:
             reasons.insert(0, "qa_symbol_outside_host")
         qa_passes += int(not reasons)
