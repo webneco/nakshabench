@@ -8,3 +8,6 @@
 - Measure the font tiers by rendered numeral height. Keep text upright through rotation, and distinguish blocks with muted fills and boxed letters.
 - Count only single-piece straight shared edges for scale tasks, with centimetre tolerance for an intermediate snapped node.
 - Require every counted neighbour or block member to have a label. An unlabelled shape could otherwise be mistaken for a road fragment.
+- Balance each map knob exactly where counts divide evenly. Choose among seeded plans by minimizing pairwise imbalance.
+- Enforce family totals, answer balance and family-by-knob coverage with a constrained solver. Minimize deviations from uniform knob counts as a secondary goal.
+- Use consecutive six-map batches to measure and enforce road-access balance.
