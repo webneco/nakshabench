@@ -52,3 +52,23 @@ def baselines(tasks: Path = Path("data/tasks.jsonl"), results: Path = Path("resu
 
     baseline = run_baselines(tasks, results, load_config(config), blind=blind)
     typer.echo(f'Random chance: {baseline["chance"]["rate"]:.1%}. Blind: {baseline["blind"]["status"]}.')
+
+
+@app.command()
+def audit(n: int = 30, tasks: Path = Path("data/tasks.jsonl"),
+          out: Path = Path("reports/human_audit.html"), config: Path = DEFAULT_CONFIG) -> None:
+    """Build an offline, answer-key-free human audit."""
+    from nakshabench.audit.human import build_audit
+
+    selected = build_audit(tasks, out, n, load_config(config).seed)
+    typer.echo(f"Human audit with {len(selected)} questions written to {out}")
+
+
+@app.command("audit-score")
+def audit_score(answers: Path, tasks: Path = Path("data/tasks.jsonl"),
+                out: Path = Path("validation/human_audit.json")) -> None:
+    """Score the answers JSON exported from the offline audit."""
+    from nakshabench.audit.human import score_audit
+
+    score = score_audit(answers, tasks, out)
+    typer.echo(f'Human audit {score["status"]}: {score["correct"]}/{score["total"]}')

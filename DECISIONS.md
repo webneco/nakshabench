@@ -17,3 +17,4 @@
 - Store physical API attempts before dispatch and disable SDK retries so backoff, vision and blind share one persistent call cap per model.
 - Use cache namespaces for blind and vision and compare prompt and image fingerprints before reusing a response.
 - Use displayed plot labels as chance support for symbol and direction questions. Use the two named plots for area comparison and the configured integer ranges for count questions.
+- Bind audit exports to the task file hash and show a balanced family selection with embedded maps. Keep the answer key out of the audit HTML.
