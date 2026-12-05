@@ -73,3 +73,57 @@ def test_offline_evaluation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
         _, _, error = runner._request(flaky, model, "", None, task, RateLimiter(100), settings, Cache(physical))
         assert error == "call_budget_exhausted"
         assert flaky.calls == 2
+
+
+def test_live_failures_leave_other_models_available(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    config = load_config(n_maps=4, n_tasks=14).model_copy(update={
+        "models": {"gemini": ["fixture-gemini"], "openrouter": ["fixture-router"]},
+        "blind_model": "fixture-gemini",
+        "concurrency": 1,
+    })
+    gemini_key, router_key = "fixture credential", "second fixture credential"
+    monkeypatch.setenv("GEMINI_API_KEY", gemini_key)
+    monkeypatch.setenv("OPENROUTER_API_KEY", router_key)
+    monkeypatch.setattr(RateLimiter, "wait", lambda _limiter: None)
+
+    class BrokenAdapter:
+        def complete(self, prompt: str, image: bytes | None, task: Task) -> Reply:
+            raise RuntimeError(gemini_key)
+
+    class WorkingAdapter:
+        def complete(self, prompt: str, image: bytes | None, task: Task) -> Reply:
+            return Reply(f"{router_key}\u2014उ\nANSWER: {task.answer}")
+
+    def adapter(provider: str, model: str, config: object) -> BrokenAdapter | WorkingAdapter:
+        return BrokenAdapter() if provider == "gemini" else WorkingAdapter()
+
+    monkeypatch.setattr(runner, "adapter_for", adapter)
+    data = tmp_path / "dataset"
+    generate(config, data)
+    results = tmp_path / "results"
+    state = runner.run_live_evaluation(data / "tasks.jsonl", results, config)
+    assert state["status"] == "partial"
+    assert state["models"]["fixture-gemini"]["failure_reasons"] == {
+        "RuntimeError": 3,
+        "provider_halted_after_repeated_errors": 11,
+    }
+    assert state["models"]["blind:fixture-gemini"]["status"] == "unavailable"
+    assert state["models"]["fixture-router"]["scored"] == 14
+    attempts = read_jsonl(results / "attempts.jsonl")
+    assert sum(attempt["model_id"] == "fixture-gemini" for attempt in attempts) == 6
+    cache = results / "response_cache.jsonl"
+    saved = cache.read_text(encoding="utf-8")
+    assert router_key not in saved and gemini_key not in saved and "\u2014" not in saved
+    assert "[credential redacted]\u2014उ" in read_jsonl(cache)[0]["result"]["raw_response"]
+
+
+def test_live_without_configuration_has_no_requests(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("GEMINI_API_KEY", "OPENROUTER_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    tasks = tmp_path / "tasks.jsonl"
+    tasks.write_text("", encoding="utf-8")
+    status = runner.run_live_evaluation(tasks, tmp_path, load_config())
+    assert status["status"] == "pending"
+    assert len(status["issues"]) == 3
+    assert status["models"] == {}
+    assert not (tmp_path / "attempts.jsonl").exists()

@@ -41,9 +41,17 @@ def validate(out: Path = Path("data"), config: Path = DEFAULT_CONFIG, repeat: bo
 def evaluate(models: str = "all", tasks: Path = Path("data/tasks.jsonl"),
              results: Path = Path("results"), config: Path = DEFAULT_CONFIG) -> None:
     """Evaluate configured models or the offline adapters."""
-    from nakshabench.evaluate.runner import run_evaluation, selected_models
+    from nakshabench.evaluate.runner import run_evaluation, run_live_evaluation, selected_models
 
     settings = load_config(config)
+    if models == "live":
+        report = run_live_evaluation(tasks, results, settings)
+        typer.echo(f'Live evaluation: {report["status"]}.')
+        for message in report["issues"]:
+            typer.echo(message)
+        for name, record in report["models"].items():
+            typer.echo(f'{name}: {record["status"]}.')
+        return
     index = run_evaluation(tasks, results, settings, selected_models(settings, models))
     for name, record in index["models"].items():
         typer.echo(f'{name}: {record["correct"]}/{record["total"]} ({record["call_errors"]} errors)')

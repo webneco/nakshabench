@@ -31,6 +31,12 @@ def run_baselines(tasks_path: Path, results_dir: Path, config: Config, *, blind:
     expected = sum(1 / len(valid_answers(task, config)) for task in tasks)
     variance = sum((1 - 1 / len(valid_answers(task, config))) / len(valid_answers(task, config)) for task in tasks)
     actual = sum(row["correct"] for row in random_rows.values())
+    blind_status = {"status": "pending", "reason": "No blind model with a configured provider key was selected."}
+    if blind_model is not None:
+        blind_entry = index["models"][blind_model.display_name]
+        errors = blind_entry["call_errors"]
+        state = "complete" if not errors else ("unavailable" if errors == len(tasks) else "partial")
+        blind_status = {"status": state, "model": blind_model.display_name}
     baseline = {
         "tasks_sha256": index["tasks_sha256"],
         "majority": {"correct": sum(row["correct"] for row in majority_rows), "total": len(tasks),
@@ -40,8 +46,7 @@ def run_baselines(tasks_path: Path, results_dir: Path, config: Config, *, blind:
                    "observed_z_score": (actual - expected) / variance ** .5 if variance else 0.,
                    "random_support_valid": all(random_rows[task.task_id]["parsed_answer"] in valid_answers(task, config)
                                                for task in tasks)},
-        "blind": {"status": "complete", "model": blind_model.display_name} if blind_model else
-                 {"status": "pending", "reason": "No blind model with a configured provider key was selected."},
+        "blind": blind_status,
     }
     if not baseline["chance"]["random_support_valid"]:
         raise RuntimeError("Random adapter predicted outside its analytical support")

@@ -28,3 +28,4 @@
 - Reserve 40 of 192 tasks for direction and require at least 30 verified probes whose distinct page-up answer is visible. Limit probes to one per anchor and four per map to spread the sample. The 192-task design leaves 16 of the shared 400 requests for Gemini retries after vision and blind.
 - Maintain disjoint ledgers for failed quality gates, approved tasks omitted by stratification, and proposals outside the checker pool.
 - Store hashed text assets with LF in every checkout so Git line-ending conversion preserves the published manifest on Windows.
+- Provide an explicit live evaluation command that records missing configuration and halts a failing model after repeated terminal errors while continuing the remaining models.

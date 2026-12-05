@@ -48,14 +48,16 @@ max_calls_per_model: 400
 concurrency: 2
 requests_per_second: 1
 retries: 2
+provider_failure_streak: 3
 timeout_seconds: 60
 max_output_tokens: 256
 models:
+  # Enter the exact Gemini and OpenRouter IDs from the provider catalog for this run.
   gemini: []
   openai: []
   anthropic: []
   openrouter: []
-blind_model: null
+blind_model: null  # Set to the configured Gemini vision model ID.
 script_misreads:
   '0': ['6']
   '1': ['9']

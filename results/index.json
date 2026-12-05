@@ -1,9 +1,10 @@
 {
   "models": {
     "oracle": {
-      "cached": 118,
+      "cached": 192,
       "call_errors": 0,
       "correct": 192,
+      "failure_reasons": {},
       "file": "model-9202af6ce925b26a.jsonl",
       "mode": "vision",
       "model_id": "oracle",
@@ -15,6 +16,7 @@
       "cached": 192,
       "call_errors": 0,
       "correct": 35,
+      "failure_reasons": {},
       "file": "model-a441b15fe9a3cf56.jsonl",
       "mode": "vision",
       "model_id": "random",

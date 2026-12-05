@@ -1,6 +1,7 @@
 """Bounded, resumable model evaluation and error labelling."""
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, replace
 from hashlib import sha256
 from os import environ
 from pathlib import Path
@@ -112,7 +113,7 @@ def error_category(task: Task, answer: Answer | None, verifier: Verifier, config
         return "parse_failure"
     if answer == task.answer:
         return None
-    if task.family == "direction" and answer == task.naive_answer:
+    if task.is_north_probe and answer == task.naive_answer:
         return "ignored_north"
     if isinstance(answer, int) and isinstance(task.answer, int):
         if task.answer_type == "integer" and abs(answer - task.answer) == 1:
@@ -136,6 +137,9 @@ def _request(adapter: Adapter, model: Model, prompt: str, image: bytes | None, t
             return Reply(""), (monotonic() - start) * 1000, "call_budget_exhausted"
         try:
             reply = adapter.complete(prompt, image, task)
+            credential = environ.get(KEY_NAMES.get(model.provider, ""), "")
+            if credential:
+                reply = replace(reply, text=reply.text.replace(credential, "[credential redacted]"))
             return reply, (monotonic() - start) * 1000, None
         except Exception as error:
             status = _status(error)
@@ -166,7 +170,12 @@ def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: 
         index = read_json(index_path) if index_path.exists() else {}
         entries = index.get("models", {}) if index.get("tasks_sha256") == dataset_identity else {}
         for model in models:
-            adapter = adapter_for(model.provider, model.model_id, config)
+            halt_reason = None
+            try:
+                adapter = adapter_for(model.provider, model.model_id, config)
+            except Exception as error:
+                adapter = None
+                halt_reason = f"adapter_initialization_failed: {_error_label(error)}"
             limiter = RateLimiter(config.requests_per_second)
 
             def evaluate(task: Task) -> Result:
@@ -183,7 +192,10 @@ def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: 
                                 error_category(task, answer, verifiers[task.map_id], config))
                     return previous.model_copy(update={"parsed_answer": answer, "error_type": category,
                                                        "correct": previous.error is None and answer == task.answer})
-                reply, latency, error = _request(adapter, model, prompt, image, task, limiter, config, cache)
+                if adapter is None or halt_reason:
+                    reply, latency, error = Reply(""), 0., halt_reason
+                else:
+                    reply, latency, error = _request(adapter, model, prompt, image, task, limiter, config, cache)
                 answer = parse_answer(reply.text, task.answer_type) if error is None else None
                 category = ("provider_error" if error else error_category(task, answer, verifiers[task.map_id], config))
                 result = Result(task_id=task.task_id, model_id=model.model_id, provider=model.provider,
@@ -194,15 +206,65 @@ def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: 
                     cache.put(key, result)
                 return result
 
+            rows = []
+            streak = 0
             with ThreadPoolExecutor(max_workers=config.concurrency) as workers:
-                rows = list(workers.map(evaluate, tasks))
+                for offset in range(0, len(tasks), config.concurrency):
+                    batch = tasks[offset:offset + config.concurrency]
+                    for result in workers.map(evaluate, batch):
+                        rows.append(result)
+                        streak = streak + 1 if result.error else 0
+                    if model.provider != "offline" and halt_reason is None:
+                        if rows[-1].error == "call_budget_exhausted":
+                            halt_reason = "call_budget_exhausted"
+                        elif streak >= config.provider_failure_streak:
+                            halt_reason = "provider_halted_after_repeated_errors"
             filename = "model-" + sha256(model.display_name.encode("utf-8")).hexdigest()[:16] + ".jsonl"
             write_jsonl(results_dir / filename, rows)
+            failures = Counter(result.error for result in rows if result.error is not None)
             entries[model.display_name] = {"file": filename, "provider": model.provider, "mode": model.mode,
                                            "model_id": model.model_id, "prompt_version": config.prompt_version,
                                            "correct": sum(result.correct for result in rows), "total": len(rows),
-                                           "call_errors": sum(result.error is not None for result in rows),
+                                           "call_errors": failures.total(), "failure_reasons": dict(failures),
                                            "cached": sum(result.cached for result in rows)}
             index = {"tasks_sha256": dataset_identity, "models": entries}
             write_json(index_path, index)
         return index
+
+
+def run_live_evaluation(tasks_path: Path, results_dir: Path, config: Config) -> dict:
+    """Run configured live models and the explicit blind model, recording missing inputs."""
+    fingerprint = sha256(tasks_path.read_bytes()).hexdigest()
+    requested = [Model(provider, model) for provider, ids in config.models.items() for model in ids]
+    planned = {model.display_name: model for model in requested}
+    issues = []
+    if not planned:
+        issues.append("Exact vision model IDs have not been configured.")
+    if config.blind_model:
+        vision = planned[config.blind_model]
+        blind = Model(vision.provider, vision.model_id, "blind")
+        planned[blind.display_name] = blind
+    else:
+        issues.append("The Gemini model for the question-only baseline has not been configured.")
+    expected_providers = {model.provider for model in planned.values()} or {"gemini", "openrouter"}
+    missing = sorted(provider for provider in expected_providers if not environ.get(KEY_NAMES[provider]))
+    if missing:
+        issues.append(f"Credentials are unavailable in the evaluator for {', '.join(missing)}.")
+    ready = [model for model in planned.values() if model.provider not in missing]
+    index = run_evaluation(tasks_path, results_dir, config, ready) if ready else {"models": {}}
+    records = {}
+    for name, model in planned.items():
+        entry = index["models"].get(name)
+        if entry is None:
+            records[name] = {"provider": model.provider, "mode": model.mode, "status": "missing_credentials"}
+            continue
+        errors = entry["call_errors"]
+        total = entry["total"]
+        state = "complete" if errors == 0 else ("unavailable" if errors == total else "partial")
+        records[name] = {"provider": model.provider, "mode": model.mode, "status": state, "total": total,
+                         "scored": total - errors, "failure_reasons": entry["failure_reasons"]}
+    status = "pending" if not ready else ("complete" if not issues and all(
+        record["status"] == "complete" for record in records.values()) else "partial")
+    summary = {"tasks_sha256": fingerprint, "status": status, "issues": issues, "models": records}
+    write_json(results_dir / "live_status.json", summary)
+    return summary

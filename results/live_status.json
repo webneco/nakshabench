@@ -1,0 +1,10 @@
+{
+  "issues": [
+    "Exact vision model IDs have not been configured.",
+    "The Gemini model for the question-only baseline has not been configured.",
+    "Credentials are unavailable in the evaluator for gemini, openrouter."
+  ],
+  "models": {},
+  "status": "pending",
+  "tasks_sha256": "1334e7e3ad0a9f3a85c164c68afd41f3c1216e68b54500a82e017929a7059fda"
+}

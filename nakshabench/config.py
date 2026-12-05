@@ -57,6 +57,7 @@ class Config(BaseModel):
     concurrency: int = Field(ge=1)
     requests_per_second: float = Field(gt=0)
     retries: int = Field(ge=0)
+    provider_failure_streak: int = Field(default=3, ge=1)
     timeout_seconds: float = Field(gt=0)
     max_output_tokens: int = Field(ge=1)
     temperature_zero_exceptions: list[str] = Field(default_factory=list)

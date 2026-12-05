@@ -8,6 +8,7 @@ from pathlib import Path
 from threading import Lock
 from typing import Any, Iterator
 
+from nakshabench.io import encode_json
 from nakshabench.schemas import Result
 
 
@@ -59,12 +60,12 @@ def _journal(path: Path) -> list[dict[str, Any]]:
         else:
             content += "\n"
         path.write_text(content, encoding="utf-8", newline="\n")
-    return [json.loads(line) for line in content.splitlines() if line]
+    return [json.loads(line) for line in content.split("\n") if line]
 
 
 def _append(path: Path, row: dict[str, Any]) -> None:
     with path.open("a", encoding="utf-8", newline="\n") as handle:
-        handle.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+        handle.write(encode_json(row) + "\n")
         handle.flush()
         os.fsync(handle.fileno())
 
