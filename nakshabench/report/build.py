@@ -13,6 +13,7 @@ from PIL import Image
 from nakshabench.config import Config
 from nakshabench.evaluate.runner import dataset_file
 from nakshabench.io import read_json, read_jsonl
+from nakshabench.qa.checks import summarize_candidate_outcomes
 from nakshabench.report.charts import FAMILY_NAMES, family_chart, heatmap, knob_chart, plot_style
 from nakshabench.schemas import Result, Task
 from nakshabench.tasks.sampler import levels
@@ -169,7 +170,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
     baseline = read_json(baseline_path) if baseline_path.is_file() else {}
     if baseline and baseline["tasks_sha256"] != fingerprint:
         raise ValueError("Baselines describe a different dataset")
-    validation = read_json(tasks_path.parent / "validation" / "validation_summary.json")
+    validation = summarize_candidate_outcomes(read_json(tasks_path.parent / "validation" / "validation_summary.json"))
     human_path = validation_dir / "human_audit.json"
     human = read_json(human_path) if human_path.is_file() else {}
     if human.get("tasks_sha256") != fingerprint:
@@ -179,8 +180,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
     else:
         human_status = _accuracy(human["correct"], human["total"]) if human.get("status") == "complete" else "Pending"
 
-    probe_count = sum(task.family == "direction" and task.naive_answer is not None
-                      and task.naive_answer != task.answer for task in task_list)
+    probe_count = sum(task.is_north_probe for task in task_list)
     direction_count = sum(task.family == "direction" for task in task_list)
     rows: list[tuple] = []
     errors = ("parse_failure", "neighbour_confusion", "off_by_one", "ignored_north",
@@ -192,7 +192,9 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         good = sum(result.correct for result in results.values())
         counts = Counter(result.error_type for result in results.values() if result.error_type)
         best, worst = _family_extremes(tasks, results)
-        north = f'{counts["ignored_north"]}/{probe_count} ({counts["ignored_north"] / probe_count:.1%})' if probe_count else "n/a"
+        north_count = sum(tasks[key].is_north_probe and result.error_type == "ignored_north"
+                          for key, result in results.items())
+        north = f"{north_count}/{probe_count} ({north_count / probe_count:.1%})" if probe_count else "n/a"
         visible_name = {"oracle": "Oracle (offline key check)", "random": "Random (offline draw)"}.get(name, name)
         rows.append((visible_name, _accuracy(good, len(results)), best, worst, north))
         error_rows.append((visible_name, *(counts[key] for key in errors)))
@@ -236,7 +238,9 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
                    f'({chance["observed_z_score"]:+.2f} standard deviations).') if chance else ""
     validation_rows = [
         ("Proposals", validation["candidates"]), ("Oversampled for verifier and render QA", validation["oversampled"]),
-        ("Accepted", validation["accepted"]), ("Rejected", validation["rejected"]),
+        ("Accepted", validation["accepted"]), ("Quality rejections", validation["quality_rejections"]["total"]),
+        ("Passed all checks but not sampled", validation["passed_not_sampled"]),
+        ("Candidates never sampled", validation["never_sampled"]),
         ("Verifier agreement on oversample", f'{validation["verifier_agreement"]["agreed"]}/{validation["oversampled"]}'),
         ("Render QA passes on oversample", f'{validation["render_qa"]["passed"]}/{validation["oversampled"]}'),
         ("Determinism", validation["determinism"]["status"]), ("Perceptual deduplication", validation["dedupe"]["status"]),
@@ -247,7 +251,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         ("Plot label vs. area Pearson r", f'{validation["balance"]["plot_label_area_pearson_r"]:.4f}'),
         ("Direction tasks on rotated maps", f'{validation["balance"]["direction_rotated_rate"]:.1%}'),
     ]
-    rejected = list(validation["rejected_by_reason"].items())
+    rejected = list(validation["quality_rejections"]["by_reason"].items())
     coverage_rows = [
         (family, knob, ", ".join(f"{level} = {count}" for level, count in counts.items()))
         for family, knobs in validation["balance"]["family_by_knob"].items() for knob, counts in knobs.items()
@@ -288,7 +292,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
 <h3 style="margin-top:24px">Failure gallery</h3><p>{escape(gallery_note)}</p>
 {_gallery(tasks, gallery_series, tasks_path.parent)}</section>
 <section id="validation"><h2>Validation</h2>{_table(("Check", "Result"), validation_rows)}
-<details open><summary>Rejections by reason</summary>{_table(("Reason", "Count"), rejected)}</details>
+<details open><summary>Quality rejections by reason</summary>{_table(("Reason", "Count"), rejected)}</details>
 <details><summary>Family-by-knob coverage</summary>{_table(("Family", "Knob", "Counts"), coverage_rows)}</details>
 <details><summary>Integer answer histograms</summary>{_table(("Family", "Counts"), integers)}</details>
 <details><summary>Road access balance by batch</summary>{_table(("Six-map batch", "Yes", "No"), batches)}</details>
@@ -300,7 +304,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
     summary = ("# NakshaBench benchmark results\n\n" + dataset_note + "\n\n" + live_note + "\n\n" +
                _md_table(HEADERS, rows) + "\n" + north_note + "\n\n" + chance_note + "\n\n"
                "## Validation\n\n" + _md_table(("Check", "Result"), validation_rows) +
-               "\n## Rejections\n\n" + _md_table(("Reason", "Count"), rejected) +
+               "\n## Quality rejections by reason\n\n" + _md_table(("Reason", "Count"), rejected) +
                "\n## Reproduce in Windows PowerShell\n\n```powershell\n" + REPRODUCE + "\n```\n")
     output.mkdir(parents=True, exist_ok=True)
     (output / "report.html").write_text(html, encoding="utf-8", newline="\n")

@@ -1,27 +1,27 @@
 {
   "models": {
     "oracle": {
-      "cached": 0,
+      "cached": 118,
       "call_errors": 0,
-      "correct": 180,
+      "correct": 192,
       "file": "model-9202af6ce925b26a.jsonl",
       "mode": "vision",
       "model_id": "oracle",
       "prompt_version": "v1",
       "provider": "offline",
-      "total": 180
+      "total": 192
     },
     "random": {
-      "cached": 180,
+      "cached": 192,
       "call_errors": 0,
-      "correct": 36,
+      "correct": 35,
       "file": "model-a441b15fe9a3cf56.jsonl",
       "mode": "vision",
       "model_id": "random",
       "prompt_version": "v1",
       "provider": "offline",
-      "total": 180
+      "total": 192
     }
   },
-  "tasks_sha256": "d09277a454d725a66609b389e0da225f30dadef6c9a8199ccf0cab3a6c9bbc81"
+  "tasks_sha256": "1334e7e3ad0a9f3a85c164c68afd41f3c1216e68b54500a82e017929a7059fda"
 }

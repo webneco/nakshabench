@@ -31,3 +31,6 @@ def test_offline_report(tmp_path: Path) -> None:
     assert "data:image/jpeg;base64," in page
     assert "Live model failure examples are pending." in page
     assert "Complete validation record" in page
+    assert "Quality rejections by reason" in page
+    assert "Passed all checks but not sampled" in summary
+    assert "Candidates never sampled" in summary

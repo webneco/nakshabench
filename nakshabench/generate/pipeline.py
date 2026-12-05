@@ -95,10 +95,12 @@ def _generate(config: Config, output: Path) -> dict:
 
     candidates = oversample(groups, config)
     sampled_ids = {task.task_id for task in candidates}
-    for by_map in groups.values():
-        for proposals in by_map.values():
-            rejections.extend(Rejection(task.task_id, task.family, task.map_id, "outside_oversample")
-                              for task in proposals if task.task_id not in sampled_ids)
+    identity_fields = {"task_id", "family", "map_id"}
+    never_sampled = [
+        task.model_dump(include=identity_fields)
+        for by_map in groups.values() for proposals in by_map.values()
+        for task in proposals if task.task_id not in sampled_ids
+    ]
     eligible = []
     qa_passes = verified = 0
     disagreement_cases = []
@@ -144,12 +146,16 @@ def _generate(config: Config, output: Path) -> dict:
         raise ValueError(f"Independent verifier disagreed on {mismatches}/{len(candidates)} candidates: {failed}")
     final = select_tasks(eligible, config)
     final_ids = {task.task_id for task in final}
-    rejections.extend(Rejection(task.task_id, task.family, task.map_id, "stratified_not_selected")
-                      for task in eligible if task.task_id not in final_ids)
-    all_ids = {record.task_id for record in rejections} | final_ids
-    if len(all_ids) != len(final) + len(rejections):
+    passed_not_sampled = [
+        task.model_dump(include=identity_fields) for task in eligible if task.task_id not in final_ids
+    ]
+    rejected_ids = [record.task_id for record in rejections]
+    ledger_ids = [*final_ids, *rejected_ids, *(row["task_id"] for row in passed_not_sampled),
+                  *(row["task_id"] for row in never_sampled)]
+    if len(set(ledger_ids)) != len(ledger_ids):
         raise ValueError("Duplicate candidate IDs in generation log")
-    write_jsonl(rejection_path, (asdict(record) for record in rejections))
+    write_jsonl(validation / "passed_not_sampled.jsonl", passed_not_sampled)
+    write_jsonl(validation / "never_sampled.jsonl", never_sampled)
     distances = [(a, b, hashes[a] - hashes[b]) for a, b in combinations(hashes, 2)]
     minimum = min((distance for _, _, distance in distances), default=None)
     if minimum is not None and minimum < config.hamming_min:
@@ -157,9 +163,11 @@ def _generate(config: Config, output: Path) -> dict:
     balance = summaries(final, labels, areas, config)
     assert_quality(balance, config)
     summary = {
-        "seed": config.seed, "maps": config.n_maps, "candidates": len(final) + len(rejections),
-        "oversampled": len(candidates), "accepted": len(final), "rejected": len(rejections),
-        "rejected_by_reason": dict(Counter(record.reason for record in rejections)),
+        "seed": config.seed, "maps": config.n_maps, "candidates": len(ledger_ids),
+        "oversampled": len(candidates), "accepted": len(final),
+        "quality_rejections": {"total": len(rejections),
+                               "by_reason": dict(Counter(record.reason for record in rejections))},
+        "passed_not_sampled": len(passed_not_sampled), "never_sampled": len(never_sampled),
         "verifier_agreement": {"agreed": verified, "checked": len(candidates), "accepted_agreed": len(final),
                                "rate": verified / len(candidates), "disagreed": mismatches,
                                "disagreement_cases": disagreement_cases},
@@ -187,9 +195,20 @@ def validate(output: Path, config: Config, repeat: bool = False) -> dict:
     summary = read_json(summary_path)
     tasks = [Task.model_validate(row) for row in read_jsonl(output / "tasks.jsonl")]
     rejections = read_jsonl(output / "validation" / "rejections.jsonl")
-    if len(tasks) + len(rejections) != summary["candidates"] or len(tasks) != summary["accepted"]:
+    remaining = [*rejections]
+    if "quality_rejections" in summary:
+        passed = read_jsonl(output / "validation" / "passed_not_sampled.jsonl")
+        unsampled = read_jsonl(output / "validation" / "never_sampled.jsonl")
+        reasons = Counter(row["reason"] for row in rejections)
+        quality = summary["quality_rejections"]
+        if (len(rejections) != quality["total"] or reasons != quality["by_reason"]
+                or len(passed) != summary["passed_not_sampled"] or len(unsampled) != summary["never_sampled"]):
+            raise ValueError("Candidate outcome groups do not reconcile")
+        remaining.extend(passed)
+        remaining.extend(unsampled)
+    if len(tasks) + len(remaining) != summary["candidates"] or len(tasks) != summary["accepted"]:
         raise ValueError("Candidate ledger does not reconcile")
-    if len({task.task_id for task in tasks} | {record["task_id"] for record in rejections}) != summary["candidates"]:
+    if len({task.task_id for task in tasks} | {record["task_id"] for record in remaining}) != summary["candidates"]:
         raise ValueError("Duplicate candidate IDs in validation ledger")
     if not all(task.checks and all(task.checks.values()) and set(task.plot_ids) <= set(task.visible_labels)
                for task in tasks):

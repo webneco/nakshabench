@@ -1,59 +1,61 @@
 {
-  "accepted": 180,
+  "accepted": 192,
   "balance": {
-    "area_first_rate": 0.5,
-    "direction_distinct_naive": 6,
-    "direction_rotated_rate": 0.52,
+    "area_first_rate": 0.48,
+    "direction_distinct_naive": 30,
+    "direction_distinct_naive_maps": 13,
+    "direction_distinct_naive_minimum": 30,
+    "direction_rotated_rate": 0.75,
     "family_by_knob": {
       "adjacency_count": {
         "degradation": {
           "0": 7,
           "1": 6,
           "2": 6,
-          "3": 7
+          "3": 6
         },
         "label_px_tier": {
           "large": 8,
           "medium": 9,
-          "small": 9
-        },
-        "plot_count_tier": {
-          "easy": 9,
-          "hard": 8,
-          "medium": 9
-        },
-        "rotation": {
-          "none": 13,
-          "rotated": 13
-        },
-        "script": {
-          "devanagari": 13,
-          "latin": 13
-        }
-      },
-      "area_compare": {
-        "degradation": {
-          "0": 7,
-          "1": 7,
-          "2": 6,
-          "3": 6
-        },
-        "label_px_tier": {
-          "large": 9,
-          "medium": 9,
           "small": 8
         },
         "plot_count_tier": {
-          "easy": 9,
+          "easy": 8,
           "hard": 9,
           "medium": 8
         },
         "rotation": {
           "none": 13,
-          "rotated": 13
+          "rotated": 12
         },
         "script": {
-          "devanagari": 13,
+          "devanagari": 12,
+          "latin": 13
+        }
+      },
+      "area_compare": {
+        "degradation": {
+          "0": 6,
+          "1": 7,
+          "2": 6,
+          "3": 6
+        },
+        "label_px_tier": {
+          "large": 8,
+          "medium": 9,
+          "small": 8
+        },
+        "plot_count_tier": {
+          "easy": 8,
+          "hard": 9,
+          "medium": 8
+        },
+        "rotation": {
+          "none": 13,
+          "rotated": 12
+        },
+        "script": {
+          "devanagari": 12,
           "latin": 13
         }
       },
@@ -85,28 +87,28 @@
       },
       "direction": {
         "degradation": {
-          "0": 6,
-          "1": 6,
-          "2": 6,
-          "3": 7
+          "0": 10,
+          "1": 10,
+          "2": 10,
+          "3": 10
         },
         "label_px_tier": {
-          "large": 8,
-          "medium": 9,
-          "small": 8
+          "large": 13,
+          "medium": 14,
+          "small": 13
         },
         "plot_count_tier": {
-          "easy": 8,
-          "hard": 9,
-          "medium": 8
+          "easy": 13,
+          "hard": 14,
+          "medium": 13
         },
         "rotation": {
-          "none": 12,
-          "rotated": 13
+          "none": 10,
+          "rotated": 30
         },
         "script": {
-          "devanagari": 13,
-          "latin": 12
+          "devanagari": 20,
+          "latin": 20
         }
       },
       "label_symbol": {
@@ -119,6 +121,32 @@
         "label_px_tier": {
           "large": 9,
           "medium": 8,
+          "small": 9
+        },
+        "plot_count_tier": {
+          "easy": 8,
+          "hard": 9,
+          "medium": 9
+        },
+        "rotation": {
+          "none": 13,
+          "rotated": 13
+        },
+        "script": {
+          "devanagari": 13,
+          "latin": 13
+        }
+      },
+      "road_access": {
+        "degradation": {
+          "0": 7,
+          "1": 6,
+          "2": 7,
+          "3": 6
+        },
+        "label_px_tier": {
+          "large": 8,
+          "medium": 9,
           "small": 9
         },
         "plot_count_tier": {
@@ -135,73 +163,46 @@
           "latin": 13
         }
       },
-      "road_access": {
-        "degradation": {
-          "0": 7,
-          "1": 6,
-          "2": 6,
-          "3": 7
-        },
-        "label_px_tier": {
-          "large": 9,
-          "medium": 8,
-          "small": 9
-        },
-        "plot_count_tier": {
-          "easy": 9,
-          "hard": 9,
-          "medium": 8
-        },
-        "rotation": {
-          "none": 13,
-          "rotated": 13
-        },
-        "script": {
-          "devanagari": 13,
-          "latin": 13
-        }
-      },
       "scale_length": {
         "degradation": {
           "0": 6,
-          "1": 6,
-          "2": 7,
-          "3": 7
+          "1": 7,
+          "2": 6,
+          "3": 6
         },
         "label_px_tier": {
-          "large": 9,
+          "large": 8,
           "medium": 8,
           "small": 9
         },
         "plot_count_tier": {
           "easy": 9,
-          "hard": 9,
+          "hard": 8,
           "medium": 8
         },
         "rotation": {
-          "none": 13,
+          "none": 12,
           "rotated": 13
         },
         "script": {
           "devanagari": 13,
-          "latin": 13
+          "latin": 12
         }
       }
     },
     "family_counts": {
-      "adjacency_count": 26,
-      "area_compare": 26,
+      "adjacency_count": 25,
+      "area_compare": 25,
       "block_count": 25,
-      "direction": 25,
+      "direction": 40,
       "label_symbol": 26,
       "road_access": 26,
-      "scale_length": 26
+      "scale_length": 25
     },
     "integer_histograms": {
       "adjacency_count": {
-        "1": 1,
-        "2": 8,
-        "3": 10,
+        "2": 7,
+        "3": 11,
         "4": 6,
         "5": 1
       },
@@ -209,11 +210,11 @@
         "10": 2,
         "12": 2,
         "3": 4,
-        "4": 5,
+        "4": 4,
         "5": 4,
         "6": 5,
         "7": 2,
-        "8": 1
+        "8": 2
       }
     },
     "plot_label_area_pearson_r": 0.01815411353069636,
@@ -250,12 +251,12 @@
     "road_yes_rate": 0.5,
     "scale_letters": {
       "A": 6,
-      "B": 7,
+      "B": 6,
       "C": 7,
       "D": 6
     }
   },
-  "candidates": 6902,
+  "candidates": 10562,
   "dedupe": {
     "duplicate_accepted_tasks": 0,
     "minimum_hamming": 10,
@@ -268,7 +269,7 @@
       "run_info.json",
       "manifest.sha256"
     ],
-    "matching_files": 111,
+    "matching_files": 113,
     "status": "pass"
   },
   "map_image_hashes": {
@@ -310,37 +311,53 @@
     "map-036": "a986971fce6219c9"
   },
   "maps": 36,
-  "oversampled": 540,
-  "rejected": 6722,
-  "rejected_by_reason": {
-    "adjacency_ambiguous": 112,
-    "adjacency_out_of_range": 9,
-    "area_ratio_below_minimum": 311,
-    "block_count_out_of_range": 40,
-    "block_marker_missing": 12,
-    "direction_adjacency_ambiguous": 120,
-    "direction_no_unique_neighbour": 921,
-    "outside_oversample": 4473,
-    "road_contact_ambiguous": 9,
-    "scale_edge_too_short": 355,
-    "stratified_not_selected": 234,
-    "unlabelable_plot": 125,
-    "verifier_mismatch": 1
+  "never_sampled": 5418,
+  "oversampled": 576,
+  "passed_not_sampled": 260,
+  "quality_rejections": {
+    "by_reason": {
+      "adjacency_ambiguous": 112,
+      "adjacency_out_of_range": 9,
+      "area_ratio_below_minimum": 311,
+      "block_count_out_of_range": 40,
+      "block_marker_missing": 12,
+      "direction_adjacency_ambiguous": 448,
+      "direction_no_unique_neighbour": 3272,
+      "road_contact_ambiguous": 9,
+      "scale_edge_too_short": 355,
+      "unlabelable_plot": 123,
+      "verifier_mismatch": 1
+    },
+    "total": 4692
   },
   "render_qa": {
-    "accepted_passed": 180,
-    "checked": 540,
+    "accepted_passed": 192,
+    "checked": 576,
     "labelled_plots": 1079,
-    "passed": 414,
+    "passed": 452,
     "plots": 1266,
-    "rate": 0.7666666666666667
+    "rate": 0.7847222222222222
   },
   "seed": 20261206,
   "verifier_agreement": {
-    "accepted_agreed": 180,
-    "agreed": 539,
-    "checked": 540,
+    "accepted_agreed": 192,
+    "agreed": 575,
+    "checked": 576,
     "disagreed": 1,
-    "rate": 0.9981481481481481
+    "disagreement_cases": [
+      {
+        "family": "road_access",
+        "generator_answer": "no",
+        "generator_naive_answer": null,
+        "map_id": "map-034",
+        "plot_ids": [
+          919
+        ],
+        "task_id": "map-034-d815e4bb-road_access-919",
+        "verifier_answer": "yes",
+        "verifier_naive_answer": null
+      }
+    ],
+    "rate": 0.9982638888888888
   }
 }

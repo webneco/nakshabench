@@ -4,26 +4,26 @@
     "status": "pending"
   },
   "chance": {
-    "expected_correct": 39.81403301277023,
-    "observed_z_score": -0.7697336830175305,
+    "expected_correct": 39.5417096775704,
+    "observed_z_score": -0.9161219980740807,
     "per_family": {
       "adjacency_count": 0.1111111111111111,
       "area_compare": 0.5,
       "block_count": 0.07692307692307693,
-      "direction": 0.048435246736141996,
-      "label_symbol": 0.04966100124618716,
+      "direction": 0.04702876064490798,
+      "label_symbol": 0.046527098112284025,
       "road_access": 0.5,
       "scale_length": 0.25
     },
-    "random_observed": 36,
+    "random_observed": 35,
     "random_support_valid": true,
-    "rate": 0.22118907229316795,
-    "total": 180
+    "rate": 0.20594640457067917,
+    "total": 192
   },
   "majority": {
-    "correct": 39,
+    "correct": 40,
     "detail": "In-sample majority answer within each family.",
-    "total": 180
+    "total": 192
   },
-  "tasks_sha256": "d09277a454d725a66609b389e0da225f30dadef6c9a8199ccf0cab3a6c9bbc81"
+  "tasks_sha256": "1334e7e3ad0a9f3a85c164c68afd41f3c1216e68b54500a82e017929a7059fda"
 }

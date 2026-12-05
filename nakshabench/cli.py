@@ -109,13 +109,13 @@ def run_all(models: str = "all", out: Path = Path("data"), results: Path = Path(
     typer.echo("Validating dataset and checking reproducibility" if repeat else "Validating dataset")
     summary = validate_dataset(out, settings, repeat)
     validation.mkdir(parents=True, exist_ok=True)
-    for filename in ("validation_summary.json", "rejections.jsonl"):
+    for filename in ("validation_summary.json", "rejections.jsonl", "passed_not_sampled.jsonl", "never_sampled.jsonl"):
         source = out / "validation" / filename
         target = validation / filename
         if source.resolve() != target.resolve():
             copyfile(source, target)
     human_path = validation / "human_audit.json"
-    if not human_path.exists():
+    if not human_path.exists() or read_json(human_path).get("status") == "pending":
         write_json(human_path, {"status": "pending", "tasks_sha256": sha256(assets.read_bytes()).hexdigest()})
     typer.echo("Evaluating " + ", ".join(model.display_name for model in chosen))
     index = run_evaluation(assets, results, settings, chosen)

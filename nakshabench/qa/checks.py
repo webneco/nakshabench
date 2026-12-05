@@ -14,6 +14,19 @@ from nakshabench.tasks.common import polygon
 from nakshabench.tasks.sampler import coverage
 
 
+def summarize_candidate_outcomes(summary: dict) -> dict:
+    """Convert a legacy summary into the current disjoint candidate groups."""
+    if "quality_rejections" in summary:
+        return summary
+    result = dict(summary)
+    reasons = dict(result.pop("rejected_by_reason"))
+    result.pop("rejected")
+    result["passed_not_sampled"] = reasons.pop("stratified_not_selected", 0)
+    result["never_sampled"] = reasons.pop("outside_oversample", 0)
+    result["quality_rejections"] = {"total": sum(reasons.values()), "by_reason": reasons}
+    return result
+
+
 def label_checks(scene: Scene, metadata: RenderMetadata, config: Config) -> dict[int, str | None]:
     labels = {key: box(*extent) for key, extent in metadata.label_boxes.items()}
     symbols = {key: box(*extent) for key, extent in metadata.symbol_boxes.items()}

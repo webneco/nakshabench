@@ -4,6 +4,7 @@ from pathlib import Path
 from shutil import copyfile
 
 from nakshabench.io import read_json, read_jsonl, write_json
+from nakshabench.qa.checks import summarize_candidate_outcomes
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -22,6 +23,8 @@ def refresh_readme(summary: str) -> None:
 
 
 def refresh_validation(summary: dict) -> None:
+    summary = summarize_candidate_outcomes(summary)
+    quality = summary["quality_rejections"]
     agreement = summary["verifier_agreement"]
     render = summary["render_qa"]
     balance = summary["balance"]
@@ -33,7 +36,10 @@ The master seed is {summary['seed']}. The frozen benchmark contains **{summary['
 
 | Check | Observed result |
 | --- | --- |
-| Proposal ledger | {summary['candidates']} total, {summary['accepted']} accepted, {summary['rejected']} rejected. |
+| Proposal ledger | {summary['candidates']} total, {summary['accepted']} accepted. |
+| Quality rejections | {quality['total']}. |
+| Passed all checks but not sampled | {summary['passed_not_sampled']}. |
+| Candidates never sampled | {summary['never_sampled']}. |
 | Oversampled verifier and QA pool | {summary['oversampled']} proposals. |
 | Independent verifier | {agreement['agreed']}/{agreement['checked']} in the checked pool and {agreement['accepted_agreed']}/{summary['accepted']} accepted. |
 | Pixel QA | {render['passed']}/{render['checked']} in the checked pool and {render['accepted_passed']}/{summary['accepted']} accepted. |
@@ -53,16 +59,22 @@ The render check uses supersampled label boxes, polygon margins, visible numeral
 
 The manifest covers rendered PNGs, scene JSON, render metadata, accepted tasks, and the validation ledger. The comparison covers deterministic artifacts and excludes the environment and timestamp file and the manifest itself. Byte stability was tested in repeat runs on the same Linux environment.
 
-## Rejections
+## Quality rejections by reason
 
 | Reason | Count |
 | --- | ---: |
 """
-    text += "".join(f"| `{name}` | {count} |\n" for name, count in summary["rejected_by_reason"].items())
-    text += ("\nThe `outside_oversample` rows were geometry-eligible proposals outside the capped checking pool. "
-             "The `stratified_not_selected` rows passed checking and were omitted to meet family and difficulty quotas. "
+    text += "".join(f"| `{name}` | {count} |\n" for name, count in quality["by_reason"].items())
+    text += ("\nQuality rejections include failures of the generator filters, independent verification, and render checks. "
+             "Approved candidates excluded by the final stratified draw and candidates outside the verifier and QA pool each have a separate ledger. "
              "The [full validation record](../validation/validation_summary.json) includes coverage tables, integer histograms, and per-map perceptual hashes.\n")
-    (ROOT / "docs" / "VALIDATION.md").write_text(text, encoding="utf-8", newline="\n")
+    path = ROOT / "docs" / "VALIDATION.md"
+    existing = path.read_text(encoding="utf-8") if path.is_file() else ""
+    _, marker, evidence = existing.partition("## Fresh checkout")
+    if marker:
+        text += "\n" + marker + evidence
+    path.write_text(text, encoding="utf-8", newline="\n")
+
 
 
 def curate_samples() -> None:

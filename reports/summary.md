@@ -1,42 +1,44 @@
 # NakshaBench benchmark results
 
-180 accepted tasks across 36 maps. 180/180 accepted answers verified independently.
+192 accepted tasks across 36 maps. 192/192 accepted answers verified independently.
 
 Live image-model and question-only results are pending. The oracle reads the checked key, and random draws uniformly from the defined answer support.
 
 | Model or baseline | Accuracy (95% Wilson CI) | Best family | Worst family | Ignored north |
 | --- | --- | --- | --- | --- |
-| Oracle (offline key check) | 100.0% (97.9% to 100.0%) | All tied (100.0%) | All tied (100.0%) | 0/6 (0.0%) |
-| Random (offline draw) | 20.0% (14.8% to 26.4%) | area_compare, road_access (46.2%) | label_symbol (0.0%) | 1/6 (16.7%) |
-| Random (analytical) | 22.1% expected |  |  |  |
-| Family majority (in-sample) | 21.7% (16.3% to 28.2%) | road_access (50.0%) | label_symbol (3.8%) |  |
+| Oracle (offline key check) | 100.0% (98.0% to 100.0%) | All tied (100.0%) | All tied (100.0%) | 0/30 (0.0%) |
+| Random (offline draw) | 18.2% (13.4% to 24.3%) | area_compare (44.0%) | label_symbol (0.0%) | 2/30 (6.7%) |
+| Random (analytical) | 20.6% expected |  |  |  |
+| Family majority (in-sample) | 20.8% (15.7% to 27.1%) | road_access (50.0%) | label_symbol (3.8%) |  |
 | Blind (question only) | Pending |  |  |  |
 | Human audit | Pending |  |  |  |
 
-6 of 25 direction tasks have a distinct page-up answer. The ignored-north rate is measured on those tasks.
+30 of 40 direction tasks have a distinct page-up answer. The ignored-north rate is measured on those tasks.
 
-Analytical chance predicts 39.81 correct answers. The offline draw produced 36 (-0.77 standard deviations).
+Analytical chance predicts 39.54 correct answers. The offline draw produced 35 (-0.92 standard deviations).
 
 ## Validation
 
 | Check | Result |
 | --- | --- |
-| Proposals | 6902 |
-| Oversampled for verifier and render QA | 540 |
-| Accepted | 180 |
-| Rejected | 6722 |
-| Verifier agreement on oversample | 539/540 |
-| Render QA passes on oversample | 414/540 |
+| Proposals | 10562 |
+| Oversampled for verifier and render QA | 576 |
+| Accepted | 192 |
+| Quality rejections | 4692 |
+| Passed all checks but not sampled | 260 |
+| Candidates never sampled | 5418 |
+| Verifier agreement on oversample | 575/576 |
+| Render QA passes on oversample | 452/576 |
 | Determinism | pass |
 | Perceptual deduplication | pass |
 | Minimum image hash distance | 10 |
 | Road access yes rate | 50.0% |
-| Area comparison first-option rate | 50.0% |
-| Scale choice answers | A 6, B 7, C 7, D 6 |
+| Area comparison first-option rate | 48.0% |
+| Scale choice answers | A 6, B 6, C 7, D 6 |
 | Plot label vs. area Pearson r | 0.0182 |
-| Direction tasks on rotated maps | 52.0% |
+| Direction tasks on rotated maps | 75.0% |
 
-## Rejections
+## Quality rejections by reason
 
 | Reason | Count |
 | --- | --- |
@@ -45,13 +47,11 @@ Analytical chance predicts 39.81 correct answers. The offline draw produced 36 (
 | area_ratio_below_minimum | 311 |
 | block_count_out_of_range | 40 |
 | block_marker_missing | 12 |
-| direction_adjacency_ambiguous | 120 |
-| direction_no_unique_neighbour | 921 |
-| outside_oversample | 4473 |
+| direction_adjacency_ambiguous | 448 |
+| direction_no_unique_neighbour | 3272 |
 | road_contact_ambiguous | 9 |
 | scale_edge_too_short | 355 |
-| stratified_not_selected | 234 |
-| unlabelable_plot | 125 |
+| unlabelable_plot | 123 |
 | verifier_mismatch | 1 |
 
 ## Reproduce in Windows PowerShell

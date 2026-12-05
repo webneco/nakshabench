@@ -17,7 +17,12 @@ def test_full_dataset(tmp_path: Path) -> None:
     assert repeated["dedupe"]["status"] == "pass"
     assert summary["accepted"] == config.n_tasks == 192 and summary["maps"] == 36
     assert summary["balance"]["direction_distinct_naive"] >= 30
-    assert summary["accepted"] + summary["rejected"] == summary["candidates"]
+    assert (summary["accepted"] + summary["quality_rejections"]["total"]
+            + summary["passed_not_sampled"] + summary["never_sampled"]) == summary["candidates"]
+    for group in ("passed_not_sampled", "never_sampled"):
+        records = read_jsonl(out / "validation" / f"{group}.jsonl")
+        assert len(records) == summary[group]
+        assert all("reason" not in record for record in records)
     assert summary["verifier_agreement"]["accepted_agreed"] == summary["accepted"]
     assert summary["render_qa"]["accepted_passed"] == summary["accepted"]
     assert 0 <= summary["verifier_agreement"]["disagreed"] <= 5
