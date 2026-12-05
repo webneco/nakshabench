@@ -22,3 +22,5 @@
 - Publish a newly generated dataset only after the staged run passes its quality gates, so a failed generation preserves the prior dataset.
 - Keep the human audit HTML reproducible on demand. The repository tracks the audit status and the answer-key-free builder.
 - Skip the optional CI workflow. The offline suite and fresh-checkout run are the verification gates for this submission.
+- Run the fresh checkout against empty result directories so bundled response caches cannot satisfy the offline verification.
+- Limit pytest discovery to the repository test directory so nested verification checkouts do not duplicate test modules.

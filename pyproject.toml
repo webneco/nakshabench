@@ -19,3 +19,6 @@ include = ["nakshabench*"]
 "share/nakshabench/config/prompts" = ["config/prompts/*.txt"]
 "share/nakshabench/fonts" = ["fonts/*.ttf"]
 "share/nakshabench/fonts/LICENSES" = ["fonts/LICENSES/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

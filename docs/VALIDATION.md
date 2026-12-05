@@ -18,11 +18,11 @@ The master seed is 20261206. The frozen benchmark contains **180 tasks across 36
 | Pearson correlation of label with area | 0.0182. |
 | Rotated direction questions | 52.0%, with 6 distinct page-up alternatives. |
 
-Each accepted answer has two independent geometric computations. The second reads the saved JSON and uses shoelace moments, collinear segment overlap, and point-in-polygon tests with no GEOS, SciPy, or generator import. It rejects a disagreement even when the disagreement concerns eligibility rather than the answer itself.
+Each accepted answer has two independent geometric computations. The second reads the saved JSON and uses shoelace moments, collinear segment overlap, and point-in-polygon tests with no GEOS, SciPy, or generator import. A disagreement on the answer or its eligibility rejects the proposal.
 
 The render check uses supersampled label boxes, polygon margins, visible numeral height, non-empty pre-scan text, and symbol containment. Questions with unreadable plot numbers are rejected. Render metadata is saved for inspection.
 
-The manifest covers rendered PNGs, scene JSON, render metadata, accepted tasks, and the validation ledger. The environment and timestamp file is outside the comparison. The manifest itself does not hash itself. Byte stability was tested in repeat runs on the same Linux environment.
+The manifest covers rendered PNGs, scene JSON, render metadata, accepted tasks, and the validation ledger. The comparison covers deterministic artifacts and excludes the environment and timestamp file and the manifest itself. Byte stability was tested in repeat runs on the same Linux environment.
 
 ## Rejections
 
@@ -43,3 +43,7 @@ The manifest covers rendered PNGs, scene JSON, render metadata, accepted tasks, 
 | `verifier_mismatch` | 1 |
 
 The `outside_oversample` rows were geometry-eligible proposals outside the capped checking pool. The `stratified_not_selected` rows passed checking and were omitted to meet family and difficulty quotas. The [full validation record](../validation/validation_summary.json) includes coverage tables, integer histograms, and per-map perceptual hashes.
+
+## Fresh checkout
+
+On Linux with Python 3.12, a clean checkout in a path containing spaces installed the pinned requirements and ran the complete offline pipeline into empty directories. The regenerated dataset manifest and Markdown report matched the committed copies byte for byte. All 25 tests passed. Native Windows execution and live provider accuracy remain unverified.

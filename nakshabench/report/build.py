@@ -136,7 +136,7 @@ def _gallery(tasks: dict[str, Task], series: dict[str, dict[str, Result]], root:
     cards = []
     for name, task, result in chosen:
         image = _thumbnail(dataset_file(root, task.image_path))
-        answer = result.parsed_answer if result.parsed_answer is not None else "Unparsed"
+        answer = result.parsed_answer if result.parsed_answer is not None else (result.raw_response.strip()[:300] or "(empty response)")
         cards.append(f"""<article>
 <img src="{image}" loading="lazy" alt="Map for {escape(task.family)}">
 <p class="tag">{escape(name)} · {escape(result.error_type or "unknown")}</p>

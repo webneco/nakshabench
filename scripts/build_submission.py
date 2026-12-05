@@ -47,11 +47,11 @@ The master seed is {summary['seed']}. The frozen benchmark contains **{summary['
 | Pearson correlation of label with area | {balance['plot_label_area_pearson_r']:.4f}. |
 | Rotated direction questions | {balance['direction_rotated_rate']:.1%}, with {balance['direction_distinct_naive']} distinct page-up alternatives. |
 
-Each accepted answer has two independent geometric computations. The second reads the saved JSON and uses shoelace moments, collinear segment overlap, and point-in-polygon tests with no GEOS, SciPy, or generator import. It rejects a disagreement even when the disagreement concerns eligibility rather than the answer itself.
+Each accepted answer has two independent geometric computations. The second reads the saved JSON and uses shoelace moments, collinear segment overlap, and point-in-polygon tests with no GEOS, SciPy, or generator import. A disagreement on the answer or its eligibility rejects the proposal.
 
 The render check uses supersampled label boxes, polygon margins, visible numeral height, non-empty pre-scan text, and symbol containment. Questions with unreadable plot numbers are rejected. Render metadata is saved for inspection.
 
-The manifest covers rendered PNGs, scene JSON, render metadata, accepted tasks, and the validation ledger. The environment and timestamp file is outside the comparison. The manifest itself does not hash itself. Byte stability was tested in repeat runs on the same Linux environment.
+The manifest covers rendered PNGs, scene JSON, render metadata, accepted tasks, and the validation ledger. The comparison covers deterministic artifacts and excludes the environment and timestamp file and the manifest itself. Byte stability was tested in repeat runs on the same Linux environment.
 
 ## Rejections
 
