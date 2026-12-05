@@ -5,3 +5,4 @@
 - Derive blocks from polygon components after cutting full-width road bands. Spatial plot anchors record membership even when a block has no accepted plots.
 - Choose symbol hosts with enough interior clearance for a separately drawn plot number and symbol.
 - Dissolve the snapped land and road partition to recover the village outline with the same boundary nodes as its plots.
+- Measure the font tiers by rendered numeral height. Keep text upright through rotation, and distinguish blocks with muted fills and boxed letters.

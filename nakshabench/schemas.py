@@ -56,6 +56,7 @@ class RenderMetadata(BaseModel):
     label_boxes: dict[int, Box]
     label_sizes: dict[int, int]
     symbol_boxes: dict[str, Box]
+    block_boxes: dict[str, Box]
     legend_box: Box
     transform: tuple[float, float, float, float, float, float]
     north_arrow_angle: float
