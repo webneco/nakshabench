@@ -175,19 +175,30 @@ def render_scene(scene: Scene, config: Config, path: Path) -> RenderMetadata:
         number = str(plot.label)
         if script == "devanagari":
             number = number.translate(DIGITS)
+        sized_fonts = []
         for nominal in range(round(high * 1.8), low - 1, -1):
             font = _font(nominal * ss, script)
             _, top, _, bottom = font.getbbox(number)
             glyph_height = (bottom - top) // ss
-            if not low <= glyph_height <= high:
-                continue
-            origin, bbox = _bounds(font, number, pole.x, pole.y, ss)
-            envelope = box(*bbox).buffer(config.label_margin_px, join_style="mitre")
-            if polygon.covers(envelope) and not any(envelope.intersects(area) for area in occupied):
-                draw.text(origin, number, font=font, fill=INK)
-                label_boxes[plot.id] = bbox
-                label_sizes[plot.id] = glyph_height
-                occupied.append(envelope)
+            if low <= glyph_height <= high:
+                sized_fonts.append((font, glyph_height))
+
+        span = pole.distance(polygon.boundary)
+        offsets = [(0., 0.), (-.6, 0.), (.6, 0.), (0., -.6), (0., .6),
+                   (-.55, -.55), (.55, -.55), (-.55, .55), (.55, .55)]
+        for font, glyph_height in sized_fonts:
+            placed = False
+            for dx, dy in offsets:
+                origin, bbox = _bounds(font, number, pole.x + dx * span, pole.y + dy * span, ss)
+                envelope = box(*bbox).buffer(config.label_margin_px, join_style="mitre")
+                if polygon.covers(envelope) and not any(envelope.intersects(area) for area in occupied):
+                    draw.text(origin, number, font=font, fill=INK)
+                    label_boxes[plot.id] = bbox
+                    label_sizes[plot.id] = glyph_height
+                    occupied.append(envelope)
+                    placed = True
+                    break
+            if placed:
                 break
 
     # Place block identifiers where they cannot compete with survey numbers.

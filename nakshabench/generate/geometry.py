@@ -119,10 +119,12 @@ def _symbols(polygons: list[Polygon], labels: list[int], rng: Generator) -> list
             hosts.append((index, pole, clearance))
     if len(hosts) < 3:
         return []
+    hosts.sort(key=lambda host: host[2], reverse=True)
     symbols = []
-    for kind, (index, pole, clearance) in zip(("well", "temple", "school"), hosts):
+    for kind, host in zip(("well", "temple", "school"), rng.permutation(3)):
+        index, pole, clearance = hosts[host]
         angle = float(rng.uniform(0, 2 * pi))
-        offset = clearance * .61
+        offset = clearance * .54
         point = (round(pole.x + cos(angle) * offset, 2), round(pole.y + sin(angle) * offset, 2))
         symbols.append(Symbol(kind=kind, plot_id=labels[index], point=point))
     return symbols

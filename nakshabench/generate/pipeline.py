@@ -1,0 +1,182 @@
+"""Generate, audit and freeze a deterministic benchmark dataset."""
+from collections import Counter, defaultdict
+from dataclasses import asdict
+from datetime import datetime, timezone
+from itertools import combinations, islice
+from pathlib import Path
+import platform
+from tempfile import TemporaryDirectory
+
+import numpy as np
+
+from nakshabench.config import Config
+from nakshabench.generate.geometry import VILLAGES, generate_scene
+from nakshabench.io import read_json, read_jsonl, write_json, write_jsonl
+from nakshabench.qa.checks import assert_quality, file_manifest, image_hash, label_checks, summaries, symbol_failures
+from nakshabench.render.map_image import render_scene
+from nakshabench.schemas import Task
+from nakshabench.tasks import FAMILIES
+from nakshabench.tasks.common import Context, Rejection
+from nakshabench.tasks.sampler import map_plan, oversample, select_tasks
+from nakshabench.verifier import Verifier
+
+
+def generate(config: Config, output: Path) -> dict:
+    output.mkdir(parents=True, exist_ok=True)
+    previous = output / "manifest.sha256"
+    if previous.exists():
+        # Replace only files owned by an earlier generation.
+        for line in previous.read_text(encoding="utf-8").splitlines():
+            relative = Path(line.split("  ", 1)[1])
+            if relative.is_absolute() or ".." in relative.parts:
+                raise ValueError("Dataset manifest contains a path outside its root")
+            (output / relative).unlink(missing_ok=True)
+    rng = np.random.default_rng(config.seed ^ 0xB3AC4)
+    villages = rng.permutation(VILLAGES).tolist()
+    rejections: list[Rejection] = []
+    groups: dict[str, dict[str, list[Task]]] = {family: {} for family in FAMILIES}
+    evidence: dict[str, tuple[Verifier, dict, list]] = {}
+    hashes = {}
+    labels: list[int] = []
+    areas: list[float] = []
+    visible_total = all_plots = 0
+    for index, knobs in enumerate(map_plan(config), 1):
+        map_id = f"map-{index:03}"
+        scene = generate_scene(map_id, int(rng.integers(0, 2 ** 32)), knobs, config,
+                               villages[(index - 1) % len(villages)])
+        scene_path = output / "scenes" / f"{map_id}.json"
+        image_path = output / "images" / f"{map_id}.png"
+        write_json(scene_path, scene)
+        metadata = render_scene(scene, config, image_path)
+        write_json(output / "metadata" / f"{map_id}.json", metadata)
+        hashes[map_id] = image_hash(image_path)
+        all_plots += len(scene.plots)
+        visible_total += len(metadata.label_boxes)
+        context = Context(scene, metadata, config)
+        labels.extend(context.areas)
+        areas.extend(context.areas.values())
+        evidence[map_id] = (Verifier(read_json(scene_path), config.model_dump()),
+                            label_checks(scene, metadata, config), symbol_failures(scene, metadata))
+        for family, propose in FAMILIES.items():
+            # Bound raw proposals per family and map, keeping hard cases in the denominator.
+            options = []
+            for candidate in islice(propose(context), max(24, len(scene.plots))):
+                if isinstance(candidate, Rejection):
+                    rejections.append(candidate)
+                else:
+                    options.append(candidate)
+            if family == "block_count":
+                options.sort(key=lambda task: not set(task.plot_ids) <= set(metadata.label_boxes))
+            groups[family][map_id] = options
+
+    candidates = oversample(groups, config)
+    sampled_ids = {task.task_id for task in candidates}
+    for by_map in groups.values():
+        for proposals in by_map.values():
+            rejections.extend(Rejection(task.task_id, task.family, task.map_id, "outside_oversample")
+                              for task in proposals if task.task_id not in sampled_ids)
+    eligible = []
+    qa_passes = verified = mismatches = 0
+    seen: set[tuple[str, str, str]] = set()
+    for candidate in candidates:
+        verifier, qa, symbols = evidence[candidate.map_id]
+        answer, naive = verifier.recompute(candidate.model_dump(mode="json"))
+        verification = answer == candidate.answer and naive == candidate.naive_answer
+        verified += int(verification)
+        mismatches += int(not verification)
+        reasons = [qa[key] for key in candidate.plot_ids if qa[key]]
+        if symbols:
+            reasons.insert(0, "qa_symbol_outside_host")
+        qa_passes += int(not reasons)
+        key = candidate.image_path, candidate.question, str(candidate.answer)
+        if not verification:
+            reason = "verifier_mismatch"
+        elif reasons:
+            reason = reasons[0]
+        elif key in seen:
+            reason = "duplicate_task"
+        else:
+            seen.add(key)
+            candidate.checks = {"generator_ambiguity": True, "independent_verifier": True,
+                                "label_presence": True, "render_qa": True, "unique": True}
+            eligible.append(candidate)
+            continue
+        rejections.append(Rejection(candidate.task_id, candidate.family, candidate.map_id, reason))
+
+    validation = output / "validation"
+    rejection_path = validation / "rejections.jsonl"
+    write_jsonl(rejection_path, (asdict(record) for record in rejections))
+    if mismatches > len(candidates) * config.max_verifier_disagreement:
+        failed = [record.task_id for record in rejections if record.reason == "verifier_mismatch"]
+        raise ValueError(f"Independent verifier disagreed on {mismatches}/{len(candidates)} candidates: {failed}")
+    final = select_tasks(eligible, config)
+    final_ids = {task.task_id for task in final}
+    rejections.extend(Rejection(task.task_id, task.family, task.map_id, "stratified_not_selected")
+                      for task in eligible if task.task_id not in final_ids)
+    all_ids = {record.task_id for record in rejections} | final_ids
+    if len(all_ids) != len(final) + len(rejections):
+        raise ValueError("Duplicate candidate IDs in generation log")
+    write_jsonl(rejection_path, (asdict(record) for record in rejections))
+    distances = [(a, b, hashes[a] - hashes[b]) for a, b in combinations(hashes, 2)]
+    minimum = min((distance for _, _, distance in distances), default=None)
+    if minimum is not None and minimum < config.hamming_min:
+        raise ValueError(f"Perceptual duplicate maps: {[item for item in distances if item[2] < config.hamming_min]}")
+    balance = summaries(final, labels, areas, config)
+    assert_quality(balance, config)
+    summary = {
+        "seed": config.seed, "maps": config.n_maps, "candidates": len(final) + len(rejections),
+        "oversampled": len(candidates), "accepted": len(final), "rejected": len(rejections),
+        "rejected_by_reason": dict(Counter(record.reason for record in rejections)),
+        "verifier_agreement": {"agreed": verified, "checked": len(candidates), "accepted_agreed": len(final),
+                               "rate": verified / len(candidates), "disagreed": mismatches},
+        "render_qa": {"passed": qa_passes, "checked": len(candidates), "rate": qa_passes / len(candidates),
+                      "accepted_passed": len(final), "labelled_plots": visible_total, "plots": all_plots},
+        "balance": balance, "dedupe": {"status": "pass", "minimum_hamming": minimum, "pairs": len(distances),
+                                     "required_hamming": config.hamming_min, "duplicate_accepted_tasks": 0},
+        "determinism": {"status": "pending"},
+        "map_image_hashes": {key: str(value) for key, value in hashes.items()},
+    }
+    write_jsonl(output / "tasks.jsonl", final)
+    write_json(validation / "validation_summary.json", summary)
+    write_json(output / "run_info.json", {"utc": datetime.now(timezone.utc).isoformat(),
+                                         "python": platform.python_version(), "platform": platform.platform()})
+    previous.write_text(file_manifest(output), encoding="utf-8", newline="\n")
+    return summary
+
+
+def validate(output: Path, config: Config, repeat: bool = False) -> dict:
+    manifest_path = output / "manifest.sha256"
+    manifest = manifest_path.read_text(encoding="utf-8")
+    if manifest != file_manifest(output):
+        raise ValueError(f"Manifest mismatch in {output}")
+    summary_path = output / "validation" / "validation_summary.json"
+    summary = read_json(summary_path)
+    tasks = [Task.model_validate(row) for row in read_jsonl(output / "tasks.jsonl")]
+    rejections = read_jsonl(output / "validation" / "rejections.jsonl")
+    if len(tasks) + len(rejections) != summary["candidates"] or len(tasks) != summary["accepted"]:
+        raise ValueError("Candidate ledger does not reconcile")
+    if len({task.task_id for task in tasks} | {record["task_id"] for record in rejections}) != summary["candidates"]:
+        raise ValueError("Duplicate candidate IDs in validation ledger")
+    if not all(task.checks and all(task.checks.values()) and set(task.plot_ids) <= set(task.visible_labels)
+               for task in tasks):
+        raise ValueError("Accepted task without its validation checks")
+    if repeat:
+        with TemporaryDirectory(prefix="nakshabench determinism ") as second:
+            other = Path(second)
+            regenerated = generate(config, other)
+            new_manifest = (other / "manifest.sha256").read_text(encoding="utf-8")
+            summary_file = "validation/validation_summary.json"
+            compute_entries = lambda content: [line for line in content.splitlines()
+                                               if not line.endswith(f"  {summary_file}")]
+            summary_base = {**summary, "determinism": {"status": "pending"}}
+            if compute_entries(manifest) != compute_entries(new_manifest) or summary_base != regenerated:
+                raise ValueError("Repeat generation did not reproduce the dataset manifest")
+            summary["determinism"] = {"status": "pass", "matching_files": len(new_manifest.splitlines()),
+                                      "excluded": ["run_info.json", "manifest.sha256"]}
+            write_json(summary_path, summary)
+            write_json(other / summary_file, summary)
+            verified_manifest = file_manifest(output)
+            if verified_manifest != file_manifest(other):
+                raise ValueError("Validated dataset manifests differ")
+            manifest_path.write_text(verified_manifest, encoding="utf-8", newline="\n")
+    return summary

@@ -11,3 +11,6 @@
 - Balance each map knob exactly where counts divide evenly. Choose among seeded plans by minimizing pairwise imbalance.
 - Enforce family totals, answer balance and family-by-knob coverage with a constrained solver. Minimize deviations from uniform knob counts as a secondary goal.
 - Use consecutive six-map batches to measure and enforce road-access balance.
+- Prioritize direction tasks with a distinct page-up answer within the knob-balance objective so the ignored-north category has measurable support.
+- Report the full proposal ledger separately from the 540-task verifier and pixel QA sample.
+- Try nearby anchors after the pole of inaccessibility to fit large numerals in narrow plots. Use higher-clearance symbol hosts to keep every icon within its plot.

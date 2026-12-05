@@ -49,6 +49,7 @@ class Config(BaseModel):
     balance_min: float
     max_label_area_correlation: float
     min_rotated_direction: float
+    naive_probe_weight: float = Field(ge=0)
     max_verifier_disagreement: float
     prompt_version: str
     max_calls_per_model: int = Field(ge=1)

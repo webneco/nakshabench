@@ -69,7 +69,9 @@ def select_tasks(pool: list[Task], config: Config) -> list[Task]:
     """Select exact family totals and minimize deviations from knob targets."""
     n = len(pool)
     rng = np.random.default_rng(config.seed ^ 0x57A7)
-    costs = list(rng.uniform(0, .025, n))
+    costs = [cost - config.naive_probe_weight if task.naive_answer is not None
+             and task.naive_answer != task.answer else cost
+             for cost, task in zip(rng.uniform(0, .025, n), pool)]
     lo = [0.] * n
     hi = [1.] * n
     integrality = [1] * n

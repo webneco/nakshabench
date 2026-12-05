@@ -58,7 +58,7 @@ class Context:
         self.score = difficulty(scene, config)
 
     def reject(self, family: str, key: str, reason: str) -> Rejection:
-        return Rejection(f"{self.scene.map_id}-{family}-{key}", family, self.scene.map_id, reason)
+        return Rejection(f"{self.scene.map_id}-{self.scene.seed:08x}-{family}-{key}", family, self.scene.map_id, reason)
 
     def task(self, family: str, key: str, question: str, answer_type: str, answer: Answer,
              plot_ids: list[int], **fields: object) -> Task:
@@ -70,7 +70,7 @@ class Context:
             "yes_no": "Reply with only yes or no.",
             "choice": "Reply with only the letter A, B, C, or D.",
         }[answer_type]
-        return Task(task_id=f"{self.scene.map_id}-{family}-{key}", map_id=self.scene.map_id, family=family,
+        return Task(task_id=f"{self.scene.map_id}-{self.scene.seed:08x}-{family}-{key}", map_id=self.scene.map_id, family=family,
                     image_path=str(PurePosixPath("images", f"{self.scene.map_id}.png")),
                     scene_path=str(PurePosixPath("scenes", f"{self.scene.map_id}.json")),
                     question=question, answer_type=answer_type, answer=answer, knobs=self.scene.knobs,

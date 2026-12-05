@@ -40,6 +40,7 @@ hamming_min: 5
 balance_min: 0.45
 max_label_area_correlation: 0.1
 min_rotated_direction: 0.4
+naive_probe_weight: 0.25
 max_verifier_disagreement: 0.01
 prompt_version: v1
 max_calls_per_model: 400
