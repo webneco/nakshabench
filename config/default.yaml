@@ -1,0 +1,67 @@
+seed: 20261206
+n_maps: 36
+n_tasks: 180
+candidate_multiplier: 3
+plot_counts:
+  easy: [8, 15]
+  medium: [20, 40]
+  hard: [50, 80]
+font_sizes:
+  large: [15, 24]
+  medium: [12, 20]
+  small: [10, 16]
+script_levels: [latin, devanagari]
+degradation_levels: [0, 1, 2, 3]
+width_m: [400, 900]
+roads: [1, 3]
+road_width_m: [6, 10]
+lloyd_steps: 2
+grid_m: 0.01
+minimum_area_m2: 300
+minimum_width_m: 8
+image_px: 1024
+supersampling: 2
+label_margin_px: 2
+rotation_deg: [30, 330]
+scale_m: [50, 100]
+adjacent_m: 5
+ambiguous_edge_m: [2, 8]
+ambiguous_road_m: [0.5, 8]
+area_ratio: 1.25
+scale_min_m: 40
+scale_factors: [0.5, 0.7, 1.0, 1.4, 2.0]
+scale_round_m: 5
+scale_option_gap: 0.2
+direction_inner_deg: 30
+direction_outer_deg: 50
+block_bounds: [3, 15]
+adjacency_bounds: [1, 9]
+hamming_min: 5
+balance_min: 0.45
+max_label_area_correlation: 0.1
+min_rotated_direction: 0.4
+max_verifier_disagreement: 0.01
+prompt_version: v1
+max_calls_per_model: 400
+concurrency: 2
+requests_per_second: 1
+retries: 2
+timeout_seconds: 60
+max_output_tokens: 256
+models:
+  gemini: []
+  openai: []
+  anthropic: []
+  openrouter: []
+blind_model: null
+script_misreads:
+  '0': ['6']
+  '1': ['9']
+  '2': ['7']
+  '3': ['8']
+  '4': ['5']
+  '5': ['4']
+  '6': ['0']
+  '7': ['2']
+  '8': ['3']
+  '9': ['1']
