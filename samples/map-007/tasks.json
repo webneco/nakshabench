@@ -4,7 +4,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -100,7 +100,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -195,19 +195,19 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
           "input_tokens": null,
-          "latency_ms": 0.6453640000927408,
+          "latency_ms": 0.4659140004150686,
           "model_id": "oracle",
           "output_tokens": null,
-          "parsed_answer": 240,
+          "parsed_answer": 674,
           "prompt_version": "v1",
           "provider": "offline",
-          "raw_response": "ANSWER: 240",
-          "task_id": "map-007-27289965-direction-260-south"
+          "raw_response": "ANSWER: 674",
+          "task_id": "map-007-27289965-direction-116-south"
         },
         "random": {
           "cached": true,
@@ -215,18 +215,18 @@
           "error": null,
           "error_type": "other",
           "input_tokens": null,
-          "latency_ms": 0.3750870000658324,
+          "latency_ms": 0.4168600007687928,
           "model_id": "random",
           "output_tokens": null,
-          "parsed_answer": 703,
+          "parsed_answer": 245,
           "prompt_version": "v1",
           "provider": "offline",
-          "raw_response": "ANSWER: 703",
-          "task_id": "map-007-27289965-direction-260-south"
+          "raw_response": "ANSWER: 245",
+          "task_id": "map-007-27289965-direction-116-south"
         }
       },
       "task": {
-        "answer": 240,
+        "answer": 674,
         "answer_type": "plot_id",
         "checks": {
           "generator_ambiguity": true,
@@ -248,16 +248,16 @@
           "script": "devanagari"
         },
         "map_id": "map-007",
-        "naive_answer": null,
+        "naive_answer": 117,
         "plot_ids": [
-          260,
-          240
+          116,
+          674
         ],
-        "question": "Using the north arrow, which plot directly adjacent to plot 260 lies to its south? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number.",
+        "question": "Using the north arrow, which plot directly adjacent to plot 116 lies to its south? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number.",
         "scene_path": "scenes/map-007.json",
         "seed": 656972133,
         "target": "south",
-        "task_id": "map-007-27289965-direction-260-south",
+        "task_id": "map-007-27289965-direction-116-south",
         "tolerance": null,
         "visible_labels": [
           33,
@@ -290,19 +290,19 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
           "input_tokens": null,
-          "latency_ms": 0.4412470000261237,
+          "latency_ms": 0.4293389993108576,
           "model_id": "oracle",
           "output_tokens": null,
-          "parsed_answer": 117,
+          "parsed_answer": 116,
           "prompt_version": "v1",
           "provider": "offline",
-          "raw_response": "ANSWER: 117",
-          "task_id": "map-007-27289965-direction-46-west"
+          "raw_response": "ANSWER: 116",
+          "task_id": "map-007-27289965-direction-810-south"
         },
         "random": {
           "cached": true,
@@ -310,18 +310,18 @@
           "error": null,
           "error_type": "other",
           "input_tokens": null,
-          "latency_ms": 0.325081000028149,
+          "latency_ms": 0.49563900029170327,
           "model_id": "random",
           "output_tokens": null,
-          "parsed_answer": 810,
+          "parsed_answer": 391,
           "prompt_version": "v1",
           "provider": "offline",
-          "raw_response": "ANSWER: 810",
-          "task_id": "map-007-27289965-direction-46-west"
+          "raw_response": "ANSWER: 391",
+          "task_id": "map-007-27289965-direction-810-south"
         }
       },
       "task": {
-        "answer": 117,
+        "answer": 116,
         "answer_type": "plot_id",
         "checks": {
           "generator_ambiguity": true,
@@ -343,16 +343,16 @@
           "script": "devanagari"
         },
         "map_id": "map-007",
-        "naive_answer": null,
+        "naive_answer": 290,
         "plot_ids": [
-          46,
-          117
+          810,
+          116
         ],
-        "question": "Using the north arrow, which plot directly adjacent to plot 46 lies to its west? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number.",
+        "question": "Using the north arrow, which plot directly adjacent to plot 810 lies to its south? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number.",
         "scene_path": "scenes/map-007.json",
         "seed": 656972133,
-        "target": "west",
-        "task_id": "map-007-27289965-direction-46-west",
+        "target": "south",
+        "task_id": "map-007-27289965-direction-810-south",
         "tolerance": null,
         "visible_labels": [
           33,
@@ -385,7 +385,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -479,107 +479,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
-          "correct": true,
-          "error": null,
-          "error_type": null,
-          "input_tokens": null,
-          "latency_ms": 0.2278839999689808,
-          "model_id": "oracle",
-          "output_tokens": null,
-          "parsed_answer": "A",
-          "prompt_version": "v1",
-          "provider": "offline",
-          "raw_response": "ANSWER: A",
-          "task_id": "map-007-27289965-scale_length-262-557"
-        },
-        "random": {
           "cached": true,
-          "correct": true,
-          "error": null,
-          "error_type": null,
-          "input_tokens": null,
-          "latency_ms": 0.30523100008394977,
-          "model_id": "random",
-          "output_tokens": null,
-          "parsed_answer": "A",
-          "prompt_version": "v1",
-          "provider": "offline",
-          "raw_response": "ANSWER: A",
-          "task_id": "map-007-27289965-scale_length-262-557"
-        }
-      },
-      "task": {
-        "answer": "A",
-        "answer_type": "choice",
-        "checks": {
-          "generator_ambiguity": true,
-          "independent_verifier": true,
-          "label_presence": true,
-          "render_qa": true,
-          "unique": true
-        },
-        "choices": {
-          "A": 45,
-          "B": 25,
-          "C": 65,
-          "D": 30
-        },
-        "difficulty_score": 0.7,
-        "family": "scale_length",
-        "generator_version": "1.0",
-        "image_path": "images/map-007.png",
-        "knobs": {
-          "degradation": 3,
-          "label_px_tier": "large",
-          "plot_count_tier": "medium",
-          "rotation": "rotated",
-          "script": "devanagari"
-        },
-        "map_id": "map-007",
-        "naive_answer": null,
-        "plot_ids": [
-          262,
-          557
-        ],
-        "question": "Using the scale bar, approximately how long is the straight boundary shared by plot 262 and plot 557? A) 45 m, B) 25 m, C) 65 m, D) 30 m. Plot numbers on the map are written in Devanagari numerals. Reply with only the letter A, B, C, or D.",
-        "scene_path": "scenes/map-007.json",
-        "seed": 656972133,
-        "target": null,
-        "task_id": "map-007-27289965-scale_length-262-557",
-        "tolerance": 2.5,
-        "visible_labels": [
-          33,
-          46,
-          60,
-          86,
-          116,
-          117,
-          240,
-          245,
-          246,
-          260,
-          262,
-          290,
-          391,
-          408,
-          557,
-          609,
-          622,
-          638,
-          651,
-          674,
-          703,
-          747,
-          810,
-          978
-        ]
-      }
-    },
-    {
-      "model_responses": {
-        "oracle": {
-          "cached": false,
           "correct": true,
           "error": null,
           "error_type": null,

@@ -45,7 +45,7 @@ python3.12 -m venv ".venv"
 
 The equivalent setup script is `bash "./scripts/run_all.sh" --models mock`. Open [report.html](reports/report.html) in a browser after the run.
 
-For live evaluation, add exact model IDs under `models` in [config/default.yaml](config/default.yaml) and set the matching provider keys in your process environment. The supported variable names appear in [.env.example](.env.example). Run `nakshabench all --models all`. The pipeline selects configured, keyed models, uses one selected model for the blind baseline, and falls back to offline adapters when no provider is configured. Set `blind_model` to choose which available model runs question-only. Each real model shares its call cap across retries and both modes within the same result directory.
+For live evaluation, add exact model IDs under `models` in [config/default.yaml](config/default.yaml) and set the matching provider keys in your process environment. The supported variable names appear in [.env.example](.env.example). Run `nakshabench all --models all`. The pipeline selects configured, keyed models, uses one selected model for the blind baseline, and falls back to offline adapters when no provider is configured. Set `blind_model` to the same Gemini model for the question-only run. Use `nakshabench evaluate --models live` to run only configured live models and the explicit blind model. The command records unavailable inputs in the results directory. Each real model shares its call cap across retries and both modes within the same result directory.
 
 ## CLI
 
@@ -65,10 +65,10 @@ For live evaluation, add exact model IDs under `models` in [config/default.yaml]
 <!-- results:start -->
 | Model or baseline | Accuracy (95% Wilson CI) | Best family | Worst family | Ignored north |
 | --- | --- | --- | --- | --- |
-| Oracle (offline key check) | 100.0% (97.9% to 100.0%) | All tied (100.0%) | All tied (100.0%) | 0/6 (0.0%) |
-| Random (offline draw) | 20.0% (14.8% to 26.4%) | area_compare, road_access (46.2%) | label_symbol (0.0%) | 1/6 (16.7%) |
-| Random (analytical) | 22.1% expected |  |  |  |
-| Family majority (in-sample) | 21.7% (16.3% to 28.2%) | road_access (50.0%) | label_symbol (3.8%) |  |
+| Oracle (offline key check) | 100.0% (98.0% to 100.0%) | All tied (100.0%) | All tied (100.0%) | 0/30 (0.0%) |
+| Random (offline draw) | 18.2% (13.4% to 24.3%) | area_compare (44.0%) | label_symbol (0.0%) | 2/30 (6.7%) |
+| Family majority (in-sample) | 20.8% (15.7% to 27.1%) | road_access (50.0%) | label_symbol (3.8%) | 0/30 (0.0%) |
+| Random (analytical) | 20.6% expected |  |  |  |
 | Blind (question only) | Pending |  |  |  |
 | Human audit | Pending |  |  |  |
 

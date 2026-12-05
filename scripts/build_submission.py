@@ -9,17 +9,59 @@ from nakshabench.qa.checks import summarize_candidate_outcomes
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def refresh_readme(summary: str) -> None:
-    lines = summary.splitlines()
-    table_start = next(index for index, line in enumerate(lines) if line.startswith("| Model or baseline"))
-    table_end = next(index for index in range(table_start, len(lines)) if not lines[index].startswith("|"))
+def refresh_readme(headline: dict) -> None:
+    def row(values: list[str]) -> str:
+        return "| " + " | ".join(str(value).replace("|", r"\|") for value in values) + " |"
+
+    columns = headline["columns"]
+    table = [row(columns), row(["---"] * len(columns)), *(row(values) for values in headline["rows"])]
     path = ROOT / "README.md"
     readme = path.read_text(encoding="utf-8")
     start, payload = readme.split("<!-- results:start -->", maxsplit=1)
     _, end = payload.split("<!-- results:end -->", maxsplit=1)
     note = "These rows come from the latest recorded benchmark report."
-    path.write_text(start + "<!-- results:start -->\n" + "\n".join(lines[table_start:table_end])
+    path.write_text(start + "<!-- results:start -->\n" + "\n".join(table)
                     + "\n\n" + note + "\n<!-- results:end -->" + end, encoding="utf-8", newline="\n")
+
+
+def refresh_findings(metrics: dict) -> None:
+    path = ROOT / "docs" / "TECHNICAL.md"
+    existing = path.read_text(encoding="utf-8")
+    before, inside = existing.split("<!-- findings:start -->", maxsplit=1)
+    _, after = inside.split("<!-- findings:end -->", maxsplit=1)
+    n = metrics["accepted"]
+    maps = metrics["maps"]
+    directions = metrics["direction_tasks"]
+    probes = metrics["north_probe_count"]
+    probe_maps = metrics["north_probe_maps"]
+    statements = [
+        f"The frozen set contains {n} tasks across {maps} maps. "
+        f"{probes} of {directions} direction tasks have a visible, distinct page-up answer across {probe_maps} maps."
+    ]
+    for metric in metrics["models"].values():
+        score = metric["overall"]
+        name = metric["display_name"]
+        if not score["scored"]:
+            statements.append(f"{name} has no scored responses.")
+            continue
+        north = metric["ignored_north"]
+        gap = metric["devanagari_minus_latin"]
+        statement = f'{name} scored {score["correct"]}/{score["scored"]} ({score["accuracy"]:.1%}).'
+        if north["denominator"] and metric["mode"] != "majority":
+            statement += f' It selected the page-up answer on {north["count"]}/{north["denominator"]} diagnostic questions.'
+        if gap is not None:
+            statement += f" Its Devanagari minus Latin accuracy gap was {gap * 100:+.1f} percentage points."
+        statements.append(statement)
+    live = metrics["live_evaluation"]
+    if live["status"] == "pending":
+        statements.append("Live vision and blind estimates are pending. " + " ".join(live["issues"]))
+    human = metrics["human_audit"]
+    if human["status"] == "complete":
+        statements.append(f'The human audit scored {human["summary"]}.')
+    else:
+        statements.append("The human audit is pending.")
+    text = before + "<!-- findings:start -->\n" + "\n\n".join(statements) + "\n<!-- findings:end -->" + after
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def refresh_validation(summary: dict) -> None:
@@ -128,7 +170,9 @@ def curate_samples() -> None:
 
 
 def main() -> None:
-    refresh_readme((ROOT / "reports" / "summary.md").read_text(encoding="utf-8"))
+    metrics = read_json(ROOT / "reports" / "metrics.json")
+    refresh_readme(metrics["headline"])
+    refresh_findings(metrics)
     refresh_validation(read_json(ROOT / "validation" / "validation_summary.json"))
     curate_samples()
 

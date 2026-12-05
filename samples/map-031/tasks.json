@@ -4,7 +4,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -87,7 +87,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -168,7 +168,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -248,7 +248,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -332,87 +332,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
-          "correct": true,
-          "error": null,
-          "error_type": null,
-          "input_tokens": null,
-          "latency_ms": 0.26961699995808885,
-          "model_id": "oracle",
-          "output_tokens": null,
-          "parsed_answer": 726,
-          "prompt_version": "v1",
-          "provider": "offline",
-          "raw_response": "ANSWER: 726",
-          "task_id": "map-031-2a563938-direction-54-east"
-        },
-        "random": {
           "cached": true,
-          "correct": false,
-          "error": null,
-          "error_type": "other",
-          "input_tokens": null,
-          "latency_ms": 0.39249299993571185,
-          "model_id": "random",
-          "output_tokens": null,
-          "parsed_answer": 902,
-          "prompt_version": "v1",
-          "provider": "offline",
-          "raw_response": "ANSWER: 902",
-          "task_id": "map-031-2a563938-direction-54-east"
-        }
-      },
-      "task": {
-        "answer": 726,
-        "answer_type": "plot_id",
-        "checks": {
-          "generator_ambiguity": true,
-          "independent_verifier": true,
-          "label_presence": true,
-          "render_qa": true,
-          "unique": true
-        },
-        "choices": null,
-        "difficulty_score": 0.0,
-        "family": "direction",
-        "generator_version": "1.0",
-        "image_path": "images/map-031.png",
-        "knobs": {
-          "degradation": 0,
-          "label_px_tier": "large",
-          "plot_count_tier": "easy",
-          "rotation": "none",
-          "script": "latin"
-        },
-        "map_id": "map-031",
-        "naive_answer": null,
-        "plot_ids": [
-          54,
-          726
-        ],
-        "question": "Using the north arrow, which plot directly adjacent to plot 54 lies to its east? Reply with only the plot number.",
-        "scene_path": "scenes/map-031.json",
-        "seed": 710293816,
-        "target": "east",
-        "task_id": "map-031-2a563938-direction-54-east",
-        "tolerance": null,
-        "visible_labels": [
-          30,
-          54,
-          390,
-          479,
-          643,
-          726,
-          759,
-          902,
-          988
-        ]
-      }
-    },
-    {
-      "model_responses": {
-        "oracle": {
-          "cached": false,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -491,7 +411,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -570,7 +490,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -649,38 +569,38 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
           "input_tokens": null,
-          "latency_ms": 1.0399210000286985,
+          "latency_ms": 1.2215639999340056,
           "model_id": "oracle",
           "output_tokens": null,
-          "parsed_answer": "D",
+          "parsed_answer": "A",
           "prompt_version": "v1",
           "provider": "offline",
-          "raw_response": "ANSWER: D",
-          "task_id": "map-031-2a563938-scale_length-54-726"
+          "raw_response": "ANSWER: A",
+          "task_id": "map-031-2a563938-scale_length-390-902"
         },
         "random": {
           "cached": true,
-          "correct": false,
+          "correct": true,
           "error": null,
-          "error_type": "other",
+          "error_type": null,
           "input_tokens": null,
-          "latency_ms": 0.31196099985209,
+          "latency_ms": 0.6285389999902691,
           "model_id": "random",
           "output_tokens": null,
-          "parsed_answer": "B",
+          "parsed_answer": "A",
           "prompt_version": "v1",
           "provider": "offline",
-          "raw_response": "ANSWER: B",
-          "task_id": "map-031-2a563938-scale_length-54-726"
+          "raw_response": "ANSWER: A",
+          "task_id": "map-031-2a563938-scale_length-390-902"
         }
       },
       "task": {
-        "answer": "D",
+        "answer": "A",
         "answer_type": "choice",
         "checks": {
           "generator_ambiguity": true,
@@ -690,10 +610,10 @@
           "unique": true
         },
         "choices": {
-          "A": 75,
-          "B": 210,
-          "C": 105,
-          "D": 150
+          "A": 205,
+          "B": 285,
+          "C": 145,
+          "D": 100
         },
         "difficulty_score": 0.0,
         "family": "scale_length",
@@ -709,14 +629,14 @@
         "map_id": "map-031",
         "naive_answer": null,
         "plot_ids": [
-          54,
-          726
+          390,
+          902
         ],
-        "question": "Using the scale bar, approximately how long is the straight boundary shared by plot 54 and plot 726? A) 75 m, B) 210 m, C) 105 m, D) 150 m. Reply with only the letter A, B, C, or D.",
+        "question": "Using the scale bar, approximately how long is the straight boundary shared by plot 390 and plot 902? A) 205 m, B) 285 m, C) 145 m, D) 100 m. Reply with only the letter A, B, C, or D.",
         "scene_path": "scenes/map-031.json",
         "seed": 710293816,
         "target": null,
-        "task_id": "map-031-2a563938-scale_length-54-726",
+        "task_id": "map-031-2a563938-scale_length-390-902",
         "tolerance": 2.5,
         "visible_labels": [
           30,

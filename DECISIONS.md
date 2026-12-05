@@ -29,3 +29,4 @@
 - Maintain disjoint ledgers for failed quality gates, approved tasks omitted by stratification, and proposals outside the checker pool.
 - Store hashed text assets with LF in every checkout so Git line-ending conversion preserves the published manifest on Windows.
 - Provide an explicit live evaluation command that records missing configuration and halts a failing model after repeated terminal errors while continuing the remaining models.
+- Derive headline tables and findings from the report metrics JSON. Exclude provider errors from scored denominators, pair vision comparisons by task ID, and reserve the failure gallery for recorded live responses.

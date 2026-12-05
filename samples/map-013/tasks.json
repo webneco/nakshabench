@@ -4,7 +4,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -121,7 +121,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -240,7 +240,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -360,7 +360,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -476,7 +476,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -591,7 +591,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -706,19 +706,19 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
           "input_tokens": null,
-          "latency_ms": 0.22856500004309055,
+          "latency_ms": 0.39584800015290966,
           "model_id": "oracle",
           "output_tokens": null,
           "parsed_answer": "C",
           "prompt_version": "v1",
           "provider": "offline",
           "raw_response": "ANSWER: C",
-          "task_id": "map-013-91844bfb-scale_length-83-716"
+          "task_id": "map-013-91844bfb-scale_length-886-972"
         },
         "random": {
           "cached": true,
@@ -726,14 +726,14 @@
           "error": null,
           "error_type": "other",
           "input_tokens": null,
-          "latency_ms": 0.8636949999072385,
+          "latency_ms": 0.6991660002313438,
           "model_id": "random",
           "output_tokens": null,
           "parsed_answer": "D",
           "prompt_version": "v1",
           "provider": "offline",
           "raw_response": "ANSWER: D",
-          "task_id": "map-013-91844bfb-scale_length-83-716"
+          "task_id": "map-013-91844bfb-scale_length-886-972"
         }
       },
       "task": {
@@ -747,10 +747,10 @@
           "unique": true
         },
         "choices": {
-          "A": 155,
-          "B": 220,
-          "C": 110,
-          "D": 80
+          "A": 30,
+          "B": 90,
+          "C": 65,
+          "D": 130
         },
         "difficulty_score": 0.6,
         "family": "scale_length",
@@ -766,14 +766,14 @@
         "map_id": "map-013",
         "naive_answer": null,
         "plot_ids": [
-          83,
-          716
+          886,
+          972
         ],
-        "question": "Using the scale bar, approximately how long is the straight boundary shared by plot 83 and plot 716? A) 155 m, B) 220 m, C) 110 m, D) 80 m. Plot numbers on the map are written in Devanagari numerals. Reply with only the letter A, B, C, or D.",
+        "question": "Using the scale bar, approximately how long is the straight boundary shared by plot 886 and plot 972? A) 30 m, B) 90 m, C) 65 m, D) 130 m. Plot numbers on the map are written in Devanagari numerals. Reply with only the letter A, B, C, or D.",
         "scene_path": "scenes/map-013.json",
         "seed": 2441366523,
         "target": null,
-        "task_id": "map-013-91844bfb-scale_length-83-716",
+        "task_id": "map-013-91844bfb-scale_length-886-972",
         "tolerance": 2.5,
         "visible_labels": [
           2,

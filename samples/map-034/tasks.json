@@ -4,7 +4,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -91,7 +91,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -176,92 +176,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
-          "correct": true,
-          "error": null,
-          "error_type": null,
-          "input_tokens": null,
-          "latency_ms": 0.25552599981892854,
-          "model_id": "oracle",
-          "output_tokens": null,
-          "parsed_answer": 878,
-          "prompt_version": "v1",
-          "provider": "offline",
-          "raw_response": "ANSWER: 878",
-          "task_id": "map-034-d815e4bb-area_compare-192-878"
-        },
-        "random": {
           "cached": true,
-          "correct": true,
-          "error": null,
-          "error_type": null,
-          "input_tokens": null,
-          "latency_ms": 0.2932630000032077,
-          "model_id": "random",
-          "output_tokens": null,
-          "parsed_answer": 878,
-          "prompt_version": "v1",
-          "provider": "offline",
-          "raw_response": "ANSWER: 878",
-          "task_id": "map-034-d815e4bb-area_compare-192-878"
-        }
-      },
-      "task": {
-        "answer": 878,
-        "answer_type": "plot_id",
-        "checks": {
-          "generator_ambiguity": true,
-          "independent_verifier": true,
-          "label_presence": true,
-          "render_qa": true,
-          "unique": true
-        },
-        "choices": null,
-        "difficulty_score": 0.3667,
-        "family": "area_compare",
-        "generator_version": "1.0",
-        "image_path": "images/map-034.png",
-        "knobs": {
-          "degradation": 1,
-          "label_px_tier": "medium",
-          "plot_count_tier": "easy",
-          "rotation": "none",
-          "script": "devanagari"
-        },
-        "map_id": "map-034",
-        "naive_answer": null,
-        "plot_ids": [
-          192,
-          878
-        ],
-        "question": "Which plot has the larger area, plot 192 or plot 878? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number.",
-        "scene_path": "scenes/map-034.json",
-        "seed": 3625313467,
-        "target": null,
-        "task_id": "map-034-d815e4bb-area_compare-192-878",
-        "tolerance": null,
-        "visible_labels": [
-          91,
-          137,
-          188,
-          192,
-          529,
-          626,
-          644,
-          646,
-          652,
-          877,
-          878,
-          887,
-          942,
-          953
-        ]
-      }
-    },
-    {
-      "model_responses": {
-        "oracle": {
-          "cached": false,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -354,7 +269,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -439,38 +354,38 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
           "input_tokens": null,
-          "latency_ms": 0.22446899993155967,
+          "latency_ms": 0.33682899993436877,
           "model_id": "oracle",
           "output_tokens": null,
-          "parsed_answer": 192,
+          "parsed_answer": 953,
           "prompt_version": "v1",
           "provider": "offline",
-          "raw_response": "ANSWER: 192",
-          "task_id": "map-034-d815e4bb-direction-953-west"
+          "raw_response": "ANSWER: 953",
+          "task_id": "map-034-d815e4bb-direction-626-south"
         },
         "random": {
           "cached": true,
           "correct": false,
           "error": null,
-          "error_type": "other",
+          "error_type": "neighbour_confusion",
           "input_tokens": null,
-          "latency_ms": 0.30364799999915704,
+          "latency_ms": 0.41939299990190193,
           "model_id": "random",
           "output_tokens": null,
-          "parsed_answer": 626,
+          "parsed_answer": 188,
           "prompt_version": "v1",
           "provider": "offline",
-          "raw_response": "ANSWER: 626",
-          "task_id": "map-034-d815e4bb-direction-953-west"
+          "raw_response": "ANSWER: 188",
+          "task_id": "map-034-d815e4bb-direction-626-south"
         }
       },
       "task": {
-        "answer": 192,
+        "answer": 953,
         "answer_type": "plot_id",
         "checks": {
           "generator_ambiguity": true,
@@ -494,14 +409,14 @@
         "map_id": "map-034",
         "naive_answer": null,
         "plot_ids": [
-          953,
-          192
+          626,
+          953
         ],
-        "question": "Using the north arrow, which plot directly adjacent to plot 953 lies to its west? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number.",
+        "question": "Using the north arrow, which plot directly adjacent to plot 626 lies to its south? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number.",
         "scene_path": "scenes/map-034.json",
         "seed": 3625313467,
-        "target": "west",
-        "task_id": "map-034-d815e4bb-direction-953-west",
+        "target": "south",
+        "task_id": "map-034-d815e4bb-direction-626-south",
         "tolerance": null,
         "visible_labels": [
           91,
@@ -524,7 +439,7 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
@@ -608,19 +523,19 @@
     {
       "model_responses": {
         "oracle": {
-          "cached": false,
+          "cached": true,
           "correct": true,
           "error": null,
           "error_type": null,
           "input_tokens": null,
-          "latency_ms": 0.45504800004891877,
+          "latency_ms": 0.401536000026681,
           "model_id": "oracle",
           "output_tokens": null,
-          "parsed_answer": "no",
+          "parsed_answer": "D",
           "prompt_version": "v1",
           "provider": "offline",
-          "raw_response": "ANSWER: no",
-          "task_id": "map-034-d815e4bb-road_access-953"
+          "raw_response": "ANSWER: D",
+          "task_id": "map-034-d815e4bb-scale_length-188-529"
         },
         "random": {
           "cached": true,
@@ -628,19 +543,19 @@
           "error": null,
           "error_type": "other",
           "input_tokens": null,
-          "latency_ms": 0.41544700002305035,
+          "latency_ms": 0.5540470001506037,
           "model_id": "random",
           "output_tokens": null,
-          "parsed_answer": "yes",
+          "parsed_answer": "C",
           "prompt_version": "v1",
           "provider": "offline",
-          "raw_response": "ANSWER: yes",
-          "task_id": "map-034-d815e4bb-road_access-953"
+          "raw_response": "ANSWER: C",
+          "task_id": "map-034-d815e4bb-scale_length-188-529"
         }
       },
       "task": {
-        "answer": "no",
-        "answer_type": "yes_no",
+        "answer": "D",
+        "answer_type": "choice",
         "checks": {
           "generator_ambiguity": true,
           "independent_verifier": true,
@@ -648,9 +563,14 @@
           "render_qa": true,
           "unique": true
         },
-        "choices": null,
+        "choices": {
+          "A": 35,
+          "B": 90,
+          "C": 130,
+          "D": 65
+        },
         "difficulty_score": 0.3667,
-        "family": "road_access",
+        "family": "scale_length",
         "generator_version": "1.0",
         "image_path": "images/map-034.png",
         "knobs": {
@@ -663,14 +583,15 @@
         "map_id": "map-034",
         "naive_answer": null,
         "plot_ids": [
-          953
+          188,
+          529
         ],
-        "question": "Does plot 953 touch a road? Plot numbers on the map are written in Devanagari numerals. Reply with only yes or no.",
+        "question": "Using the scale bar, approximately how long is the straight boundary shared by plot 188 and plot 529? A) 35 m, B) 90 m, C) 130 m, D) 65 m. Plot numbers on the map are written in Devanagari numerals. Reply with only the letter A, B, C, or D.",
         "scene_path": "scenes/map-034.json",
         "seed": 3625313467,
         "target": null,
-        "task_id": "map-034-d815e4bb-road_access-953",
-        "tolerance": null,
+        "task_id": "map-034-d815e4bb-scale_length-188-529",
+        "tolerance": 2.5,
         "visible_labels": [
           91,
           137,

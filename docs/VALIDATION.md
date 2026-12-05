@@ -51,7 +51,9 @@ On Linux with Python 3.12, a clean checkout in a path containing spaces installe
 
 The pinned requirements also resolved to binary wheels for 64-bit Windows on Python 3.12 and 3.13 using pip's target-platform download check.
 
-The supplied PowerShell 5.1 transcript records a successful native Windows offline run with Python 3.12.10. It generated 36 maps and 180 tasks, passed determinism, and scored the oracle 180/180 and random baseline 36/180. The transcript predates the expanded direction sample. Native Windows pytest is still pending. The connected Linux checkout passed all 25 baseline tests.
+A clone with Git's Windows-style CRLF conversion enabled preserved the committed 192-task manifest. The repository fixes hashed text artifacts to LF across checkouts.
+
+The supplied PowerShell 5.1 transcript records a successful native Windows offline run with Python 3.12.10. It generated 36 maps and 180 tasks, passed determinism, and scored the oracle 180/180 and random baseline 36/180. The transcript predates the expanded direction sample. Native Windows pytest is still pending. The expanded benchmark passed all 28 tests in the connected Linux checkout.
 
 ## Worked verifier example
 

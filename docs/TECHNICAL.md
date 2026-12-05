@@ -22,7 +22,7 @@ flowchart LR
 
 The generator samples a village hull and Poisson-spaced sites, then clips Lloyd-relaxed Voronoi cells to the village. It cuts seeded road bands through the plots, drops thin or tiny remnants, and snaps the partition to centimetres. Road-separated components form blocks. The renderer places upright plot numbers, inset symbols, a rotated north arrow, and a metric scale on a deterministic 1024-pixel image. Seeded blur, noise, colour, JPEG artefacts, and fold lines simulate scanning.
 
-A balanced map plan varies the five knobs. A constrained sample holds family sizes and answer-position counts near uniform and covers every family at every knob level. The difficulty score averages five equally weighted values in [0, 1]. Plot count and numeral size use ordered tier ranks, rotation and script use binary indicators, and degradation uses its level divided by the maximum.
+A balanced map plan varies the five knobs. A constrained sample reserves extra direction questions for the north diagnostic, balances answer positions, and covers every family at every knob level. The difficulty score averages five equally weighted values in [0, 1]. Plot count and numeral size use ordered tier ranks, rotation and script use binary indicators, and degradation uses its level divided by the maximum.
 
 ## Questions and ambiguity
 
@@ -38,10 +38,26 @@ A balanced map plan varies the five knobs. A constrained sample holds family siz
 
 ## Verification and evaluation
 
-A separate NumPy implementation reads scene JSON and recomputes area, centroid, edge overlap, containment, and bearings. The accepted key always agrees with that computation. Pixel QA inspects pre-scan text and checks label margins, font sizes, overlaps, and symbol containment. The validation ledger records every proposed task, its rejection reason or acceptance, knob coverage, answer balance, label-area correlation, perceptual hashes, and a clean regeneration comparison.
+A separate NumPy implementation reads scene JSON and recomputes area, centroid, edge overlap, containment, and bearings. The accepted key always agrees with that computation. Pixel QA inspects pre-scan text and checks label margins, font sizes, overlaps, and symbol containment. The validation ledger records every proposed task, its quality failure, acceptance, or sampling outcome, knob coverage, answer balance, label-area correlation, perceptual hashes, and a clean regeneration comparison.
 
 The common prompt requests a final `ANSWER: value` line. Provider adapters keep raw responses, parsed answers, elapsed time, usage, and errors. The offline oracle checks the full path from the key through grading. Uniform chance, family-majority priors, a live question-only run, and a 30-question human audit supply reference points. A direction answer equal to the distinct page-up alternative is labelled `ignored_north`. The report gives the number of eligible direction questions.
 
 ## Findings and limitations
 
-Live vision, blind, and human estimates are pending in the offline submission snapshot. [Measured results](../reports/summary.md) · [Validation evidence](VALIDATION.md) The maps use synthetic geometry and selected scan artefacts. Integer supports and choice construction give some families substantial chance accuracy. Wilson intervals treat task outcomes as independent even though tasks can share a map. The audit sample has limited precision.
+<!-- findings:start -->
+The frozen set contains 192 tasks across 36 maps. 30 of 40 direction tasks have a visible, distinct page-up answer across 13 maps.
+
+Family majority (in-sample) scored 40/192 (20.8%). Its Devanagari minus Latin accuracy gap was +6.7 percentage points.
+
+Oracle (offline key check) scored 192/192 (100.0%). It selected the page-up answer on 0/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was +0.0 percentage points.
+
+Random (offline draw) scored 35/192 (18.2%). It selected the page-up answer on 2/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was -4.8 percentage points.
+
+Live vision and blind estimates are pending. Exact vision model IDs have not been configured. The Gemini model for the question-only baseline has not been configured. Credentials are unavailable in the evaluator for gemini, openrouter.
+
+The human audit is pending.
+<!-- findings:end -->
+
+[Measured results](../reports/summary.md) · [Validation evidence](VALIDATION.md)
+
+The maps use synthetic geometry and selected scan artefacts. Integer supports and choice construction give some families substantial chance accuracy. Wilson intervals treat task outcomes as independent even though tasks can share a map. The audit sample has limited precision.

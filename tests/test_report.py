@@ -6,6 +6,7 @@ from nakshabench.config import load_config
 from nakshabench.evaluate.baselines import run_baselines
 from nakshabench.evaluate.runner import run_evaluation, selected_models
 from nakshabench.generate.pipeline import generate
+from nakshabench.io import read_json, read_jsonl, write_json, write_jsonl
 from nakshabench.report.build import build_report, wilson
 
 
@@ -28,9 +29,36 @@ def test_offline_report(tmp_path: Path) -> None:
     assert "100.0%" in summary
     page = (output / "report.html").read_text(encoding="utf-8")
     assert "data:image/png;base64," in page
-    assert "data:image/jpeg;base64," in page
+    assert "data:image/jpeg;base64," not in page
     assert "Live model failure examples are pending." in page
     assert "Complete validation record" in page
     assert "Quality rejections by reason" in page
     assert "Passed all checks but not sampled" in summary
     assert "Candidates never sampled" in summary
+    metrics = read_json(output / "metrics.json")
+    assert metrics["models"]["oracle"]["overall"]["correct"] == 14
+    assert metrics["live_failure_gallery"] == {"displayed": 0, "target": 12}
+    assert "Accuracy by difficulty knob" in summary
+
+    index = read_json(results / "index.json")
+    fake_live = []
+    for offset, task in enumerate(read_jsonl(tasks)):
+        error = "HTTP failure" if offset == 12 else None
+        correct = offset == 13
+        fake_live.append({
+            "task_id": task["task_id"], "model_id": "fixture-live", "provider": "gemini",
+            "prompt_version": "v1", "raw_response": "" if error else "fixture response",
+            "parsed_answer": task["answer"] if correct else None, "correct": correct,
+            "error_type": "provider_error" if error else (None if correct else "parse_failure"),
+            "latency_ms": 0., "error": error,
+        })
+    index["models"]["fixture-live"] = {"file": "fixture.jsonl", "provider": "gemini", "mode": "vision"}
+    write_jsonl(results / "fixture.jsonl", fake_live)
+    write_json(results / "index.json", index)
+    summary = build_report(tasks, results, tmp_path / "audit", output, config)
+    metrics = read_json(output / "metrics.json")
+    assert metrics["live_failure_gallery"] == {"displayed": 12, "target": 12}
+    assert metrics["models"]["fixture-live"]["overall"]["scored"] == 13
+    assert metrics["accepted"] == 14
+    assert metrics["matched_comparisons"]["fixture-live"]["random"]["paired_tasks"] == 13
+    assert "Devanagari minus Latin" in summary
