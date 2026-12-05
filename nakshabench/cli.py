@@ -72,3 +72,14 @@ def audit_score(answers: Path, tasks: Path = Path("data/tasks.jsonl"),
 
     score = score_audit(answers, tasks, out)
     typer.echo(f'Human audit {score["status"]}: {score["correct"]}/{score["total"]}')
+
+
+@app.command()
+def report(tasks: Path = Path("data/tasks.jsonl"), results: Path = Path("results"),
+           validation: Path = Path("validation"), out: Path = Path("reports"),
+           config: Path = DEFAULT_CONFIG) -> None:
+    """Build the standalone benchmark report and Markdown summary."""
+    from nakshabench.report.build import build_report
+
+    build_report(tasks, results, validation, out, load_config(config))
+    typer.echo(f"Report and summary written to {out}")
