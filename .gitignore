@@ -9,3 +9,5 @@ work/
 runs/
 .cache/
 candidate_pool*
+
+.evaluation.lock

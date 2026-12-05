@@ -30,3 +30,25 @@ def validate(out: Path = Path("data"), config: Path = DEFAULT_CONFIG, repeat: bo
     """Validate the dataset manifest and optionally regenerate it independently."""
     summary = validate_dataset(out, load_config(config, seed=seed), repeat)
     typer.echo(f'Validated {summary["accepted"]} tasks. Determinism: {summary["determinism"]["status"]}.')
+
+
+@app.command()
+def evaluate(models: str = "all", tasks: Path = Path("data/tasks.jsonl"),
+             results: Path = Path("results"), config: Path = DEFAULT_CONFIG) -> None:
+    """Evaluate configured models or the offline adapters."""
+    from nakshabench.evaluate.runner import run_evaluation, selected_models
+
+    settings = load_config(config)
+    index = run_evaluation(tasks, results, settings, selected_models(settings, models))
+    for name, record in index["models"].items():
+        typer.echo(f'{name}: {record["correct"]}/{record["total"]} ({record["call_errors"]} errors)')
+
+
+@app.command()
+def baselines(tasks: Path = Path("data/tasks.jsonl"), results: Path = Path("results"),
+              config: Path = DEFAULT_CONFIG, blind: bool = True) -> None:
+    """Compute random, majority and question-only baselines."""
+    from nakshabench.evaluate.baselines import run_baselines
+
+    baseline = run_baselines(tasks, results, load_config(config), blind=blind)
+    typer.echo(f'Random chance: {baseline["chance"]["rate"]:.1%}. Blind: {baseline["blind"]["status"]}.')

@@ -66,3 +66,4 @@ script_misreads:
   '7': ['2']
   '8': ['3']
   '9': ['1']
+temperature_zero_exceptions: []

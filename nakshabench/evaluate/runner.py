@@ -1,0 +1,208 @@
+"""Bounded, resumable model evaluation and error labelling."""
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from hashlib import sha256
+from os import environ
+from pathlib import Path
+from random import uniform
+from threading import Lock
+from time import monotonic, sleep
+
+from nakshabench.config import ASSETS, Config
+from nakshabench.evaluate.adapters import KEY_NAMES, Adapter, Reply, adapter_for
+from nakshabench.evaluate.cache import Cache, exclusive_run
+from nakshabench.evaluate.parser import parse_answer
+from nakshabench.io import read_json, read_jsonl, write_json, write_jsonl
+from nakshabench.schemas import Answer, Result, Task
+from nakshabench.verifier import Verifier
+
+
+@dataclass(frozen=True)
+class Model:
+    provider: str
+    model_id: str
+    mode: str = "vision"
+
+    @property
+    def display_name(self) -> str:
+        return f"blind:{self.model_id}" if self.mode == "blind" else self.model_id
+
+
+class RateLimiter:
+    def __init__(self, rate: float) -> None:
+        self.interval = 1 / rate
+        self.next_call = 0.
+        self.lock = Lock()
+
+    def wait(self) -> None:
+        with self.lock:
+            now = monotonic()
+            scheduled = max(self.next_call, now)
+            self.next_call = scheduled + self.interval
+        if scheduled > now:
+            sleep(scheduled - now)
+
+
+def selected_models(config: Config, requested: str) -> list[Model]:
+    configured = {model_id: Model(provider, model_id) for provider, ids in config.models.items()
+                  for model_id in ids}
+    if requested == "all":
+        available = [model for model in configured.values() if environ.get(KEY_NAMES[model.provider])]
+        if available:
+            return available
+        requested = "mock"
+    names = ["oracle", "random"] if requested == "mock" else [name.strip() for name in requested.split(",")]
+    models = []
+    for name in dict.fromkeys(names):
+        if name in {"oracle", "random"}:
+            models.append(Model("offline", name))
+        elif name not in configured:
+            raise ValueError(f"Model {name!r} is missing from the configuration")
+        else:
+            model = configured[name]
+            if not environ.get(KEY_NAMES[model.provider]):
+                raise ValueError(f"Set {KEY_NAMES[model.provider]} in the environment for {name!r}")
+            models.append(model)
+    return models
+
+
+def configured_blind(config: Config) -> Model | None:
+    available = {model: provider for provider, models in config.models.items()
+                 if environ.get(KEY_NAMES[provider]) for model in models}
+    if config.blind_model is not None:
+        if config.blind_model in available:
+            return Model(available[config.blind_model], config.blind_model, "blind")
+        return None
+    if available:
+        model, provider = next(iter(available.items()))
+        return Model(provider, model, "blind")
+    return None
+
+
+def dataset_file(root: Path, relative: str) -> Path:
+    candidate = (root / relative).resolve()
+    if not candidate.is_relative_to(root.resolve()):
+        raise ValueError(f"Dataset asset escapes its root: {relative}")
+    return candidate
+
+
+def _status(error: Exception) -> int | None:
+    value = getattr(error, "status_code", None) or getattr(error, "code", None)
+    return value if isinstance(value, int) else None
+
+
+def _error_label(error: Exception) -> str:
+    # Only retain exception type and status. Provider error bodies can
+    # contain headers, request fragments, or echoed credentials.
+    name = type(error).__name__
+    status = _status(error)
+    return f"{name} (HTTP {status})" if status is not None else name
+
+
+def _script_misread(expected: int, received: int, config: Config) -> bool:
+    first, second = str(expected), str(received)
+    if len(first) != len(second):
+        return False
+    differences = [(a, b) for a, b in zip(first, second) if a != b]
+    return len(differences) == 1 and differences[0][1] in config.script_misreads.get(differences[0][0], [])
+
+
+def error_category(task: Task, answer: Answer | None, verifier: Verifier, config: Config) -> str | None:
+    if answer is None:
+        return "parse_failure"
+    if answer == task.answer:
+        return None
+    if task.family == "direction" and answer == task.naive_answer:
+        return "ignored_north"
+    if isinstance(answer, int) and isinstance(task.answer, int):
+        if task.answer_type == "integer" and abs(answer - task.answer) == 1:
+            return "off_by_one"
+        if task.answer_type == "plot_id":
+            if task.knobs.script == "devanagari" and _script_misread(task.answer, answer, config):
+                return "wrong_script_read"
+            if verifier.neighbours(task.answer).get(answer, 0.) >= config.adjacent_m:
+                return "neighbour_confusion"
+    return "other"
+
+
+def _request(adapter: Adapter, model: Model, prompt: str, image: bytes | None, task: Task,
+             limiter: RateLimiter, config: Config, cache: Cache) -> tuple[Reply, float, str | None]:
+    start = monotonic()
+    for attempt in range(config.retries + 1):
+        if model.provider != "offline":
+            limiter.wait()
+        if not cache.start_attempt(model.provider, model.model_id, config.max_calls_per_model,
+                                   task.task_id, model.mode):
+            return Reply(""), (monotonic() - start) * 1000, "call_budget_exhausted"
+        try:
+            reply = adapter.complete(prompt, image, task)
+            return reply, (monotonic() - start) * 1000, None
+        except Exception as error:
+            status = _status(error)
+            retryable = status is not None and (status == 429 or 500 <= status <= 599)
+            if not retryable or attempt == config.retries or model.provider == "offline":
+                return Reply(""), (monotonic() - start) * 1000, _error_label(error)
+            sleep(min(16., 2. ** attempt) + uniform(0., .35))
+    raise AssertionError("Retry loop did not record an outcome")
+
+
+def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: list[Model]) -> dict:
+    tasks = [Task.model_validate(row) for row in read_jsonl(tasks_path)]
+    if len({task.task_id for task in tasks}) != len(tasks):
+        raise ValueError("Evaluation dataset has duplicate task IDs")
+    if not tasks:
+        raise ValueError("Evaluation dataset is empty")
+    dataset_identity = sha256(tasks_path.read_bytes()).hexdigest()
+    root = tasks_path.parent
+    prompt_text = (ASSETS / "config" / "prompts" / f"{config.prompt_version}.txt").read_text(encoding="utf-8")
+    scenes = {task.map_id: task.scene_path for task in tasks}
+    verifiers = {key: Verifier(read_json(dataset_file(root, path)), config.model_dump())
+                 for key, path in scenes.items()}
+    images = {path: dataset_file(root, path).read_bytes() for path in {task.image_path for task in tasks}}
+    image_digests = {path: sha256(image).hexdigest() for path, image in images.items()}
+    with exclusive_run(results_dir):
+        cache = Cache(results_dir)
+        index_path = results_dir / "index.json"
+        index = read_json(index_path) if index_path.exists() else {}
+        entries = index.get("models", {}) if index.get("tasks_sha256") == dataset_identity else {}
+        for model in models:
+            adapter = adapter_for(model.provider, model.model_id, config)
+            limiter = RateLimiter(config.requests_per_second)
+
+            def evaluate(task: Task) -> Result:
+                prompt = prompt_text.format(question=task.question)
+                image = images[task.image_path] if model.mode == "vision" else None
+                fingerprint = sha256((prompt + (image_digests[task.image_path] if image else "")
+                                      + str(config.seed if model.provider == "offline" else "")).encode("utf-8")).hexdigest()
+                key = (task.task_id, model.model_id, config.prompt_version, model.provider, model.mode, fingerprint)
+                previous = cache.get(key)
+                if previous:
+                    # Regrade cached text against the current checked answer.
+                    answer = parse_answer(previous.raw_response, task.answer_type) if previous.error is None else None
+                    category = ("provider_error" if previous.error else
+                                error_category(task, answer, verifiers[task.map_id], config))
+                    return previous.model_copy(update={"parsed_answer": answer, "error_type": category,
+                                                       "correct": previous.error is None and answer == task.answer})
+                reply, latency, error = _request(adapter, model, prompt, image, task, limiter, config, cache)
+                answer = parse_answer(reply.text, task.answer_type) if error is None else None
+                category = ("provider_error" if error else error_category(task, answer, verifiers[task.map_id], config))
+                result = Result(task_id=task.task_id, model_id=model.model_id, provider=model.provider,
+                                prompt_version=config.prompt_version, raw_response=reply.text, parsed_answer=answer,
+                                correct=error is None and answer == task.answer, error_type=category, latency_ms=latency,
+                                input_tokens=reply.input_tokens, output_tokens=reply.output_tokens, error=error)
+                if error is None:
+                    cache.put(key, result)
+                return result
+
+            with ThreadPoolExecutor(max_workers=config.concurrency) as workers:
+                rows = list(workers.map(evaluate, tasks))
+            filename = "model-" + sha256(model.display_name.encode("utf-8")).hexdigest()[:16] + ".jsonl"
+            write_jsonl(results_dir / filename, rows)
+            entries[model.display_name] = {"file": filename, "provider": model.provider, "mode": model.mode,
+                                           "model_id": model.model_id, "prompt_version": config.prompt_version,
+                                           "correct": sum(result.correct for result in rows), "total": len(rows),
+                                           "call_errors": sum(result.error is not None for result in rows),
+                                           "cached": sum(result.cached for result in rows)}
+            index = {"tasks_sha256": dataset_identity, "models": entries}
+            write_json(index_path, index)
+        return index

@@ -58,6 +58,7 @@ class Config(BaseModel):
     retries: int = Field(ge=0)
     timeout_seconds: float = Field(gt=0)
     max_output_tokens: int = Field(ge=1)
+    temperature_zero_exceptions: list[str] = Field(default_factory=list)
     models: dict[str, list[str]]
     blind_model: str | None
     script_misreads: dict[str, list[str]]
