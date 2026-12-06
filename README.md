@@ -35,6 +35,10 @@ docker build -t nakshabench .
 docker run --rm --network none nakshabench
 ```
 
+![Recording of docker run --rm --network none nakshabench ending in PASS selftest | 0 API calls](docs/media/docker-run.gif)
+
+Unedited recording of `docker run --rm --network none nakshabench` on Linux (Docker 26.1.5), played at 2x speed. The run takes about 90 seconds and ends with `PASS selftest | 0 API calls`. Full-speed terminal cast: [`docker-run.cast`](docs/media/docker-run.cast) (play with `asciinema play`). Video: [`docker-run.mp4`](docs/media/docker-run.mp4).
+
 Optional live evaluation reads `ANTHROPIC_API_KEY` from the host environment. The value is not written into the command:
 
 ```powershell
