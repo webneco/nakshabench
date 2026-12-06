@@ -106,4 +106,51 @@ For a future version, rebalance adjacency answers during stratified sampling and
 
 ## Manual review
 
-See the [shared-failure review](../validation/MANUAL_FIXES.md) for the geometry checks and proposed raster edge gate.
+See [MANUAL_FIXES.md](../validation/MANUAL_FIXES.md). No generated map, task, answer key, or model output was edited by hand. That file separates those review notes from pipeline fixes, including the map-034 plot 919 verifier mismatch and the 2026-12-06 scale-bar and north-arrow guarantees.
+
+## Mutation testing
+
+`nakshabench mutate` wrote [mutation_report.json](../validation/mutation_report.json). Status: pass. No mutant was equivalent, so none was excluded from the rate. A mutant counts as detected only when the verifier answer, the page-up answer, the recorded key, or a render guarantee actually changes and the check fails. A code mutant counts as detected only when its intended guard test fails.
+
+| Part | Type | Mutants | Detected | Survived | Equivalent excluded | Detection rate |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| data | overall | 10 | 10 | 0 | 0 | 100% |
+| data | wrong_answer_key | 1 | 1 | 0 | 0 | 100% |
+| data | off_by_one_integer | 2 | 2 | 0 | 0 | 100% |
+| data | swapped_plot_labels | 1 | 1 | 0 | 0 | 100% |
+| data | label_box_outside | 1 | 1 | 0 | 0 | 100% |
+| data | symbol_moved | 1 | 1 | 0 | 0 | 100% |
+| data | plot_reassigned_block | 1 | 1 | 0 | 0 | 100% |
+| data | scale_bar_length | 1 | 1 | 0 | 0 | 100% |
+| data | north_rotation | 1 | 1 | 0 | 0 | 100% |
+| data | area_vertex | 1 | 1 | 0 | 0 | 100% |
+| code | overall | 6 | 6 | 0 | 0 | 100% |
+| code | area_compare_reversed | 1 | 1 | 0 | 0 | 100% |
+| code | adjacency_corner_touch | 1 | 1 | 0 | 0 | 100% |
+| code | direction_ignores_rotation | 1 | 1 | 0 | 0 | 100% |
+| code | block_count_off_by_one | 1 | 1 | 0 | 0 | 100% |
+| code | label_inside_plot_skipped | 1 | 1 | 0 | 0 | 100% |
+| code | shared_edge_wrong_tolerance | 1 | 1 | 0 | 0 | 100% |
+
+The two integer mutants add one to an adjacency count and one to a block count. The area mutant moves one outer-ring vertex of the smaller plot until the verified larger plot changes. The scale and north mutants change the scene and are caught by the render guarantees, not by rewriting the key. The same table is rendered in [report.html](../reports/report.html).
+
+## Recorded model failures
+
+The report gallery holds 12 live vision failures from `reports/metrics.json` field `failure_examples`. Image paths below are relative to the repository. The correct answer is the frozen key. The model answer and error type are the recorded parse.
+
+| Model | Image | Question | Correct | Model answer | Error type |
+| --- | --- | --- | --- | --- | --- |
+| claude-haiku-5-5 | [data/images/map-002.png](../data/images/map-002.png) | Using the north arrow, which plot directly adjacent to plot 693 lies to its west? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number. | 895 | 894 | ignored_north |
+| claude-opus-5-5 | [data/images/map-028.png](../data/images/map-028.png) | Does plot 251 touch a road? Plot numbers on the map are written in Devanagari numerals. Reply with only yes or no. | no | yes | other |
+| claude-sonnet-5-5 | [data/images/map-010.png](../data/images/map-010.png) | Using the scale bar, approximately how long is the straight boundary shared by plot 148 and plot 957? A) 95 m, B) 35 m, C) 45 m, D) 65 m. Reply with only the letter A, B, C, or D. | C | B | other |
+| claude-haiku-5-5 | [data/images/map-006.png](../data/images/map-006.png) | How many other plots share a boundary with plot 107? Reply with only a whole number. | 2 | 4 | other |
+| claude-opus-5-5 | [data/images/map-028.png](../data/images/map-028.png) | What is the plot number of the plot that contains the well symbol? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number. | 209 | 201 | wrong_script_read |
+| claude-sonnet-5-5 | [data/images/map-014.png](../data/images/map-014.png) | How many plots are in block B? Reply with only a whole number. | 6 | 7 | off_by_one |
+| claude-haiku-5-5 | [data/images/map-019.png](../data/images/map-019.png) | Which plot has the larger area, plot 887 or plot 864? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number. | 887 | 864 | other |
+| claude-sonnet-5-5 | [data/images/map-002.png](../data/images/map-002.png) | Using the north arrow, which plot directly adjacent to plot 894 lies to its east? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number. | 928 | 128 | wrong_script_read |
+| claude-haiku-5-5 | [data/images/map-005.png](../data/images/map-005.png) | Does plot 186 touch a road? Plot numbers on the map are written in Devanagari numerals. Reply with only yes or no. | no | yes | other |
+| claude-sonnet-5-5 | [data/images/map-022.png](../data/images/map-022.png) | Using the scale bar, approximately how long is the straight boundary shared by plot 206 and plot 498? A) 40 m, B) 80 m, C) 110 m, D) 55 m. Reply with only the letter A, B, C, or D. | D | B | other |
+| claude-opus-5-5 | [data/images/map-030.png](../data/images/map-030.png) | How many other plots share a boundary with plot 637? Plot numbers on the map are written in Devanagari numerals. Reply with only a whole number. | 2 | 1 | off_by_one |
+| claude-haiku-5-5 | [data/images/map-007.png](../data/images/map-007.png) | What is the plot number of the plot that contains the temple symbol? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number. | 651 | 649 | other |
+
+Task IDs, in the same order: `map-002-7422958c-direction-693-west`, `map-028-281826a7-road_access-251`, `map-010-2cb70ad1-scale_length-148-957`, `map-006-81d7977f-adjacency_count-107`, `map-028-281826a7-label_symbol-well`, `map-014-902a95c3-block_count-B`, `map-019-467ee194-area_compare-864-887`, `map-002-7422958c-direction-894-east`, `map-005-626c478c-road_access-186`, `map-022-fb092cc0-scale_length-206-498`, `map-030-a236ac37-adjacency_count-637`, `map-007-27289965-label_symbol-temple`.

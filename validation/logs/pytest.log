@@ -1,0 +1,50 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.7, pytest-8.4.1, pluggy-1.7.0
+rootdir: E:\Webneco Apps\nakshabench
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collected 40 items
+
+tests\test_00_guards.py ......                                           [ 15%]
+tests\test_audit.py .                                                    [ 17%]
+tests\test_evaluation.py ............                                    [ 47%]
+tests\test_geometry.py ...                                               [ 55%]
+tests\test_mutation.py ...                                               [ 62%]
+tests\test_render.py ..                                                  [ 67%]
+tests\test_report.py ...                                                 [ 75%]
+tests\test_repository.py ..                                              [ 80%]
+tests\test_sampler.py .                                                  [ 82%]
+tests\test_tasks.py .                                                    [ 85%]
+tests\test_validation.py ...                                             [ 92%]
+tests\test_verifier.py ...                                               [100%]
+
+============================== warnings summary ===============================
+work\live-venv\Lib\site-packages\matplotlib\_fontconfig_pattern.py:64
+  E:\Webneco Apps\nakshabench\work\live-venv\Lib\site-packages\matplotlib\_fontconfig_pattern.py:64: PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'
+    prop = Group((name + Suppress("=") + comma_separated(value)) | oneOf(_CONSTANTS))
+
+work\live-venv\Lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+work\live-venv\Lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+work\live-venv\Lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+work\live-venv\Lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+work\live-venv\Lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+work\live-venv\Lib\site-packages\matplotlib\_fontconfig_pattern.py:85
+  E:\Webneco Apps\nakshabench\work\live-venv\Lib\site-packages\matplotlib\_fontconfig_pattern.py:85: PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+    parse = parser.parseString(pattern)
+
+work\live-venv\Lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+work\live-venv\Lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+work\live-venv\Lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+work\live-venv\Lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+work\live-venv\Lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+work\live-venv\Lib\site-packages\matplotlib\_fontconfig_pattern.py:89
+  E:\Webneco Apps\nakshabench\work\live-venv\Lib\site-packages\matplotlib\_fontconfig_pattern.py:89: PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+    parser.resetCache()
+
+work\live-venv\Lib\site-packages\matplotlib\_mathtext.py:45
+  E:\Webneco Apps\nakshabench\work\live-venv\Lib\site-packages\matplotlib\_mathtext.py:45: PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'
+    ParserElement.enablePackrat()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+====================== 40 passed, 14 warnings in 57.56s =======================
