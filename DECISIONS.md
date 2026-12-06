@@ -33,3 +33,7 @@
 - Pin the official `python:3.11-slim-bookworm` image index at `sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1` so the judge uses the same base layers. The Linux amd64 manifest is `sha256:0f6686ddd2ccdb042d2b5b15f1cc6f015b2fdf5dc159fcccd9d4ad9d70904898`.
 - Allowlist the Docker build inputs and keep runtime evidence logs outside the image so host secrets and variable timing data cannot enter an image layer.
 - Lock the Python dependency closure in Docker to the versions resolved on Linux amd64 so rebuilds keep the same renderer, plotting and test dependencies.
+- Treat a drawn scale bar as wrong when its dark run differs from `scale_m / metres_per_pixel` by more than 4 px. Frozen bars miss that length by at most 1.7 px, while a 25 percent change moves it by at least 11 px.
+- Require `north_arrow_angle` to equal the negative of scene rotation, modulo 360. True-north answers use bearings, so a rotation edit does not always change the recorded answer.
+- Run each code mutant with `pytest -x` in a temporary copy, and set `NAKSHABENCH_MUTATION_CHILD` so the driver does not recurse or repeat full generation.
+- Skip the git-history check when `.git` is absent. The image can omit repository history and the suite still runs.

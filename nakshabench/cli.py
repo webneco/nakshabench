@@ -18,6 +18,32 @@ def main() -> None:
 
 
 @app.command()
+def selftest(root: Path = Path("."), evidence_dir: Path | None = None) -> None:
+    """Run the offline acceptance check against the frozen benchmark."""
+    from nakshabench.qa.selftest import run_selftest
+
+    if not run_selftest(root, evidence_dir):
+        raise typer.Exit(1)
+
+
+@app.command()
+def mutate(root: Path = Path("."), dataset: Path = Path("data"),
+           out: Path = Path("validation/mutation_report.json"), config: Path = DEFAULT_CONFIG) -> None:
+    """Corrupt accepted tasks and verifier code, then measure detection."""
+    from nakshabench.qa.mutation import run_mutations
+
+    report = run_mutations(root, dataset, load_config(config))
+    write_json(out, report)
+    for name, part in report["parts"].items():
+        row = part["overall"]
+        eligible = row["mutants"] - row["equivalent_excluded"]
+        typer.echo(f'{name}: detected {row["detected"]}/{eligible}, survived {row["survived"]}, '
+                   f'equivalent excluded {row["equivalent_excluded"]}')
+    if report["status"] != "pass":
+        raise typer.Exit(1)
+
+
+@app.command()
 def generate(seed: int | None = None, out: Path = Path("data"), config: Path = DEFAULT_CONFIG,
              maps: int | None = None, tasks: int | None = None) -> None:
     """Generate maps, questions, answer keys and validation evidence."""

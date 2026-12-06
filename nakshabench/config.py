@@ -11,6 +11,11 @@ ASSETS = SOURCE_ROOT if (SOURCE_ROOT / "config" / "default.yaml").is_file() else
 DEFAULT_CONFIG = ASSETS / "config" / "default.yaml"
 
 
+class TokenPrices(BaseModel):
+    input_usd_per_token: float = Field(ge=0)
+    output_usd_per_token: float = Field(ge=0)
+
+
 class Config(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -66,6 +71,7 @@ class Config(BaseModel):
     temperature_zero_exceptions: list[str] = Field(default_factory=list)
     models: dict[str, list[str]]
     blind_model: str | None
+    token_prices: dict[str, TokenPrices] = Field(default_factory=dict)
     script_misreads: dict[str, list[str]]
 
     @property
