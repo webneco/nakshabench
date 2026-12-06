@@ -147,7 +147,7 @@ claude-opus-5-5 had 9 scored failures across adjacency count (1), block count (1
 
 claude-sonnet-5-5 had 11 scored failures across adjacency count (3), block count (1), direction (5), scale length (2).
 
-The human audit is pending.
+The human audit scored 80.0% (62.7% to 90.5%).
 <!-- findings:end -->
 
 Haiku's weak cells in the headline table are direction at 52.5% and ignored-north at 6/30. Sonnet and Opus both clear 94% overall. Their intervals overlap, so this report does not claim one is more accurate. Direction remains the weakest family for all three vision models in that table (52.5%, 87.5%, 90.0%). Block count is 96.0% for each of them.
@@ -156,7 +156,7 @@ Haiku's weak cells in the headline table are direction at 52.5% and ignored-nort
 
 All live models are from one provider. The maps are synthetic, with seeded blur, noise, colour shift, JPEG, and fold lines, not photographs of filed village maps. Sonnet and Opus both sit high enough that their overall intervals overlap, so the set has a ceiling for separating the largest models. The evaluated setting is low effort. A higher effort budget was not measured.
 
-Integer ranges and the four-choice scale construction leave substantial chance accuracy. The correct scale length is always one of the two middle ranks (25/25). Wilson intervals ignore map-level clustering. The human audit is pending. The image selftest passed 39 tests and skipped 1, the git-history check, because the image does not contain `.git`.
+Integer ranges and the four-choice scale construction leave substantial chance accuracy. The correct scale length is always one of the two middle ranks (25/25). Wilson intervals ignore map-level clustering. The human audit scored 24/30, 80.0% (95% Wilson CI 62.7% to 90.5%). All four scale-length items in that sample were missed. The known hard edge case `map-030-a236ac37-adjacency_count-637` (key 2; Sonnet and Opus both answered 1) was not in the 30-question sample and was not human-audited. The only map-030 item in the sample, `map-030-a236ac37-block_count-F`, was answered correctly. The image selftest passed 39 tests and skipped 1, the git-history check, because the image does not contain `.git`.
 
 <!-- answer-priors:start -->
 Accepted adjacency answer counts are 1=0, 2=7, 3=11, 4=6, 5=1, 6=0, 7=0, 8=0, 9=0.

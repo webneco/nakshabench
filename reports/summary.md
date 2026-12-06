@@ -15,7 +15,7 @@ Live vision scores are available. Matched comparisons use tasks scored in both r
 | Random (offline draw) | 18.2% (13.4% to 24.3%) | area_compare (44.0%) | label_symbol (0.0%) | 2/30 (6.7%) | -4.8 pp (-15.7 to +6.2 pp) |
 | Family majority (in-sample) | 38.1% (30.1% to 46.8%) [126/192 applicable] | road_access (50.0%) | block_count (20.0%) | n/a [0/30 scored] | +4.4 pp (-12.3 to +20.8 pp) |
 | Effective analytical chance | 23.8% expected |  |  |  |  |
-| Human audit | Pending |  |  |  |  |
+| Human audit | 80.0% (62.7% to 90.5%) |  |  |  |  |
 
 30 of 40 direction tasks have a visible, distinct page-up answer across 13 maps. Each rate uses the scored questions in this diagnostic subset. Reference runs can match the page-up answer by chance.
 

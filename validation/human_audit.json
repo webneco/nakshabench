@@ -1,4 +1,191 @@
 {
-  "status": "pending",
-  "tasks_sha256": "1334e7e3ad0a9f3a85c164c68afd41f3c1216e68b54500a82e017929a7059fda"
+  "accuracy": 0.8,
+  "answered": 30,
+  "correct": 24,
+  "details": [
+    {
+      "answer": 7,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-003-4d0c841b-block_count-D"
+    },
+    {
+      "answer": 430,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-025-09a9994d-label_symbol-temple"
+    },
+    {
+      "answer": 572,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-028-281826a7-direction-364-west"
+    },
+    {
+      "answer": "yes",
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-017-509100b9-road_access-87"
+    },
+    {
+      "answer": 569,
+      "correct": false,
+      "parse_failure": false,
+      "task_id": "map-029-cad888b2-direction-717-east"
+    },
+    {
+      "answer": 57,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-003-4d0c841b-label_symbol-well"
+    },
+    {
+      "answer": "yes",
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-035-6698595e-road_access-596"
+    },
+    {
+      "answer": "B",
+      "correct": false,
+      "parse_failure": false,
+      "task_id": "map-016-7da3e686-scale_length-279-618"
+    },
+    {
+      "answer": 6,
+      "correct": false,
+      "parse_failure": false,
+      "task_id": "map-031-2a563938-adjacency_count-30"
+    },
+    {
+      "answer": "D",
+      "correct": false,
+      "parse_failure": false,
+      "task_id": "map-013-91844bfb-scale_length-886-972"
+    },
+    {
+      "answer": 856,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-029-cad888b2-label_symbol-temple"
+    },
+    {
+      "answer": 4,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-012-7b9d23f5-adjacency_count-482"
+    },
+    {
+      "answer": 10,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-018-49e456aa-block_count-F"
+    },
+    {
+      "answer": 19,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-010-2cb70ad1-area_compare-19-866"
+    },
+    {
+      "answer": 971,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-028-281826a7-area_compare-863-971"
+    },
+    {
+      "answer": 3,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-030-a236ac37-block_count-F"
+    },
+    {
+      "answer": 382,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-035-6698595e-area_compare-351-382"
+    },
+    {
+      "answer": 542,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-013-91844bfb-direction-998-east"
+    },
+    {
+      "answer": 7,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-014-902a95c3-block_count-A"
+    },
+    {
+      "answer": "C",
+      "correct": false,
+      "parse_failure": false,
+      "task_id": "map-034-d815e4bb-scale_length-188-529"
+    },
+    {
+      "answer": 63,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-019-467ee194-direction-666-east"
+    },
+    {
+      "answer": 644,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-034-d815e4bb-label_symbol-well"
+    },
+    {
+      "answer": 696,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-012-7b9d23f5-direction-325-east"
+    },
+    {
+      "answer": "yes",
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-020-fccf84c6-road_access-848"
+    },
+    {
+      "answer": 3,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-022-fb092cc0-adjacency_count-223"
+    },
+    {
+      "answer": "yes",
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-021-0e31f8ce-road_access-789"
+    },
+    {
+      "answer": 195,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-032-f7031669-area_compare-195-782"
+    },
+    {
+      "answer": "B",
+      "correct": false,
+      "parse_failure": false,
+      "task_id": "map-029-cad888b2-scale_length-856-987"
+    },
+    {
+      "answer": 3,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-034-d815e4bb-adjacency_count-192"
+    },
+    {
+      "answer": 569,
+      "correct": true,
+      "parse_failure": false,
+      "task_id": "map-023-6dc419c6-area_compare-318-569"
+    }
+  ],
+  "parse_failures": 0,
+  "status": "complete",
+  "tasks_sha256": "1334e7e3ad0a9f3a85c164c68afd41f3c1216e68b54500a82e017929a7059fda",
+  "total": 30
 }

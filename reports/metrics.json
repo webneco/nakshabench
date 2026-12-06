@@ -1667,7 +1667,7 @@
       ],
       [
         "Human audit",
-        "Pending",
+        "80.0% (62.7% to 90.5%)",
         "",
         "",
         "",
@@ -1676,8 +1676,8 @@
     ]
   },
   "human_audit": {
-    "status": "pending",
-    "summary": "Pending"
+    "status": "complete",
+    "summary": "80.0% (62.7% to 90.5%)"
   },
   "limitations": "The maps use synthetic geometry and selected scan artefacts. Tasks can share a map. All configured live models are from one provider.",
   "live_evaluation": {

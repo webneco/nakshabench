@@ -154,3 +154,31 @@ The report gallery holds 12 live vision failures from `reports/metrics.json` fie
 | claude-haiku-5-5 | [data/images/map-007.png](../data/images/map-007.png) | What is the plot number of the plot that contains the temple symbol? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number. | 651 | 649 | other |
 
 Task IDs, in the same order: `map-002-7422958c-direction-693-west`, `map-028-281826a7-road_access-251`, `map-010-2cb70ad1-scale_length-148-957`, `map-006-81d7977f-adjacency_count-107`, `map-028-281826a7-label_symbol-well`, `map-014-902a95c3-block_count-B`, `map-019-467ee194-area_compare-864-887`, `map-002-7422958c-direction-894-east`, `map-005-626c478c-road_access-186`, `map-022-fb092cc0-scale_length-206-498`, `map-030-a236ac37-adjacency_count-637`, `map-007-27289965-label_symbol-temple`.
+
+## Human audit
+
+A complete 30-question offline audit was scored against the frozen task set (`tasks_sha256` `1334e7e3ad0a9f3a85c164c68afd41f3c1216e68b54500a82e017929a7059fda`). The result is **24/30, 80.0%** (95% Wilson CI 62.7% to 90.5%). The scored record is [human_audit.json](../validation/human_audit.json).
+
+| Family | Human score |
+| --- | ---: |
+| label_symbol | 4/4 |
+| block_count | 4/4 |
+| road_access | 4/4 |
+| area_compare | 5/5 |
+| adjacency_count | 3/4 |
+| direction | 4/5 |
+| scale_length | 0/4 |
+| **Total** | **24/30** |
+
+The six misses, grouped by family, were:
+
+| Family | Task | Correct | Human answer |
+| --- | --- | --- | --- |
+| direction | `map-029-cad888b2-direction-717-east` | 741 | 569 |
+| adjacency_count | `map-031-2a563938-adjacency_count-30` | 4 | 6 |
+| scale_length | `map-016-7da3e686-scale_length-279-618` | C | B |
+| scale_length | `map-013-91844bfb-scale_length-886-972` | C | D |
+| scale_length | `map-034-d815e4bb-scale_length-188-529` | D | C |
+| scale_length | `map-029-cad888b2-scale_length-856-987` | C | B |
+
+The only map-030 item in the sample was `map-030-a236ac37-block_count-F`, which the human answered correctly (3). The known hard edge case `map-030-a236ac37-adjacency_count-637` (key 2; Sonnet and Opus both answered 1) was not in the 30-question sample and was not human-audited.
