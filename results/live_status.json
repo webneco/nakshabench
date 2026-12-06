@@ -1,10 +1,30 @@
 {
-  "issues": [
-    "Exact vision model IDs have not been configured.",
-    "The Gemini model for the question-only baseline has not been configured.",
-    "Credentials are unavailable in the evaluator for gemini, openrouter."
-  ],
-  "models": {},
-  "status": "pending",
+  "issues": [],
+  "models": {
+    "blind:claude-haiku-5-5": {
+      "mode": "blind",
+      "provider": "anthropic",
+      "status": "not_run"
+    },
+    "claude-haiku-5-5": {
+      "failure_reasons": {},
+      "mode": "vision",
+      "provider": "anthropic",
+      "scored": 192,
+      "status": "complete",
+      "total": 192
+    },
+    "claude-opus-5-5": {
+      "mode": "vision",
+      "provider": "anthropic",
+      "status": "not_run"
+    },
+    "claude-sonnet-5-5": {
+      "mode": "vision",
+      "provider": "anthropic",
+      "status": "not_run"
+    }
+  },
+  "status": "partial",
   "tasks_sha256": "1334e7e3ad0a9f3a85c164c68afd41f3c1216e68b54500a82e017929a7059fda"
 }

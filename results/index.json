@@ -1,5 +1,17 @@
 {
   "models": {
+    "claude-haiku-5-5": {
+      "cached": 5,
+      "call_errors": 0,
+      "correct": 142,
+      "failure_reasons": {},
+      "file": "model-26f6cf65acbd6086.jsonl",
+      "mode": "vision",
+      "model_id": "claude-haiku-5-5",
+      "prompt_version": "v1",
+      "provider": "anthropic",
+      "total": 192
+    },
     "oracle": {
       "cached": 192,
       "call_errors": 0,
