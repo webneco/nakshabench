@@ -84,7 +84,7 @@ Recorded usage from `results/`, via the same summary the selftest writes:
 | claude-opus-5-5 | 192 | 5 | 283904 | 43945 | null |
 | claude-sonnet-5-5 | 192 | 5 | 283904 | 44134 | null |
 
-The total is 960 API calls and 31 cached calls. Cost is null because `token_prices` is unset. Tokens count each saved provider response once. Haiku is both a vision model and `blind_model`, so its attempt count includes the question-only runs. Container stage wall times are pending until `validation/run_metrics.json` is filled from the offline image.
+The total is 960 API calls and 31 cached calls. Cost is null because `token_prices` is unset. Tokens count each saved provider response once. Haiku is both a vision model and `blind_model`, so its attempt count includes the question-only runs. The offline image selftest, recorded in `validation/run_metrics.json`, took 16.748 s to generate, 0.074 s to hash, 0.873 s to verify, 10.281 s to mutate, 1.976 s for the mock adapters, 3.228 s to rebuild the report, and 63.650 s for pytest. It made 0 API calls.
 
 ## 7. Task variation strategy
 
@@ -156,7 +156,7 @@ Haiku's weak cells in the headline table are direction at 52.5% and ignored-nort
 
 All live models are from one provider. The maps are synthetic, with seeded blur, noise, colour shift, JPEG, and fold lines, not photographs of filed village maps. Sonnet and Opus both sit high enough that their overall intervals overlap, so the set has a ceiling for separating the largest models. The evaluated setting is low effort. A higher effort budget was not measured.
 
-Integer ranges and the four-choice scale construction leave substantial chance accuracy. The correct scale length is always one of the two middle ranks (25/25). Wilson intervals ignore map-level clustering. The human audit is pending. Container selftest timings are pending.
+Integer ranges and the four-choice scale construction leave substantial chance accuracy. The correct scale length is always one of the two middle ranks (25/25). Wilson intervals ignore map-level clustering. The human audit is pending. The image selftest passed 39 tests and skipped 1, the git-history check, because the image does not contain `.git`.
 
 <!-- answer-priors:start -->
 Accepted adjacency answer counts are 1=0, 2=7, 3=11, 4=6, 5=1, 6=0, 7=0, 8=0, 9=0.

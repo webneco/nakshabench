@@ -1,0 +1,25 @@
+PASS Generate benchmark (16.748s) | 192 tasks on 36 maps
+PASS Frozen SHA-256 (0.074s) | 113 matching SHA-256 hashes
+PASS Verifier and render QA (0.873s) | verifier 192/192, render QA 192/192
+PASS Mutation detection (10.281s) | data 10/10 detected, code 6/6 detected
+PASS Mock evaluation (1.976s) | oracle 192/192, random 35/192
+PASS Recorded-results report (3.228s) | 3 identical files from recorded results
+PASS Pytest (63.650s) | 39/40 passed, 1 skipped
+
+Selftest summary
+Generate benchmark: PASS, 16.748s
+Frozen SHA-256: PASS, 0.074s
+Verifier and render QA: PASS, 0.873s
+Mutation detection: PASS, 10.281s
+Mock evaluation: PASS, 1.976s
+Recorded-results report: PASS, 3.228s
+Pytest: PASS, 63.650s
+Tasks generated: 192.
+Verifier agreement: 192/192.
+QA pass rate: 100.0%.
+Mutation detection: data 10/10 (100%), code 6/6 (100%)
+Hash check: pass, 113 files.
+Tests passed: 39/40.
+Wall time: Generate benchmark 16.748s, Frozen SHA-256 0.074s, Verifier and render QA 0.873s, Mutation detection 10.281s, Mock evaluation 1.976s, Recorded-results report 3.228s, Pytest 63.650s.
+PASS selftest | 0 API calls
+METRICS_JSON {"api_calls":960,"cached_calls":31,"cost_note":"Null when per-token prices are absent. Estimates cover only recorded token usage.","hash_check":{"files":113,"status":"pass"},"models":{"claude-haiku-5-5":{"api_calls":576,"cached_calls":21,"estimated_cost_usd":null,"input_tokens":328896,"output_tokens":144692,"responses_with_usage":576},"claude-opus-5-5":{"api_calls":192,"cached_calls":5,"estimated_cost_usd":null,"input_tokens":283904,"output_tokens":43945,"responses_with_usage":192},"claude-sonnet-5-5":{"api_calls":192,"cached_calls":5,"estimated_cost_usd":null,"input_tokens":283904,"output_tokens":44134,"responses_with_usage":192}},"mutation":{"code":{"detected":6,"detection_rate":1.0,"equivalent_excluded":0,"mutants":6,"survived":0},"data":{"detected":10,"detection_rate":1.0,"equivalent_excluded":0,"mutants":10,"survived":0}},"qa_pass_rate":1.0,"selftest_api_calls":0,"stages":{"Frozen SHA-256":{"seconds":0.074,"status":"pass"},"Generate benchmark":{"seconds":16.748,"status":"pass"},"Mock evaluation":{"seconds":1.976,"status":"pass"},"Mutation detection":{"seconds":10.281,"status":"pass"},"Pytest":{"seconds":63.65,"status":"pass"},"Recorded-results report":{"seconds":3.228,"status":"pass"},"Verifier and render QA":{"seconds":0.873,"status":"pass"}},"status":"pass","tasks_generated":192,"tests":{"errors":0,"failed":0,"passed":39,"skipped":1,"total":40},"usage_note":"Tokens count each saved provider response once. Cache hits come from the current run index.","verifier_agreement":{"agreed":192,"checked":192}}
