@@ -61,7 +61,7 @@ Oracle (offline key check) scored 192/192 (100.0%). It selected the page-up answ
 
 Random (offline draw) scored 35/192 (18.2%). It selected the page-up answer on 2/30 diagnostic questions. Its Devanagari minus Latin 95% CI was -15.7 to +6.2 percentage points.
 
-Family majority (in-sample) scored 40/192 (20.8%). Its Devanagari minus Latin 95% CI was -4.8 to +18.1 percentage points.
+Family majority (in-sample) scored 48/126 (38.1%). Its Devanagari minus Latin 95% CI was -12.3 to +20.8 percentage points.
 
 Overall accuracy intervals for claude-sonnet-5-5 and claude-opus-5-5 overlap. The Devanagari gap intervals for claude-sonnet-5-5 and claude-opus-5-5 overlap.
 
@@ -97,6 +97,8 @@ Accepted adjacency answer counts are 1=0, 2=7, 3=11, 4=6, 5=1, 6=0, 7=0, 8=0, 9=
 | 4th (largest) | 0/25 (0.0%) |
 
 The correct scale length has a middle numerical rank in 25/25 tasks (100.0%), versus 50% under uniform ranks. This is a known answer-prior bias. The configured factor pool has fewer than three factors on each side of the correct factor, so a four-choice question forces a middle rank.
+
+The correct scale length always occupies one of the two middle numerical ranks. Choosing uniformly between them gives a 50% effective guessing floor for scale length.
 
 For a future version, rebalance adjacency answers during stratified sampling and draw distractor factors so the correct numerical rank is uniform across the four options.
 <!-- answer-priors:end -->

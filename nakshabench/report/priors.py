@@ -2,8 +2,7 @@
 from collections import Counter, defaultdict
 
 from nakshabench.config import Config
-from nakshabench.evaluate.adapters import valid_answers
-from nakshabench.evaluate.baselines import majority_answer
+from nakshabench.evaluate.baselines import guessing_chance, majority_predictions, scale_answer_rank
 from nakshabench.report.metrics import tally, wilson
 from nakshabench.schemas import Result, Task
 
@@ -13,37 +12,39 @@ def answer_prior_audit(tasks: list[Task], config: Config, blind: dict[str, Resul
     for task in tasks:
         families[task.family].append(task)
 
+    predictions = majority_predictions(tasks)
     by_family = {}
     for family, members in families.items():
         counts = Counter(task.answer for task in members)
         responses = [blind[task.task_id] for task in members if task.task_id in blind]
-        common = majority_answer(counts)
-        correct, total = counts[common], len(members)
+        total = len(members)
         if family == "adjacency_count":
             low, high = config.adjacency_bounds
             for count in range(low, high + 1):
                 counts.setdefault(count, 0)
+        majority = None
+        if members[0].task_id in predictions:
+            first_listed = family == "area_compare"
+            correct = sum(task.answer == predictions[task.task_id] for task in members)
+            majority = {"answer": None if first_listed else predictions[members[0].task_id],
+                        "rule": "first-listed plot" if first_listed else "family mode", "correct": correct,
+                        "scored": total, "accuracy": correct / total, "wilson_95": wilson(correct, total)}
         by_family[family] = {
             "total": total,
             "distribution": [{"answer": answer, "count": count} for answer, count in sorted(counts.items())],
-            "majority": {"answer": common, "correct": correct, "scored": total, "accuracy": correct / total,
-                         "wilson_95": wilson(correct, total)},
-            "analytical_chance": sum(1 / len(valid_answers(task, config)) for task in members) / total,
+            "majority": majority,
+            "analytical_chance": sum(guessing_chance(task, config) for task in members) / total,
             "blind": tally(responses),
         }
         if family == "adjacency_count":
-            predictions = Counter(result.parsed_answer for result in responses
-                                  if result.error is None and result.parsed_answer is not None)
+            guess_counts = Counter(result.parsed_answer for result in responses
+                                   if result.error is None and result.parsed_answer is not None)
             by_family[family]["blind_predictions"] = [
-                {"answer": answer, "count": count} for answer, count in sorted(predictions.items())]
+                {"answer": answer, "count": count} for answer, count in sorted(guess_counts.items())]
 
     rank_counts = dict.fromkeys(range(1, 5), 0)
     for task in families.get("scale_length", []):
-        choices = task.choices or {}
-        if len(set(choices.values())) != 4 or len(choices) != 4 or task.answer not in choices:
-            raise ValueError(f"Scale task {task.task_id} must have four distinct choices and a valid answer")
-        rank = sorted(choices.values()).index(choices[task.answer]) + 1
-        rank_counts[rank] += 1
+        rank_counts[scale_answer_rank(task)] += 1
     total = sum(rank_counts.values())
     middle = rank_counts[2] + rank_counts[3]
     scale = {"total": total, "counts_by_rank": rank_counts, "middle_count": middle,

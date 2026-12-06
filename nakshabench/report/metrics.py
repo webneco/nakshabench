@@ -43,6 +43,21 @@ def intervals_separate(first, second) -> bool | None:
     return first[1] < second[0] or second[1] < first[0]
 
 
+def shared_vision_failures(tasks: dict[str, Task], models: dict[str, dict[str, Result]]) -> list[dict]:
+    cases = []
+    for key, task in sorted(tasks.items()):
+        responses = {name: results[key] for name, results in models.items() if key in results}
+        failures = [name for name, result in responses.items() if result.error is None and not result.correct]
+        if len(failures) < 2:
+            continue
+        cases.append({"task_id": key, "family": task.family, "image_path": task.image_path, "question": task.question,
+                      "correct_answer": task.answer, "failed_models": failures,
+                      "model_answers": {name: {"answer": result.parsed_answer, "correct": result.correct,
+                                               "error": result.error, "raw_response": result.raw_response}
+                                        for name, result in responses.items()}})
+    return cases
+
+
 def failure_breakdown(tasks: dict[str, Task], responses: dict[str, Result],
                       knob_levels: dict[str, list[str | int]]) -> dict:
     cases = []

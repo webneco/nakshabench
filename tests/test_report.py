@@ -8,9 +8,9 @@ from nakshabench.evaluate.runner import run_evaluation, selected_models
 from nakshabench.generate.pipeline import generate
 from nakshabench.io import read_json, read_jsonl, write_json, write_jsonl
 from nakshabench.report.build import build_report, wilson
-from nakshabench.report.metrics import difference_interval, intervals_separate
+from nakshabench.report.metrics import difference_interval, intervals_separate, shared_vision_failures
 from nakshabench.report.priors import answer_prior_audit
-from nakshabench.schemas import Task
+from nakshabench.schemas import Result, Task
 
 
 def test_wilson() -> None:
@@ -107,7 +107,26 @@ def test_offline_report(tmp_path: Path) -> None:
     assert sum(row["total"] for row in audit["by_family"].values()) == 14
     for family, row in audit["by_family"].items():
         assert sum(entry["count"] for entry in row["distribution"]) == row["total"]
-        assert row["majority"]["correct"] == metrics["models"]["majority"]["by_family"][family]["correct"]
+        if family in {"label_symbol", "direction"}:
+            assert row["majority"] is None
+            assert metrics["models"]["majority"]["by_family"][family]["scored"] == 0
+        else:
+            assert row["majority"]["correct"] == metrics["models"]["majority"]["by_family"][family]["correct"]
+    area_tasks = [row for row in read_jsonl(tasks) if row["family"] == "area_compare"]
+    assert audit["by_family"]["area_compare"]["majority"]["correct"] == sum(
+        row["answer"] == row["plot_ids"][0] for row in area_tasks)
+    assert audit["by_family"]["scale_length"]["analytical_chance"] == .5
+    assert "50.0% (middle-rank pick)" in summary
     task = next(Task.model_validate(row) for row in read_jsonl(tasks) if row["family"] == "scale_length")
     shuffled = task.model_copy(update={"choices": {"A": 90, "B": 20, "C": 50, "D": 10}, "answer": "A"})
     assert answer_prior_audit([shuffled], config, {})["scale_length"]["counts_by_rank"] == {1: 0, 2: 0, 3: 0, 4: 1}
+    assert answer_prior_audit([shuffled], config, {})["by_family"]["scale_length"]["analytical_chance"] == 0
+    wrong = Result(task_id=task.task_id, model_id="fixture", provider="gemini", prompt_version="v1", raw_response="B",
+                   parsed_answer="B", correct=False, error_type="other", latency_ms=0.)
+    correct = wrong.model_copy(update={"parsed_answer": task.answer, "correct": True, "error_type": None})
+    provider_error = wrong.model_copy(update={"error": "HTTP failure"})
+    series = {name: {task.task_id: result} for name, result in (("one", wrong), ("two", wrong), ("three", correct),
+                                                               ("four", provider_error))}
+    cases = shared_vision_failures({task.task_id: task}, series)
+    assert len(cases) == 1 and cases[0]["failed_models"] == ["one", "two"]
+    assert cases[0]["model_answers"]["three"]["correct"]

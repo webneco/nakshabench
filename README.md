@@ -75,8 +75,8 @@ The frozen dataset was byte-identical on repeat generation on Linux. Windows rep
 | Blind (refusals allowed) - claude-haiku-5-5 | 9.9% (6.4% to 14.9%) | road_access (26.9%) | adjacency_count, block_count, direction, label_symbol (0.0%) | 0/30 (0.0%) | +9.6 pp (+1.0 to +18.6 pp) |
 | Oracle (offline key check) | 100.0% (98.0% to 100.0%) | All tied (100.0%) | All tied (100.0%) | 0/30 (0.0%) | +0.0 pp (-3.9 to +3.8 pp) |
 | Random (offline draw) | 18.2% (13.4% to 24.3%) | area_compare (44.0%) | label_symbol (0.0%) | 2/30 (6.7%) | -4.8 pp (-15.7 to +6.2 pp) |
-| Family majority (in-sample) | 20.8% (15.7% to 27.1%) | road_access (50.0%) | label_symbol (3.8%) | 0/30 (0.0%) | +6.7 pp (-4.8 to +18.1 pp) |
-| Random (analytical) | 20.6% expected |  |  |  |  |
+| Family majority (in-sample) | 38.1% (30.1% to 46.8%) [126/192 applicable] | road_access (50.0%) | block_count (20.0%) | n/a [0/30 scored] | +4.4 pp (-12.3 to +20.8 pp) |
+| Effective analytical chance | 23.8% expected |  |  |  |  |
 | Human audit | Pending |  |  |  |  |
 
 These rows come from the latest recorded benchmark report.
@@ -87,15 +87,19 @@ These rows come from the latest recorded benchmark report.
 <!-- answer-priors:start -->
 | Family | Analytical chance | Majority (in-sample) | Best-guess blind |
 | --- | --- | --- | --- |
-| label_symbol | 4.7% | 1/26 (3.8%) | 0/26 (0.0%) |
+| label_symbol | 4.7% | Not applicable* | 0/26 (0.0%) |
 | adjacency_count | 11.1% | 11/25 (44.0%) | 11/25 (44.0%) |
-| area_compare | 50.0% | 1/25 (4.0%) | 13/25 (52.0%) |
+| area_compare | 50.0% | 12/25 (48.0%) | 13/25 (52.0%) |
 | road_access | 50.0% | 13/26 (50.0%) | 13/26 (50.0%) |
-| scale_length | 25.0% | 7/25 (28.0%) | 9/25 (36.0%) |
-| direction | 4.7% | 2/40 (5.0%) | 0/40 (0.0%) |
+| scale_length | 50.0% (middle-rank pick) | 7/25 (28.0%) | 9/25 (36.0%) |
+| direction | 4.7% | Not applicable* | 0/40 (0.0%) |
 | block_count | 7.7% | 5/25 (20.0%) | 2/25 (8.0%) |
 
-The majority baseline reuses one literal answer per family. See the [full answer distributions and scale ranks](docs/VALIDATION.md#answer-prior-audit).
+The majority baseline chooses the first-listed plot for area comparison and uses the in-sample mode for families with non-plot-ID answers. * Not applicable for symbol label and direction because plot IDs are local to each map.
+
+The correct scale length always occupies one of the two middle numerical ranks. Choosing uniformly between them gives a 50% effective guessing floor for scale length.
+
+See the [full answer distributions and scale ranks](docs/VALIDATION.md#answer-prior-audit).
 <!-- answer-priors:end -->
 
 ## Repository map

@@ -13,15 +13,17 @@ Live vision scores are available. Matched comparisons use tasks scored in both r
 | Blind (refusals allowed) - claude-haiku-5-5 | 9.9% (6.4% to 14.9%) | road_access (26.9%) | adjacency_count, block_count, direction, label_symbol (0.0%) | 0/30 (0.0%) | +9.6 pp (+1.0 to +18.6 pp) |
 | Oracle (offline key check) | 100.0% (98.0% to 100.0%) | All tied (100.0%) | All tied (100.0%) | 0/30 (0.0%) | +0.0 pp (-3.9 to +3.8 pp) |
 | Random (offline draw) | 18.2% (13.4% to 24.3%) | area_compare (44.0%) | label_symbol (0.0%) | 2/30 (6.7%) | -4.8 pp (-15.7 to +6.2 pp) |
-| Family majority (in-sample) | 20.8% (15.7% to 27.1%) | road_access (50.0%) | label_symbol (3.8%) | 0/30 (0.0%) | +6.7 pp (-4.8 to +18.1 pp) |
-| Random (analytical) | 20.6% expected |  |  |  |  |
+| Family majority (in-sample) | 38.1% (30.1% to 46.8%) [126/192 applicable] | road_access (50.0%) | block_count (20.0%) | n/a [0/30 scored] | +4.4 pp (-12.3 to +20.8 pp) |
+| Effective analytical chance | 23.8% expected |  |  |  |  |
 | Human audit | Pending |  |  |  |  |
 
 30 of 40 direction tasks have a visible, distinct page-up answer across 13 maps. Each rate uses the scored questions in this diagnostic subset. Reference runs can match the page-up answer by chance.
 
-Analytical chance predicts 39.54 correct answers. The offline draw produced 35 (-0.92 standard deviations).
+Effective analytical chance predicts 45.79 correct answers. The saved uniform draw produced 35 correct answers against its own 39.54 expected.
 
-Provider request failures are listed separately. Accuracy and Wilson intervals use scored responses. The majority reference is fitted on the accepted set. The intervals treat task outcomes as independent.
+Provider request failures are listed separately. Accuracy and Wilson intervals use scored responses. The intervals treat task outcomes as independent.
+
+The majority baseline chooses the first-listed plot for area comparison and uses the in-sample mode for families with non-plot-ID answers. * Not applicable for symbol label and direction because plot IDs are local to each map. The correct scale length always occupies one of the two middle numerical ranks. Choosing uniformly between them gives a 50% effective guessing floor for scale length.
 
 ## Matched comparisons
 
@@ -30,15 +32,15 @@ Provider request failures are listed separately. Accuracy and Wilson intervals u
 | claude-haiku-5-5 | Blind (best guess) - claude-haiku-5-5 | 192 | 74.0% (67.3% to 79.7%) | 25.0% (19.4% to 31.6%) | +49.0 pp |
 | claude-haiku-5-5 | Blind (refusals allowed) - claude-haiku-5-5 | 192 | 74.0% (67.3% to 79.7%) | 9.9% (6.4% to 14.9%) | +64.1 pp |
 | claude-haiku-5-5 | Random (offline draw) | 192 | 74.0% (67.3% to 79.7%) | 18.2% (13.4% to 24.3%) | +55.7 pp |
-| claude-haiku-5-5 | Family majority (in-sample) | 192 | 74.0% (67.3% to 79.7%) | 20.8% (15.7% to 27.1%) | +53.1 pp |
+| claude-haiku-5-5 | Family majority (in-sample) | 126 | 81.0% (73.2% to 86.9%) | 38.1% (30.1% to 46.8%) | +42.9 pp |
 | claude-sonnet-5-5 | Blind (best guess) - claude-haiku-5-5 | 192 | 94.3% (90.0% to 96.8%) | 25.0% (19.4% to 31.6%) | +69.3 pp |
 | claude-sonnet-5-5 | Blind (refusals allowed) - claude-haiku-5-5 | 192 | 94.3% (90.0% to 96.8%) | 9.9% (6.4% to 14.9%) | +84.4 pp |
 | claude-sonnet-5-5 | Random (offline draw) | 192 | 94.3% (90.0% to 96.8%) | 18.2% (13.4% to 24.3%) | +76.0 pp |
-| claude-sonnet-5-5 | Family majority (in-sample) | 192 | 94.3% (90.0% to 96.8%) | 20.8% (15.7% to 27.1%) | +73.4 pp |
+| claude-sonnet-5-5 | Family majority (in-sample) | 126 | 95.2% (90.0% to 97.8%) | 38.1% (30.1% to 46.8%) | +57.1 pp |
 | claude-opus-5-5 | Blind (best guess) - claude-haiku-5-5 | 192 | 95.3% (91.3% to 97.5%) | 25.0% (19.4% to 31.6%) | +70.3 pp |
 | claude-opus-5-5 | Blind (refusals allowed) - claude-haiku-5-5 | 192 | 95.3% (91.3% to 97.5%) | 9.9% (6.4% to 14.9%) | +85.4 pp |
 | claude-opus-5-5 | Random (offline draw) | 192 | 95.3% (91.3% to 97.5%) | 18.2% (13.4% to 24.3%) | +77.1 pp |
-| claude-opus-5-5 | Family majority (in-sample) | 192 | 95.3% (91.3% to 97.5%) | 20.8% (15.7% to 27.1%) | +74.5 pp |
+| claude-opus-5-5 | Family majority (in-sample) | 126 | 96.8% (92.1% to 98.8%) | 38.1% (30.1% to 46.8%) | +58.7 pp |
 
 ## API calls
 
@@ -56,50 +58,50 @@ Provider request failures are listed separately. Accuracy and Wilson intervals u
 
 | Family | Analytical chance | Majority (in-sample) | Blind (best guess) - claude-haiku-5-5 | claude-haiku-5-5 | claude-sonnet-5-5 | claude-opus-5-5 | Blind (refusals allowed) - claude-haiku-5-5 | Oracle (offline key check) | Random (offline draw) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| label_symbol | 4.7% | 1/26 (3.8%) | 0/26 (0.0%) | 19/26 (73.1%) | 26/26 (100.0%) | 25/26 (96.2%) | 0/26 (0.0%) | 26/26 (100.0%) | 0/26 (0.0%) |
+| label_symbol | 4.7% | Not applicable* | 0/26 (0.0%) | 19/26 (73.1%) | 26/26 (100.0%) | 25/26 (96.2%) | 0/26 (0.0%) | 26/26 (100.0%) | 0/26 (0.0%) |
 | adjacency_count | 11.1% | 11/25 (44.0%) | 11/25 (44.0%) | 17/25 (68.0%) | 22/25 (88.0%) | 24/25 (96.0%) | 0/25 (0.0%) | 25/25 (100.0%) | 1/25 (4.0%) |
-| area_compare | 50.0% | 1/25 (4.0%) | 13/25 (52.0%) | 22/25 (88.0%) | 25/25 (100.0%) | 25/25 (100.0%) | 6/25 (24.0%) | 25/25 (100.0%) | 11/25 (44.0%) |
+| area_compare | 50.0% | 12/25 (48.0%) | 13/25 (52.0%) | 22/25 (88.0%) | 25/25 (100.0%) | 25/25 (100.0%) | 6/25 (24.0%) | 25/25 (100.0%) | 11/25 (44.0%) |
 | road_access | 50.0% | 13/26 (50.0%) | 13/26 (50.0%) | 19/26 (73.1%) | 26/26 (100.0%) | 25/26 (96.2%) | 7/26 (26.9%) | 26/26 (100.0%) | 10/26 (38.5%) |
-| scale_length | 25.0% | 7/25 (28.0%) | 9/25 (36.0%) | 20/25 (80.0%) | 23/25 (92.0%) | 24/25 (96.0%) | 6/25 (24.0%) | 25/25 (100.0%) | 7/25 (28.0%) |
-| direction | 4.7% | 2/40 (5.0%) | 0/40 (0.0%) | 21/40 (52.5%) | 35/40 (87.5%) | 36/40 (90.0%) | 0/40 (0.0%) | 40/40 (100.0%) | 3/40 (7.5%) |
+| scale_length | 50.0% (middle-rank pick) | 7/25 (28.0%) | 9/25 (36.0%) | 20/25 (80.0%) | 23/25 (92.0%) | 24/25 (96.0%) | 6/25 (24.0%) | 25/25 (100.0%) | 7/25 (28.0%) |
+| direction | 4.7% | Not applicable* | 0/40 (0.0%) | 21/40 (52.5%) | 35/40 (87.5%) | 36/40 (90.0%) | 0/40 (0.0%) | 40/40 (100.0%) | 3/40 (7.5%) |
 | block_count | 7.7% | 5/25 (20.0%) | 2/25 (8.0%) | 24/25 (96.0%) | 24/25 (96.0%) | 24/25 (96.0%) | 0/25 (0.0%) | 25/25 (100.0%) | 3/25 (12.0%) |
 
 ## Parse-failure rates by family
 
 | Family | claude-haiku-5-5 | claude-sonnet-5-5 | claude-opus-5-5 | Blind (best guess) - claude-haiku-5-5 | Blind (refusals allowed) - claude-haiku-5-5 | Oracle (offline key check) | Random (offline draw) | Family majority (in-sample) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| label_symbol | 0.0% | 0.0% | 0.0% | 0.0% | 100.0% | 0.0% | 0.0% | 0.0% |
+| label_symbol | 0.0% | 0.0% | 0.0% | 0.0% | 100.0% | 0.0% | 0.0% | n/a |
 | adjacency_count | 0.0% | 0.0% | 0.0% | 0.0% | 76.0% | 0.0% | 0.0% | 0.0% |
 | area_compare | 0.0% | 0.0% | 0.0% | 0.0% | 76.0% | 0.0% | 0.0% | 0.0% |
 | road_access | 0.0% | 0.0% | 0.0% | 0.0% | 38.5% | 0.0% | 0.0% | 0.0% |
 | scale_length | 0.0% | 0.0% | 0.0% | 0.0% | 28.0% | 0.0% | 0.0% | 0.0% |
-| direction | 0.0% | 0.0% | 0.0% | 0.0% | 80.0% | 0.0% | 0.0% | 0.0% |
+| direction | 0.0% | 0.0% | 0.0% | 0.0% | 80.0% | 0.0% | 0.0% | n/a |
 | block_count | 0.0% | 0.0% | 0.0% | 0.0% | 100.0% | 0.0% | 0.0% | 0.0% |
 
 ## Matched blind comparison by family
 
-The best-guess baseline scored 192 of 192 tasks with a 220-call budget. Overall parse failures were 0/192 (0.0%). Each chance estimate uses the scored blind questions in that family. Majority predictions are fitted on the accepted set and scored on those same questions here. Vision comparisons also use shared scored tasks.
+The best-guess baseline scored 192 of 192 tasks with a 220-call budget. Overall parse failures were 0/192 (0.0%). Each chance estimate uses the scored blind questions in that family. Applicable majority predictions and vision responses use the shared scored tasks.
 
 | Family | Blind correct / tasks | Blind accuracy (95% Wilson CI) | Analytical chance | Majority (in-sample) | Blind parse failures / tasks (rate) | claude-haiku-5-5 | claude-sonnet-5-5 | claude-opus-5-5 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| label_symbol | 0/26 | 0.0% (0.0% to 12.9%) | 4.7% | 1/26 (3.8%) | 0/26 (0.0%) | 19/26 (73.1%) | 26/26 (100.0%) | 25/26 (96.2%) |
+| label_symbol | 0/26 | 0.0% (0.0% to 12.9%) | 4.7% | Not applicable* | 0/26 (0.0%) | 19/26 (73.1%) | 26/26 (100.0%) | 25/26 (96.2%) |
 | adjacency_count | 11/25 | 44.0% (26.7% to 62.9%) | 11.1% | 11/25 (44.0%) | 0/25 (0.0%) | 17/25 (68.0%) | 22/25 (88.0%) | 24/25 (96.0%) |
-| area_compare | 13/25 | 52.0% (33.5% to 70.0%) | 50.0% | 1/25 (4.0%) | 0/25 (0.0%) | 22/25 (88.0%) | 25/25 (100.0%) | 25/25 (100.0%) |
+| area_compare | 13/25 | 52.0% (33.5% to 70.0%) | 50.0% | 12/25 (48.0%) | 0/25 (0.0%) | 22/25 (88.0%) | 25/25 (100.0%) | 25/25 (100.0%) |
 | road_access | 13/26 | 50.0% (32.1% to 67.9%) | 50.0% | 13/26 (50.0%) | 0/26 (0.0%) | 19/26 (73.1%) | 26/26 (100.0%) | 25/26 (96.2%) |
-| scale_length | 9/25 | 36.0% (20.2% to 55.5%) | 25.0% | 7/25 (28.0%) | 0/25 (0.0%) | 20/25 (80.0%) | 23/25 (92.0%) | 24/25 (96.0%) |
-| direction | 0/40 | 0.0% (0.0% to 8.8%) | 4.7% | 2/40 (5.0%) | 0/40 (0.0%) | 21/40 (52.5%) | 35/40 (87.5%) | 36/40 (90.0%) |
+| scale_length | 9/25 | 36.0% (20.2% to 55.5%) | 50.0% (middle-rank pick) | 7/25 (28.0%) | 0/25 (0.0%) | 20/25 (80.0%) | 23/25 (92.0%) | 24/25 (96.0%) |
+| direction | 0/40 | 0.0% (0.0% to 8.8%) | 4.7% | Not applicable* | 0/40 (0.0%) | 21/40 (52.5%) | 35/40 (87.5%) | 36/40 (90.0%) |
 | block_count | 2/25 | 8.0% (2.2% to 25.0%) | 7.7% | 5/25 (20.0%) | 0/25 (0.0%) | 24/25 (96.0%) | 24/25 (96.0%) | 24/25 (96.0%) |
 
 ## Answer-prior audit
 
-| Family | Tasks | Answer counts | Majority answer |
+| Family | Tasks | Answer counts | Majority prediction |
 | --- | --- | --- | --- |
-| label_symbol | 26 | 26=1, 45=1, 57=1, 84=1, 209=1, 228=1, 390=1, 430=1, 502=1, 511=1, 560=1, 605=1, 609=1, 644=1, 651=1, 666=1, 738=1, 806=1, 834=1, 856=1, 887=1, 909=1, 954=1, 970=1, 978=1, 990=1 | 209 |
+| label_symbol | 26 | 26=1, 45=1, 57=1, 84=1, 209=1, 228=1, 390=1, 430=1, 502=1, 511=1, 560=1, 605=1, 609=1, 644=1, 651=1, 666=1, 738=1, 806=1, 834=1, 856=1, 887=1, 909=1, 954=1, 970=1, 978=1, 990=1 | Not applicable* |
 | adjacency_count | 25 | 1=0, 2=7, 3=11, 4=6, 5=1, 6=0, 7=0, 8=0, 9=0 | 3 |
-| area_compare | 25 | 19=1, 137=1, 195=1, 218=1, 224=1, 337=1, 382=1, 440=1, 450=1, 493=1, 498=1, 562=1, 569=1, 597=1, 611=1, 646=1, 651=1, 691=1, 697=1, 718=1, 759=1, 887=1, 954=1, 971=1, 999=1 | 137 |
+| area_compare | 25 | 19=1, 137=1, 195=1, 218=1, 224=1, 337=1, 382=1, 440=1, 450=1, 493=1, 498=1, 562=1, 569=1, 597=1, 611=1, 646=1, 651=1, 691=1, 697=1, 718=1, 759=1, 887=1, 954=1, 971=1, 999=1 | First-listed plot |
 | road_access | 26 | no=13, yes=13 | no |
 | scale_length | 25 | A=6, B=6, C=7, D=6 | C |
-| direction | 40 | 29=1, 63=1, 84=1, 88=1, 91=1, 96=1, 97=1, 116=1, 126=1, 158=1, 160=2, 188=1, 289=1, 337=1, 354=1, 421=1, 443=1, 529=1, 533=1, 542=1, 572=1, 573=1, 594=1, 623=1, 637=1, 639=1, 674=1, 696=1, 712=1, 741=1, 814=1, 836=1, 864=1, 866=1, 895=1, 928=1, 953=1, 957=1, 978=1 | 160 |
+| direction | 40 | 29=1, 63=1, 84=1, 88=1, 91=1, 96=1, 97=1, 116=1, 126=1, 158=1, 160=2, 188=1, 289=1, 337=1, 354=1, 421=1, 443=1, 529=1, 533=1, 542=1, 572=1, 573=1, 594=1, 623=1, 637=1, 639=1, 674=1, 696=1, 712=1, 741=1, 814=1, 836=1, 864=1, 866=1, 895=1, 928=1, 953=1, 957=1, 978=1 | Not applicable* |
 | block_count | 25 | 3=4, 4=4, 5=4, 6=5, 7=2, 8=2, 10=2, 12=2 | 6 |
 
 | Correct value's numerical rank | Tasks |
@@ -109,7 +111,15 @@ The best-guess baseline scored 192 of 192 tasks with a 220-call budget. Overall 
 | 3rd | 14/25 (56.0%) |
 | 4th (largest) | 0/25 (0.0%) |
 
-The majority baseline always gives the most frequent literal answer in each family, fitted on the accepted set. Analytical chance draws uniformly from the eligible answers for each question.
+| Vision model | Scale-length accuracy | Effective chance | Accuracy minus chance |
+| --- | --- | --- | --- |
+| claude-haiku-5-5 | 20/25 (80.0%) | 50.0% (middle-rank pick) | +30.0 pp |
+| claude-sonnet-5-5 | 23/25 (92.0%) | 50.0% (middle-rank pick) | +42.0 pp |
+| claude-opus-5-5 | 24/25 (96.0%) | 50.0% (middle-rank pick) | +46.0 pp |
+
+The majority baseline chooses the first-listed plot for area comparison and uses the in-sample mode for families with non-plot-ID answers. * Not applicable for symbol label and direction because plot IDs are local to each map.
+
+The correct scale length always occupies one of the two middle numerical ranks. Choosing uniformly between them gives a 50% effective guessing floor for scale length.
 
 Blind adjacency accuracy (44.0%) exceeds uniform chance (11.1%). The accepted Voronoi adjacency questions concentrate neighbour counts around a few values, so the in-sample majority gives a better comparison for an answer prior. The blind model guessed 3 on 13 tasks, 4 on 12 tasks. The majority always answers 3 and achieves 11/25 (44.0%). The blind accuracy falls within its 95% Wilson CI (26.7% to 62.9%).
 
@@ -133,20 +143,20 @@ For a future version, rebalance adjacency answers during stratified sampling and
 
 | Knob | Level | claude-haiku-5-5 | claude-sonnet-5-5 | claude-opus-5-5 | Blind (best guess) - claude-haiku-5-5 | Blind (refusals allowed) - claude-haiku-5-5 | Oracle (offline key check) | Random (offline draw) | Family majority (in-sample) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| plot_count_tier | easy | 53/67 (79.1%) | 63/67 (94.0%) | 64/67 (95.5%) | 13/67 (19.4%) | 7/67 (10.4%) | 67/67 (100.0%) | 16/67 (23.9%) | 14/67 (20.9%) |
-| plot_count_tier | medium | 48/63 (76.2%) | 60/63 (95.2%) | 61/63 (96.8%) | 22/63 (34.9%) | 3/63 (4.8%) | 63/63 (100.0%) | 5/63 (7.9%) | 8/63 (12.7%) |
-| plot_count_tier | hard | 41/62 (66.1%) | 58/62 (93.5%) | 58/62 (93.5%) | 13/62 (21.0%) | 9/62 (14.5%) | 62/62 (100.0%) | 14/62 (22.6%) | 18/62 (29.0%) |
-| label_px_tier | large | 44/59 (74.6%) | 54/59 (91.5%) | 57/59 (96.6%) | 13/59 (22.0%) | 1/59 (1.7%) | 59/59 (100.0%) | 11/59 (18.6%) | 11/59 (18.6%) |
-| label_px_tier | medium | 50/68 (73.5%) | 64/68 (94.1%) | 65/68 (95.6%) | 18/68 (26.5%) | 9/68 (13.2%) | 68/68 (100.0%) | 12/68 (17.6%) | 13/68 (19.1%) |
-| label_px_tier | small | 48/65 (73.8%) | 63/65 (96.9%) | 61/65 (93.8%) | 17/65 (26.2%) | 9/65 (13.8%) | 65/65 (100.0%) | 12/65 (18.5%) | 16/65 (24.6%) |
-| rotation | none | 64/86 (74.4%) | 83/86 (96.5%) | 83/86 (96.5%) | 25/86 (29.1%) | 9/86 (10.5%) | 86/86 (100.0%) | 16/86 (18.6%) | 17/86 (19.8%) |
-| rotation | rotated | 78/106 (73.6%) | 98/106 (92.5%) | 100/106 (94.3%) | 23/106 (21.7%) | 10/106 (9.4%) | 106/106 (100.0%) | 19/106 (17.9%) | 23/106 (21.7%) |
-| degradation | 0 | 37/49 (75.5%) | 48/49 (98.0%) | 47/49 (95.9%) | 11/49 (22.4%) | 5/49 (10.2%) | 49/49 (100.0%) | 8/49 (16.3%) | 10/49 (20.4%) |
-| degradation | 1 | 30/48 (62.5%) | 46/48 (95.8%) | 44/48 (91.7%) | 12/48 (25.0%) | 5/48 (10.4%) | 48/48 (100.0%) | 8/48 (16.7%) | 11/48 (22.9%) |
-| degradation | 2 | 37/47 (78.7%) | 44/47 (93.6%) | 45/47 (95.7%) | 13/47 (27.7%) | 7/47 (14.9%) | 47/47 (100.0%) | 11/47 (23.4%) | 10/47 (21.3%) |
-| degradation | 3 | 38/48 (79.2%) | 43/48 (89.6%) | 47/48 (97.9%) | 12/48 (25.0%) | 2/48 (4.2%) | 48/48 (100.0%) | 8/48 (16.7%) | 9/48 (18.8%) |
-| script | latin | 91/97 (93.8%) | 93/97 (95.9%) | 96/97 (99.0%) | 30/97 (30.9%) | 5/97 (5.2%) | 97/97 (100.0%) | 20/97 (20.6%) | 17/97 (17.5%) |
-| script | devanagari | 51/95 (53.7%) | 88/95 (92.6%) | 87/95 (91.6%) | 18/95 (18.9%) | 14/95 (14.7%) | 95/95 (100.0%) | 15/95 (15.8%) | 23/95 (24.2%) |
+| plot_count_tier | easy | 53/67 (79.1%) | 63/67 (94.0%) | 64/67 (95.5%) | 13/67 (19.4%) | 7/67 (10.4%) | 67/67 (100.0%) | 16/67 (23.9%) | 16/46 (34.8%) |
+| plot_count_tier | medium | 48/63 (76.2%) | 60/63 (95.2%) | 61/63 (96.8%) | 22/63 (34.9%) | 3/63 (4.8%) | 63/63 (100.0%) | 5/63 (7.9%) | 14/41 (34.1%) |
+| plot_count_tier | hard | 41/62 (66.1%) | 58/62 (93.5%) | 58/62 (93.5%) | 13/62 (21.0%) | 9/62 (14.5%) | 62/62 (100.0%) | 14/62 (22.6%) | 18/39 (46.2%) |
+| label_px_tier | large | 44/59 (74.6%) | 54/59 (91.5%) | 57/59 (96.6%) | 13/59 (22.0%) | 1/59 (1.7%) | 59/59 (100.0%) | 11/59 (18.6%) | 14/37 (37.8%) |
+| label_px_tier | medium | 50/68 (73.5%) | 64/68 (94.1%) | 65/68 (95.6%) | 18/68 (26.5%) | 9/68 (13.2%) | 68/68 (100.0%) | 12/68 (17.6%) | 15/46 (32.6%) |
+| label_px_tier | small | 48/65 (73.8%) | 63/65 (96.9%) | 61/65 (93.8%) | 17/65 (26.2%) | 9/65 (13.8%) | 65/65 (100.0%) | 12/65 (18.5%) | 19/43 (44.2%) |
+| rotation | none | 64/86 (74.4%) | 83/86 (96.5%) | 83/86 (96.5%) | 25/86 (29.1%) | 9/86 (10.5%) | 86/86 (100.0%) | 16/86 (18.6%) | 24/63 (38.1%) |
+| rotation | rotated | 78/106 (73.6%) | 98/106 (92.5%) | 100/106 (94.3%) | 23/106 (21.7%) | 10/106 (9.4%) | 106/106 (100.0%) | 19/106 (17.9%) | 24/63 (38.1%) |
+| degradation | 0 | 37/49 (75.5%) | 48/49 (98.0%) | 47/49 (95.9%) | 11/49 (22.4%) | 5/49 (10.2%) | 49/49 (100.0%) | 8/49 (16.3%) | 14/33 (42.4%) |
+| degradation | 1 | 30/48 (62.5%) | 46/48 (95.8%) | 44/48 (91.7%) | 12/48 (25.0%) | 5/48 (10.4%) | 48/48 (100.0%) | 8/48 (16.7%) | 10/31 (32.3%) |
+| degradation | 2 | 37/47 (78.7%) | 44/47 (93.6%) | 45/47 (95.7%) | 13/47 (27.7%) | 7/47 (14.9%) | 47/47 (100.0%) | 11/47 (23.4%) | 10/31 (32.3%) |
+| degradation | 3 | 38/48 (79.2%) | 43/48 (89.6%) | 47/48 (97.9%) | 12/48 (25.0%) | 2/48 (4.2%) | 48/48 (100.0%) | 8/48 (16.7%) | 14/31 (45.2%) |
+| script | latin | 91/97 (93.8%) | 93/97 (95.9%) | 96/97 (99.0%) | 30/97 (30.9%) | 5/97 (5.2%) | 97/97 (100.0%) | 20/97 (20.6%) | 23/64 (35.9%) |
+| script | devanagari | 51/95 (53.7%) | 88/95 (92.6%) | 87/95 (91.6%) | 18/95 (18.9%) | 14/95 (14.7%) | 95/95 (100.0%) | 15/95 (15.8%) | 25/62 (40.3%) |
 
 ## Devanagari versus Latin
 
@@ -159,7 +169,7 @@ For a future version, rebalance adjacency answers during stratified sampling and
 | Blind (refusals allowed) - claude-haiku-5-5 | 14/95 (14.7%) | 5/97 (5.2%) | +9.6 pp (+1.0 to +18.6 pp) |
 | Oracle (offline key check) | 95/95 (100.0%) | 97/97 (100.0%) | +0.0 pp (-3.9 to +3.8 pp) |
 | Random (offline draw) | 15/95 (15.8%) | 20/97 (20.6%) | -4.8 pp (-15.7 to +6.2 pp) |
-| Family majority (in-sample) | 23/95 (24.2%) | 17/97 (17.5%) | +6.7 pp (-4.8 to +18.1 pp) |
+| Family majority (in-sample) | 25/62 (40.3%) | 23/64 (35.9%) | +4.4 pp (-12.3 to +20.8 pp) |
 
 The Devanagari minus Latin 95% CIs combine the two groups' Wilson intervals using Newcombe's method. Overall accuracy intervals for claude-sonnet-5-5 and claude-opus-5-5 overlap. The Devanagari gap intervals for claude-sonnet-5-5 and claude-opus-5-5 overlap.
 
@@ -221,6 +231,33 @@ Each error rate divides scored failures by all benchmark tasks at that level.
 | claude-opus-5-5 | map-030-a236ac37-adjacency_count-637 | adjacency_count | 2 | 1 | off_by_one | easy | small | rotated | 2 | devanagari |
 | claude-opus-5-5 | map-034-d815e4bb-direction-188-north | direction | 529 | 521 | wrong_script_read | easy | medium | none | 1 | devanagari |
 | claude-opus-5-5 | map-034-d815e4bb-direction-626-south | direction | 953 | 153 | wrong_script_read | easy | medium | none | 1 | devanagari |
+
+## Shared vision failures
+
+10 tasks have incorrect scored answers from at least two vision models. The table lists every vision model's answer on those tasks.
+
+| Task | Image path (dataset-relative) | Question | Correct answer | claude-haiku-5-5 | claude-sonnet-5-5 | claude-opus-5-5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| map-002-7422958c-direction-894-east | images/map-002.png | Using the north arrow, which plot directly adjacent to plot 894 lies to its east? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number. | 928 | 22 (incorrect) | 128 (incorrect) | 128 (incorrect) |
+| map-007-27289965-direction-810-south | images/map-007.png | Using the north arrow, which plot directly adjacent to plot 810 lies to its south? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number. | 116 | 290 (incorrect) | 117 (incorrect) | 116 (correct) |
+| map-009-1368e98e-adjacency_count-91 | images/map-009.png | How many other plots share a boundary with plot 91? Plot numbers on the map are written in Devanagari numerals. Reply with only a whole number. | 3 | 4 (incorrect) | 4 (incorrect) | 3 (correct) |
+| map-010-2cb70ad1-scale_length-148-957 | images/map-010.png | Using the scale bar, approximately how long is the straight boundary shared by plot 148 and plot 957? A) 95 m, B) 35 m, C) 45 m, D) 65 m. Reply with only the letter A, B, C, or D. | C | C (correct) | B (incorrect) | D (incorrect) |
+| map-026-82bad089-direction-192-east | images/map-026.png | Using the north arrow, which plot directly adjacent to plot 192 lies to its east? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number. | 637 | 899 (incorrect) | 819 (incorrect) | 637 (correct) |
+| map-028-281826a7-road_access-251 | images/map-028.png | Does plot 251 touch a road? Plot numbers on the map are written in Devanagari numerals. Reply with only yes or no. | no | yes (incorrect) | no (correct) | yes (incorrect) |
+| map-029-cad888b2-direction-163-south | images/map-029.png | Using the north arrow, which plot directly adjacent to plot 163 lies to its south? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number. | 866 | 489 (incorrect) | 866 (correct) | 896 (incorrect) |
+| map-030-a236ac37-adjacency_count-637 | images/map-030.png | How many other plots share a boundary with plot 637? Plot numbers on the map are written in Devanagari numerals. Reply with only a whole number. | 2 | 1 (incorrect) | 1 (incorrect) | 1 (incorrect) |
+| map-034-d815e4bb-direction-188-north | images/map-034.png | Using the north arrow, which plot directly adjacent to plot 188 lies to its north? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number. | 529 | 429 (incorrect) | 521 (incorrect) | 521 (incorrect) |
+| map-034-d815e4bb-direction-626-south | images/map-034.png | Using the north arrow, which plot directly adjacent to plot 626 lies to its south? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number. | 953 | 943 (incorrect) | 153 (incorrect) | 153 (incorrect) |
+
+## Block-count failure check
+
+Each block-count miss was made by a single vision model.
+
+| Vision model | Block-count accuracy | Missed tasks |
+| --- | --- | --- |
+| claude-haiku-5-5 | 24/25 (96.0%) | map-015-21385095-block_count-E |
+| claude-sonnet-5-5 | 24/25 (96.0%) | map-014-902a95c3-block_count-B |
+| claude-opus-5-5 | 24/25 (96.0%) | map-013-91844bfb-block_count-D |
 
 ## Failure gallery
 

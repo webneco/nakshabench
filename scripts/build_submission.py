@@ -42,9 +42,10 @@ def refresh_answer_prior_docs(audit: dict) -> None:
     family = _markdown_table(tables["family"])
     ranks = _markdown_table(tables["scale_ranks"])
     findings = audit["findings"]
-    replace("README.md", [family, "The majority baseline reuses one literal answer per family. "
+    replace("README.md", [family, audit["majority_note"], audit["scale_chance_note"],
                            "See the [full answer distributions and scale ranks](docs/VALIDATION.md#answer-prior-audit)."])
-    replace("docs/VALIDATION.md", [audit["majority_note"], family, _markdown_table(tables["distribution"]),
+    replace("docs/VALIDATION.md", [audit["majority_note"], family, audit["scale_chance_note"],
+                                   _markdown_table(tables["distribution"]),
                                    *([findings["adjacency_count"]] if "adjacency_count" in findings else []), ranks,
                                    *([findings["scale_length"]] if "scale_length" in findings else []),
                                    audit["future_version"]])
@@ -52,7 +53,7 @@ def refresh_answer_prior_docs(audit: dict) -> None:
     histogram = ", ".join(f'{entry["answer"]}={entry["count"]}' for entry in adjacency.get("distribution", []))
     replace("docs/TECHNICAL.md", [f"Accepted adjacency answer counts are {histogram}.", ranks,
                                   *([findings["scale_length"]] if "scale_length" in findings else []),
-                                  audit["future_version"]])
+                                  audit["scale_chance_note"], audit["future_version"]])
 
 
 def refresh_findings(metrics: dict) -> None:

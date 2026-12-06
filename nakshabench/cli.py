@@ -83,7 +83,7 @@ def baselines(tasks: Path = Path("data/tasks.jsonl"), results: Path = Path("resu
 
     baseline = run_baselines(tasks, results, load_config(config), blind=blind, best_guess=best_guess)
     mode = "blind_guess" if best_guess else "blind"
-    typer.echo(f'Random chance: {baseline["chance"]["rate"]:.1%}. Blind: {baseline[mode]["status"]}.')
+    typer.echo(f'Effective chance: {baseline["chance"]["rate"]:.1%}. Blind: {baseline[mode]["status"]}.')
 
 
 @app.command()

@@ -12,8 +12,7 @@
     "status": "complete"
   },
   "chance": {
-    "expected_correct": 39.5417096775704,
-    "observed_z_score": -0.9161219980740807,
+    "expected_correct": 45.7917096775704,
     "per_family": {
       "adjacency_count": 0.1111111111111111,
       "area_compare": 0.5,
@@ -21,17 +20,19 @@
       "direction": 0.04702876064490798,
       "label_symbol": 0.046527098112284025,
       "road_access": 0.5,
-      "scale_length": 0.25
+      "scale_length": 0.5
     },
     "random_observed": 35,
     "random_support_valid": true,
-    "rate": 0.20594640457067917,
-    "total": 192
+    "rate": 0.2384984879040125,
+    "total": 192,
+    "uniform_expected_correct": 39.5417096775704,
+    "uniform_observed_z_score": -0.9161219980740807
   },
   "majority": {
-    "correct": 40,
-    "detail": "In-sample majority answer within each family.",
-    "total": 192
+    "correct": 48,
+    "detail": "First-listed plot for area comparison, in-sample mode for non-plot-ID families.",
+    "total": 126
   },
   "tasks_sha256": "1334e7e3ad0a9f3a85c164c68afd41f3c1216e68b54500a82e017929a7059fda"
 }

@@ -1,8 +1,7 @@
 {
   "accepted": 192,
   "analytical_chance": {
-    "expected_correct": 39.5417096775704,
-    "observed_z_score": -0.9161219980740807,
+    "expected_correct": 45.7917096775704,
     "per_family": {
       "adjacency_count": 0.1111111111111111,
       "area_compare": 0.5,
@@ -10,12 +9,14 @@
       "direction": 0.04702876064490798,
       "label_symbol": 0.046527098112284025,
       "road_access": 0.5,
-      "scale_length": 0.25
+      "scale_length": 0.5
     },
     "random_observed": 35,
     "random_support_valid": true,
-    "rate": 0.20594640457067917,
-    "total": 192
+    "rate": 0.2384984879040125,
+    "total": 192,
+    "uniform_expected_correct": 39.5417096775704,
+    "uniform_observed_z_score": -0.9161219980740807
   },
   "answer_prior_audit": {
     "adjacency_blind_within_majority_ci": true,
@@ -85,6 +86,7 @@
           "accuracy": 0.44,
           "answer": 3,
           "correct": 11,
+          "rule": "family mode",
           "scored": 25,
           "wilson_95": [
             0.2666563888106735,
@@ -209,13 +211,14 @@
           }
         ],
         "majority": {
-          "accuracy": 0.04,
-          "answer": 137,
-          "correct": 1,
+          "accuracy": 0.48,
+          "answer": null,
+          "correct": 12,
+          "rule": "first-listed plot",
           "scored": 25,
           "wilson_95": [
-            0.007096233501987265,
-            0.19544063736193734
+            0.30031285954112974,
+            0.6650148304964322
           ]
         },
         "total": 25
@@ -271,6 +274,7 @@
           "accuracy": 0.2,
           "answer": 6,
           "correct": 5,
+          "rule": "family mode",
           "scored": 25,
           "wilson_95": [
             0.08860584686802572,
@@ -450,16 +454,7 @@
             "count": 1
           }
         ],
-        "majority": {
-          "accuracy": 0.05,
-          "answer": 160,
-          "correct": 2,
-          "scored": 40,
-          "wilson_95": [
-            0.013820667386148344,
-            0.16503877369140962
-          ]
-        },
+        "majority": null,
         "total": 40
       },
       "label_symbol": {
@@ -581,16 +576,7 @@
             "count": 1
           }
         ],
-        "majority": {
-          "accuracy": 0.038461538461538464,
-          "answer": 209,
-          "correct": 1,
-          "scored": 26,
-          "wilson_95": [
-            0.006821984993543487,
-            0.18892778903034757
-          ]
-        },
+        "majority": null,
         "total": 26
       },
       "road_access": {
@@ -620,6 +606,7 @@
           "accuracy": 0.5,
           "answer": "no",
           "correct": 13,
+          "rule": "family mode",
           "scored": 26,
           "wilson_95": [
             0.3206059352575905,
@@ -629,7 +616,7 @@
         "total": 26
       },
       "scale_length": {
-        "analytical_chance": 0.25,
+        "analytical_chance": 0.5,
         "blind": {
           "accuracy": 0.36,
           "correct": 9,
@@ -663,6 +650,7 @@
           "accuracy": 0.28,
           "answer": "C",
           "correct": 7,
+          "rule": "family mode",
           "scored": 25,
           "wilson_95": [
             0.14283853850956563,
@@ -677,7 +665,8 @@
       "scale_length": "The correct scale length has a middle numerical rank in 25/25 tasks (100.0%), versus 50% under uniform ranks. This is a known answer-prior bias. The configured factor pool has fewer than three factors on each side of the correct factor, so a four-choice question forces a middle rank."
     },
     "future_version": "For a future version, rebalance adjacency answers during stratified sampling and draw distractor factors so the correct numerical rank is uniform across the four options.",
-    "majority_note": "The majority baseline always gives the most frequent literal answer in each family, fitted on the accepted set. Analytical chance draws uniformly from the eligible answers for each question.",
+    "majority_note": "The majority baseline chooses the first-listed plot for area comparison and uses the in-sample mode for families with non-plot-ID answers. * Not applicable for symbol label and direction because plot IDs are local to each map.",
+    "scale_chance_note": "The correct scale length always occupies one of the two middle numerical ranks. Choosing uniformly between them gives a 50% effective guessing floor for scale length.",
     "scale_length": {
       "counts_by_rank": {
         "1": 0,
@@ -697,14 +686,14 @@
           "Family",
           "Tasks",
           "Answer counts",
-          "Majority answer"
+          "Majority prediction"
         ],
         "rows": [
           [
             "label_symbol",
             26,
             "26=1, 45=1, 57=1, 84=1, 209=1, 228=1, 390=1, 430=1, 502=1, 511=1, 560=1, 605=1, 609=1, 644=1, 651=1, 666=1, 738=1, 806=1, 834=1, 856=1, 887=1, 909=1, 954=1, 970=1, 978=1, 990=1",
-            209
+            "Not applicable*"
           ],
           [
             "adjacency_count",
@@ -716,7 +705,7 @@
             "area_compare",
             25,
             "19=1, 137=1, 195=1, 218=1, 224=1, 337=1, 382=1, 440=1, 450=1, 493=1, 498=1, 562=1, 569=1, 597=1, 611=1, 646=1, 651=1, 691=1, 697=1, 718=1, 759=1, 887=1, 954=1, 971=1, 999=1",
-            137
+            "First-listed plot"
           ],
           [
             "road_access",
@@ -734,7 +723,7 @@
             "direction",
             40,
             "29=1, 63=1, 84=1, 88=1, 91=1, 96=1, 97=1, 116=1, 126=1, 158=1, 160=2, 188=1, 289=1, 337=1, 354=1, 421=1, 443=1, 529=1, 533=1, 542=1, 572=1, 573=1, 594=1, 623=1, 637=1, 639=1, 674=1, 696=1, 712=1, 741=1, 814=1, 836=1, 864=1, 866=1, 895=1, 928=1, 953=1, 957=1, 978=1",
-            160
+            "Not applicable*"
           ],
           [
             "block_count",
@@ -755,7 +744,7 @@
           [
             "label_symbol",
             "4.7%",
-            "1/26 (3.8%)",
+            "Not applicable*",
             "0/26 (0.0%)"
           ],
           [
@@ -767,7 +756,7 @@
           [
             "area_compare",
             "50.0%",
-            "1/25 (4.0%)",
+            "12/25 (48.0%)",
             "13/25 (52.0%)"
           ],
           [
@@ -778,14 +767,14 @@
           ],
           [
             "scale_length",
-            "25.0%",
+            "50.0% (middle-rank pick)",
             "7/25 (28.0%)",
             "9/25 (36.0%)"
           ],
           [
             "direction",
             "4.7%",
-            "2/40 (5.0%)",
+            "Not applicable*",
             "0/40 (0.0%)"
           ],
           [
@@ -793,6 +782,34 @@
             "7.7%",
             "5/25 (20.0%)",
             "2/25 (8.0%)"
+          ]
+        ]
+      },
+      "scale_comparison": {
+        "columns": [
+          "Vision model",
+          "Scale-length accuracy",
+          "Effective chance",
+          "Accuracy minus chance"
+        ],
+        "rows": [
+          [
+            "claude-haiku-5-5",
+            "20/25 (80.0%)",
+            "50.0% (middle-rank pick)",
+            "+30.0 pp"
+          ],
+          [
+            "claude-sonnet-5-5",
+            "23/25 (92.0%)",
+            "50.0% (middle-rank pick)",
+            "+42.0 pp"
+          ],
+          [
+            "claude-opus-5-5",
+            "24/25 (96.0%)",
+            "50.0% (middle-rank pick)",
+            "+46.0 pp"
           ]
         ]
       },
@@ -856,6 +873,17 @@
       ]
     ],
     "total": 960
+  },
+  "block_count_misses": {
+    "claude-haiku-5-5": [
+      "map-015-21385095-block_count-E"
+    ],
+    "claude-opus-5-5": [
+      "map-013-91844bfb-block_count-D"
+    ],
+    "claude-sonnet-5-5": [
+      "map-014-902a95c3-block_count-B"
+    ]
   },
   "cross_platform": {
     "decoded_images": 36,
@@ -1623,15 +1651,15 @@
       ],
       [
         "Family majority (in-sample)",
-        "20.8% (15.7% to 27.1%)",
+        "38.1% (30.1% to 46.8%) [126/192 applicable]",
         "road_access (50.0%)",
-        "label_symbol (3.8%)",
-        "0/30 (0.0%)",
-        "+6.7 pp (-4.8 to +18.1 pp)"
+        "block_count (20.0%)",
+        "n/a [0/30 scored]",
+        "+4.4 pp (-12.3 to +20.8 pp)"
       ],
       [
-        "Random (analytical)",
-        "20.6% expected",
+        "Effective analytical chance",
+        "23.8% expected",
         "",
         "",
         "",
@@ -1711,9 +1739,15 @@
         ]
       },
       "majority": {
-        "answer": 3,
+        "accuracy": 0.44,
         "correct": 11,
-        "scored": 25
+        "parse_failure_rate": 0.0,
+        "parse_failures": 0,
+        "scored": 25,
+        "wilson_95": [
+          0.2666563888106735,
+          0.6293266813020122
+        ]
       },
       "vision": {
         "claude-haiku-5-5": {
@@ -1765,9 +1799,15 @@
         ]
       },
       "majority": {
-        "answer": 137,
-        "correct": 1,
-        "scored": 25
+        "accuracy": 0.48,
+        "correct": 12,
+        "parse_failure_rate": 0.0,
+        "parse_failures": 0,
+        "scored": 25,
+        "wilson_95": [
+          0.30031285954112974,
+          0.6650148304964322
+        ]
       },
       "vision": {
         "claude-haiku-5-5": {
@@ -1819,9 +1859,15 @@
         ]
       },
       "majority": {
-        "answer": 6,
+        "accuracy": 0.2,
         "correct": 5,
-        "scored": 25
+        "parse_failure_rate": 0.0,
+        "parse_failures": 0,
+        "scored": 25,
+        "wilson_95": [
+          0.08860584686802572,
+          0.3913095036954033
+        ]
       },
       "vision": {
         "claude-haiku-5-5": {
@@ -1872,11 +1918,7 @@
           0.08762160119728664
         ]
       },
-      "majority": {
-        "answer": 160,
-        "correct": 2,
-        "scored": 40
-      },
+      "majority": null,
       "vision": {
         "claude-haiku-5-5": {
           "accuracy": 0.525,
@@ -1926,11 +1968,7 @@
           0.1287289218592153
         ]
       },
-      "majority": {
-        "answer": 209,
-        "correct": 1,
-        "scored": 26
-      },
+      "majority": null,
       "vision": {
         "claude-haiku-5-5": {
           "accuracy": 0.7307692307692307,
@@ -1981,9 +2019,15 @@
         ]
       },
       "majority": {
-        "answer": "no",
+        "accuracy": 0.5,
         "correct": 13,
-        "scored": 26
+        "parse_failure_rate": 0.0,
+        "parse_failures": 0,
+        "scored": 26,
+        "wilson_95": [
+          0.3206059352575905,
+          0.6793940647424095
+        ]
       },
       "vision": {
         "claude-haiku-5-5": {
@@ -2022,7 +2066,7 @@
       }
     },
     "scale_length": {
-      "analytical_chance": 0.25,
+      "analytical_chance": 0.5,
       "blind": {
         "accuracy": 0.36,
         "correct": 9,
@@ -2035,9 +2079,15 @@
         ]
       },
       "majority": {
-        "answer": "C",
+        "accuracy": 0.28,
         "correct": 7,
-        "scored": 25
+        "parse_failure_rate": 0.0,
+        "parse_failures": 0,
+        "scored": 25,
+        "wilson_95": [
+          0.14283853850956563,
+          0.47576605190361576
+        ]
       },
       "vision": {
         "claude-haiku-5-5": {
@@ -2131,28 +2181,28 @@
         }
       },
       "majority": {
-        "accuracy_gap": 0.53125,
-        "paired_tasks": 192,
+        "accuracy_gap": 0.42857142857142855,
+        "paired_tasks": 126,
         "reference": {
-          "accuracy": 0.20833333333333334,
-          "correct": 40,
+          "accuracy": 0.38095238095238093,
+          "correct": 48,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 192,
+          "scored": 126,
           "wilson_95": [
-            0.15688915067163695,
-            0.27121968453396966
+            0.3008709848998441,
+            0.4680780066435364
           ]
         },
         "vision": {
-          "accuracy": 0.7395833333333334,
-          "correct": 142,
+          "accuracy": 0.8095238095238095,
+          "correct": 102,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 192,
+          "scored": 126,
           "wilson_95": [
-            0.6732400664495175,
-            0.796527676060163
+            0.7322059334337443,
+            0.8685266885534662
           ]
         }
       },
@@ -2237,28 +2287,28 @@
         }
       },
       "majority": {
-        "accuracy_gap": 0.7447916666666666,
-        "paired_tasks": 192,
+        "accuracy_gap": 0.5873015873015873,
+        "paired_tasks": 126,
         "reference": {
-          "accuracy": 0.20833333333333334,
-          "correct": 40,
+          "accuracy": 0.38095238095238093,
+          "correct": 48,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 192,
+          "scored": 126,
           "wilson_95": [
-            0.15688915067163695,
-            0.27121968453396966
+            0.3008709848998441,
+            0.4680780066435364
           ]
         },
         "vision": {
-          "accuracy": 0.953125,
-          "correct": 183,
+          "accuracy": 0.9682539682539683,
+          "correct": 122,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 192,
+          "scored": 126,
           "wilson_95": [
-            0.9133280073164382,
-            0.975145766560566
+            0.9212139122353924,
+            0.9875867210273106
           ]
         }
       },
@@ -2343,28 +2393,28 @@
         }
       },
       "majority": {
-        "accuracy_gap": 0.734375,
-        "paired_tasks": 192,
+        "accuracy_gap": 0.5714285714285714,
+        "paired_tasks": 126,
         "reference": {
-          "accuracy": 0.20833333333333334,
-          "correct": 40,
+          "accuracy": 0.38095238095238093,
+          "correct": 48,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 192,
+          "scored": 126,
           "wilson_95": [
-            0.15688915067163695,
-            0.27121968453396966
+            0.3008709848998441,
+            0.4680780066435364
           ]
         },
         "vision": {
-          "accuracy": 0.9427083333333334,
-          "correct": 181,
+          "accuracy": 0.9523809523809523,
+          "correct": 120,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 192,
+          "scored": 126,
           "wilson_95": [
-            0.9003376167838831,
-            0.9677114726361785
+            0.8999983205231048,
+            0.9779955116120489
           ]
         }
       },
@@ -3781,14 +3831,14 @@
           ]
         },
         "area_compare": {
-          "accuracy": 0.04,
-          "correct": 1,
+          "accuracy": 0.48,
+          "correct": 12,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
           "scored": 25,
           "wilson_95": [
-            0.007096233501987265,
-            0.19544063736193734
+            0.30031285954112974,
+            0.6650148304964322
           ]
         },
         "block_count": {
@@ -3803,26 +3853,20 @@
           ]
         },
         "direction": {
-          "accuracy": 0.05,
-          "correct": 2,
-          "parse_failure_rate": 0.0,
+          "accuracy": null,
+          "correct": 0,
+          "parse_failure_rate": null,
           "parse_failures": 0,
-          "scored": 40,
-          "wilson_95": [
-            0.013820667386148344,
-            0.16503877369140962
-          ]
+          "scored": 0,
+          "wilson_95": null
         },
         "label_symbol": {
-          "accuracy": 0.038461538461538464,
-          "correct": 1,
-          "parse_failure_rate": 0.0,
+          "accuracy": null,
+          "correct": 0,
+          "parse_failure_rate": null,
           "parse_failures": 0,
-          "scored": 26,
-          "wilson_95": [
-            0.006821984993543487,
-            0.18892778903034757
-          ]
+          "scored": 0,
+          "wilson_95": null
         },
         "road_access": {
           "accuracy": 0.5,
@@ -3850,192 +3894,192 @@
       "by_knob": {
         "degradation": {
           "0": {
-            "accuracy": 0.20408163265306123,
-            "correct": 10,
+            "accuracy": 0.42424242424242425,
+            "correct": 14,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 49,
+            "scored": 33,
             "wilson_95": [
-              0.11481849605782132,
-              0.3363700091951255
+              0.2723559663341021,
+              0.5919273666268755
             ]
           },
           "1": {
-            "accuracy": 0.22916666666666666,
-            "correct": 11,
-            "parse_failure_rate": 0.0,
-            "parse_failures": 0,
-            "scored": 48,
-            "wilson_95": [
-              0.13307826266911238,
-              0.36539264090003454
-            ]
-          },
-          "2": {
-            "accuracy": 0.2127659574468085,
+            "accuracy": 0.3225806451612903,
             "correct": 10,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 47,
+            "scored": 31,
             "wilson_95": [
-              0.11989707998095002,
-              0.34904026709198405
+              0.18569426566359176,
+              0.49858990691914357
+            ]
+          },
+          "2": {
+            "accuracy": 0.3225806451612903,
+            "correct": 10,
+            "parse_failure_rate": 0.0,
+            "parse_failures": 0,
+            "scored": 31,
+            "wilson_95": [
+              0.18569426566359176,
+              0.49858990691914357
             ]
           },
           "3": {
-            "accuracy": 0.1875,
-            "correct": 9,
+            "accuracy": 0.45161290322580644,
+            "correct": 14,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 48,
+            "scored": 31,
             "wilson_95": [
-              0.10191390954847647,
-              0.31939867149284695
+              0.2916173598052001,
+              0.6222783236264549
             ]
           }
         },
         "label_px_tier": {
           "large": {
-            "accuracy": 0.1864406779661017,
-            "correct": 11,
+            "accuracy": 0.3783783783783784,
+            "correct": 14,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 59,
+            "scored": 37,
             "wilson_95": [
-              0.1074272194200533,
-              0.3037895044696276
+              0.24063999175798265,
+              0.5389956956078235
             ]
           },
           "medium": {
-            "accuracy": 0.19117647058823528,
-            "correct": 13,
+            "accuracy": 0.32608695652173914,
+            "correct": 15,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 68,
+            "scored": 46,
             "wilson_95": [
-              0.11527294030924927,
-              0.30010641460020604
+              0.2086594330925565,
+              0.4703226758067758
             ]
           },
           "small": {
-            "accuracy": 0.24615384615384617,
-            "correct": 16,
+            "accuracy": 0.4418604651162791,
+            "correct": 19,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 65,
+            "scored": 43,
             "wilson_95": [
-              0.15757986855897987,
-              0.3630578319587784
+              0.30433309839170514,
+              0.5889238554717591
             ]
           }
         },
         "plot_count_tier": {
           "easy": {
-            "accuracy": 0.208955223880597,
-            "correct": 14,
+            "accuracy": 0.34782608695652173,
+            "correct": 16,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 67,
+            "scored": 46,
             "wilson_95": [
-              0.12875685189029118,
-              0.3207180650688247
+              0.22680993370754338,
+              0.49229941157937235
             ]
           },
           "hard": {
-            "accuracy": 0.2903225806451613,
+            "accuracy": 0.46153846153846156,
             "correct": 18,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 62,
+            "scored": 39,
             "wilson_95": [
-              0.1922355728861953,
-              0.4128764573498641
+              0.3156688560672785,
+              0.6143055172948424
             ]
           },
           "medium": {
-            "accuracy": 0.12698412698412698,
-            "correct": 8,
+            "accuracy": 0.34146341463414637,
+            "correct": 14,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 63,
+            "scored": 41,
             "wilson_95": [
-              0.06577324856136738,
-              0.23107034478269664
+              0.21558808257384848,
+              0.494501634801703
             ]
           }
         },
         "rotation": {
           "none": {
-            "accuracy": 0.19767441860465115,
-            "correct": 17,
+            "accuracy": 0.38095238095238093,
+            "correct": 24,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 86,
+            "scored": 63,
             "wilson_95": [
-              0.12724351812233703,
-              0.2939591127946234
+              0.2711746846567971,
+              0.5044136961976913
             ]
           },
           "rotated": {
-            "accuracy": 0.2169811320754717,
-            "correct": 23,
+            "accuracy": 0.38095238095238093,
+            "correct": 24,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 106,
+            "scored": 63,
             "wilson_95": [
-              0.14916259587167907,
-              0.3045955693585882
+              0.2711746846567971,
+              0.5044136961976913
             ]
           }
         },
         "script": {
           "devanagari": {
-            "accuracy": 0.24210526315789474,
-            "correct": 23,
+            "accuracy": 0.4032258064516129,
+            "correct": 25,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 95,
+            "scored": 62,
             "wilson_95": [
-              0.16708840091876592,
-              0.3371682077489622
+              0.2902486909591067,
+              0.5274953229959977
             ]
           },
           "latin": {
-            "accuracy": 0.17525773195876287,
-            "correct": 17,
+            "accuracy": 0.359375,
+            "correct": 23,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 97,
+            "scored": 64,
             "wilson_95": [
-              0.1124005444575961,
-              0.26285641099740076
+              0.25288402291451745,
+              0.48179149390220904
             ]
           }
         }
       },
       "dataset_tasks": 192,
-      "devanagari_minus_latin": 0.06684753119913187,
+      "devanagari_minus_latin": 0.04385080645161288,
       "devanagari_minus_latin_ci_95": [
-        -0.04848268248973081,
-        0.18081239181362657
+        -0.12273138528662983,
+        0.2075066677667393
       ],
       "display_name": "Family majority (in-sample)",
       "ignored_north": {
         "count": 0,
-        "denominator": 30,
+        "denominator": 0,
         "eligible": 30,
-        "rate": 0.0
+        "rate": null
       },
       "mode": "majority",
       "overall": {
-        "accuracy": 0.20833333333333334,
-        "correct": 40,
+        "accuracy": 0.38095238095238093,
+        "correct": 48,
         "parse_failure_rate": 0.0,
         "parse_failures": 0,
-        "scored": 192,
+        "scored": 126,
         "wilson_95": [
-          0.15688915067163695,
-          0.27121968453396966
+          0.3008709848998441,
+          0.4680780066435364
         ]
       },
       "provider": "offline",
@@ -4596,6 +4640,322 @@
     "claude-opus-5-5": "The 95% Devanagari minus Latin interval for claude-opus-5-5 excludes zero. Devanagari maps accounted for 8 of its 9 scored errors.",
     "claude-sonnet-5-5": "The 95% Devanagari minus Latin interval for claude-sonnet-5-5 includes zero. The direction of its script gap is uncertain."
   },
+  "shared_vision_failures": [
+    {
+      "correct_answer": 928,
+      "failed_models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5",
+        "claude-opus-5-5"
+      ],
+      "family": "direction",
+      "image_path": "images/map-002.png",
+      "model_answers": {
+        "claude-haiku-5-5": {
+          "answer": 22,
+          "correct": false,
+          "error": null,
+          "raw_response": "ANSWER: २२"
+        },
+        "claude-opus-5-5": {
+          "answer": 128,
+          "correct": false,
+          "error": null,
+          "raw_response": "Plot 894 (८९४) sits in the upper-left of the map, at roughly x≈310, y≈300 on the page.\n\n1. **Find east from the north arrow.** The north arrow points down-right on the page. East is 90° clockwise from north. On a normally oriented map, north is \"up\" and east is \"right\", which is a clockwise turn of 90°. Rotating the \"up\" direction to \"down-right\" is a turn of 135°, so applying the same 135° turn to \"right\" gives **down-left**. East is therefore toward the lower-left of the page.\n\n2. **Look at the plots touching 894.**\n   - 613 (६१३) lies to its right.\n   - 311 (३११) lies to its lower-right.\n   - 128 (१२८) lies to its lower-left, around x≈250, y≈400.\n\n3. **Match.** The neighbour in the down-left direction is plot 128.\n\nANSWER: १२८"
+        },
+        "claude-sonnet-5-5": {
+          "answer": 128,
+          "correct": false,
+          "error": null,
+          "raw_response": "The plot labeled ८९४ (894) is the one at the left, around (315, 305).\n\nThe north arrow points down and to the right (toward the southeast on the page). So north is the page's lower-right direction, and east is 90° clockwise from north.\n\nOn the page, north is the vector (1, 1) in image coordinates, with y pointing down. Rotating clockwise by 90° on screen turns a direction (dx, dy) into (-dy, dx), so east is (-1, 1). That points to the lower-left of the page.\n\nThe neighbors of plot 894 at (315, 305) are:\n- ६९३ at (410, 245), to the upper right\n- १२८ at (255, 400), to the lower left\n- ७१२ below, but it is probably not adjacent\n- ३११, possibly not adjacent\n\nThe lower-left direction (-1, 1) from 894 leads to १२८ at (255, 400). The offset is (-60, 95), which has a positive dot product with (-1, 1), so it fits. The other neighbor, ६९३, lies at (+95, -60), which is roughly west-northwest in this frame, so it is not east.\n\nThe plot to the east is १२८.\n\nANSWER: १२८"
+        }
+      },
+      "question": "Using the north arrow, which plot directly adjacent to plot 894 lies to its east? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number.",
+      "task_id": "map-002-7422958c-direction-894-east"
+    },
+    {
+      "correct_answer": 116,
+      "failed_models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "family": "direction",
+      "image_path": "images/map-007.png",
+      "model_answers": {
+        "claude-haiku-5-5": {
+          "answer": 290,
+          "correct": false,
+          "error": null,
+          "raw_response": "ANSWER: २९०"
+        },
+        "claude-opus-5-5": {
+          "answer": 116,
+          "correct": true,
+          "error": null,
+          "raw_response": "**116** \u2014 the north arrow points right, so south is to the left of plot 810. The plot sharing 810's left boundary is 116.\n\nANSWER: 116"
+        },
+        "claude-sonnet-5-5": {
+          "answer": 117,
+          "correct": false,
+          "error": null,
+          "raw_response": "The north arrow points right (east), so north is toward the right of the image. South is therefore toward the left of the image.\n\nPlot 810 (written ८१०) is at the right, around (805, 522). Its neighbors are 408 (above it), ११६ (upper left), ११७ (left), and 290 (below it).\n\nSince south is image-left, I look for the neighbor to the left of 810. Its left border runs from about (725, 470) down to (695, 545) and then to (655, 640).\n\n- ११६ touches 810 along the upper part of that border, around (725, 465) to (695, 540).\n- ११७ touches 810 along the lower part, around (695, 540) to (655, 640).\n\nThe left direction from 810's center (805, 522) is horizontal, at y≈522, which falls near the junction. Using the border's midpoint, 810's left edge spans y≈470 to 640, with a midpoint of about 555. That falls on the ११७ segment, so ११७ is the plot to the south.\n\nThe plot number is ११७, which is 117.\n\nANSWER: 117"
+        }
+      },
+      "question": "Using the north arrow, which plot directly adjacent to plot 810 lies to its south? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number.",
+      "task_id": "map-007-27289965-direction-810-south"
+    },
+    {
+      "correct_answer": 3,
+      "failed_models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "family": "adjacency_count",
+      "image_path": "images/map-009.png",
+      "model_answers": {
+        "claude-haiku-5-5": {
+          "answer": 4,
+          "correct": false,
+          "error": null,
+          "raw_response": "I could not read the plot labels reliably enough to locate plot 91 with confidence, so this is a low-confidence estimate.\n\nANSWER: 4"
+        },
+        "claude-opus-5-5": {
+          "answer": 3,
+          "correct": true,
+          "error": null,
+          "raw_response": "Reading plot ९१ (91) in section C at the lower left, I count three neighbours:\n- Plot १ (1) lies above it.\n- Plot ६५१ (651) lies to its right.\n- Plot २४ (24) lies below-right.\n\nPlot १३२ (132) seems to meet plot 91 only at a corner on the outer edge, so I did not count it. That point is hard to resolve in the image; if they actually share a short edge, the answer would be 4.\n\nANSWER: 3"
+        },
+        "claude-sonnet-5-5": {
+          "answer": 4,
+          "correct": false,
+          "error": null,
+          "raw_response": "Plot 91 in Devanagari is ९१. The map shows plots such as \"११\" in the lower left of zone C, but that reads as 11, not 91.\n\nLooking for ९१ more carefully: the plot at (370, 775) reads \"११\", and the plot at (355, 710) reads \"१\", which is plot 1. Neither of these is 91.\n\nThe \"११\" plot at the bottom left of C is probably the intended one, since it is the closest match. Its neighbors are:\n- plot 1 above it, at (355, 710)\n- plot ६५९ to the upper right, at (430, 745)\n- plot २४ to the right, at (425, 820)\n- plot १३२ to the upper left, at (290, 685)\n\nThe cell is bounded on the left and bottom by the map edge. Its shared boundaries are with 132, 1, 659 and 24.\n\nI am not certain the plot reads as 91, but 4 is my best estimate.\n\nANSWER: 4"
+        }
+      },
+      "question": "How many other plots share a boundary with plot 91? Plot numbers on the map are written in Devanagari numerals. Reply with only a whole number.",
+      "task_id": "map-009-1368e98e-adjacency_count-91"
+    },
+    {
+      "correct_answer": "C",
+      "failed_models": [
+        "claude-sonnet-5-5",
+        "claude-opus-5-5"
+      ],
+      "family": "scale_length",
+      "image_path": "images/map-010.png",
+      "model_answers": {
+        "claude-haiku-5-5": {
+          "answer": "C",
+          "correct": true,
+          "error": null,
+          "raw_response": "ANSWER: C"
+        },
+        "claude-opus-5-5": {
+          "answer": "D",
+          "correct": false,
+          "error": null,
+          "raw_response": "Reading the map: the scale bar runs from about x = 64 px (0 m) to x = 160 px (100 m), so 96 px ≈ 100 m. The edge shared by plots 957 and 148 appears to run from roughly (775, 602) to (835, 590). That is about 61 px, or roughly 63 m, which is closest to 65 m. Both the endpoint positions and the scale-bar ends are estimates from the image.\n\nANSWER: D"
+        },
+        "claude-sonnet-5-5": {
+          "answer": "B",
+          "correct": false,
+          "error": null,
+          "raw_response": "Scale bar: 0 to 100 m spans from x=64 to x=160, so 96 px is 100 m.\n\nThe shared boundary between 957 and 148 runs from about (775,602) to (775,690). Plot 957 is bounded on its lower right by 372, 148 and 985. The 957/148 boundary appears to start near (803,583) at the 985 junction and end near (775,690) at 979/372. Let me estimate the vertices: 957's polygon has corners about (728,545), (740,520), (800,555), (805,583), (775,603), (733,600). The boundary with 148 runs from (805,583) to (775,603), which is about 36 px, or roughly 38 m.\n\nAlternatively, 148's top edge goes from (775,603) to (805,583), which is the shared edge with 957. That length is about 36 px, giving about 38 m, closest to 35 m.\n\nANSWER: B"
+        }
+      },
+      "question": "Using the scale bar, approximately how long is the straight boundary shared by plot 148 and plot 957? A) 95 m, B) 35 m, C) 45 m, D) 65 m. Reply with only the letter A, B, C, or D.",
+      "task_id": "map-010-2cb70ad1-scale_length-148-957"
+    },
+    {
+      "correct_answer": 637,
+      "failed_models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "family": "direction",
+      "image_path": "images/map-026.png",
+      "model_answers": {
+        "claude-haiku-5-5": {
+          "answer": 899,
+          "correct": false,
+          "error": null,
+          "raw_response": "ANSWER: ८९९"
+        },
+        "claude-opus-5-5": {
+          "answer": 637,
+          "correct": true,
+          "error": null,
+          "raw_response": "The north arrow points to the left of the page, so east is toward the top of the page. The plot directly above plot १९२ (192), sharing a boundary with it, is ६३७.\n\nANSWER: 637"
+        },
+        "claude-sonnet-5-5": {
+          "answer": 819,
+          "correct": false,
+          "error": null,
+          "raw_response": "The north arrow points left and slightly up (toward the west on the page), so north is the page's left direction. East is therefore the opposite direction: the page's right, tilted slightly down.\n\nPlot 192 is probably the plot labeled \"११२\" at the left of the map, at about (240, 492). Reading the digits as Devanagari gives 112, but the question says 192, so the label is likely \"१९२\", which is 192. This plot is at the far left.\n\nIts neighbors are ६३७ (above), ८११ (right, at about 335, 480), and a small plot at the bottom.\n\nEast is the page's right, so the plot to the east is the one at (335, 480). Its label reads \"८११\", which is 811. Because the label's second digit is a 1 and the third is a 9, it could also be ८१९, which is 819. The shape in the image looks like \"८११\" with the last two glyphs similar, so I read the first as ८, the second as १ and the third as ९, giving 819.\n\nANSWER: ८१९"
+        }
+      },
+      "question": "Using the north arrow, which plot directly adjacent to plot 192 lies to its east? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number.",
+      "task_id": "map-026-82bad089-direction-192-east"
+    },
+    {
+      "correct_answer": "no",
+      "failed_models": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "family": "road_access",
+      "image_path": "images/map-028.png",
+      "model_answers": {
+        "claude-haiku-5-5": {
+          "answer": "yes",
+          "correct": false,
+          "error": null,
+          "raw_response": "ANSWER: yes"
+        },
+        "claude-opus-5-5": {
+          "answer": "yes",
+          "correct": false,
+          "error": null,
+          "raw_response": "ANSWER: yes"
+        },
+        "claude-sonnet-5-5": {
+          "answer": "no",
+          "correct": true,
+          "error": null,
+          "raw_response": "The plot labeled \"२५१\" in Devanagari is in the blue region D, in the center (at about 517, 321).\n\nIts boundaries: it sits below plot 403 (४०३) and left of 360 (३६०). Its lower edge borders the small plots near 450\u2013570, y≈340\u2013370. The road runs diagonally from (230, 290) to (860, 525). At x=450 the road is at about y≈350, and at x=520 about y≈375.\n\nThe plot's polygon appears to run from about (420, 300) down to (450, 340), then (480, 355), and (545, 355), up to (565, 300). The small plots at the bottom (such as ७६०, at 550, 378) lie between it and the road. The cell at (430, 338) is a small blue plot as well, and the road lies below it.\n\nThe plot 251 bottom vertices sit near (450, 335) and (535, 358). The road at x=535 is at y≈380, so the plot does not reach it. The small plot ७६० at (550, 378) touches the road, but 251 is separated from it.\n\nANSWER: no"
+        }
+      },
+      "question": "Does plot 251 touch a road? Plot numbers on the map are written in Devanagari numerals. Reply with only yes or no.",
+      "task_id": "map-028-281826a7-road_access-251"
+    },
+    {
+      "correct_answer": 866,
+      "failed_models": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "family": "direction",
+      "image_path": "images/map-029.png",
+      "model_answers": {
+        "claude-haiku-5-5": {
+          "answer": 489,
+          "correct": false,
+          "error": null,
+          "raw_response": "ANSWER: ४८९"
+        },
+        "claude-opus-5-5": {
+          "answer": 896,
+          "correct": false,
+          "error": null,
+          "raw_response": "**Answer:** ८९६. The north arrow points toward the lower-right, so south on this map is toward the upper-left. Of the plots bordering १६३, plot ८९६ lies up and to the left of it, closest to that southward direction.\n\nANSWER: ८९६"
+        },
+        "claude-sonnet-5-5": {
+          "answer": 866,
+          "correct": true,
+          "error": null,
+          "raw_response": "The north arrow points down-right (southeast on the page), so north is toward the lower right. South is therefore toward the upper left.\n\nPlot 163 (१६३) is at about (808, 425). Moving toward the upper left means going up and to the left.\n\nIts neighbors are:\n- ८६६ at (758, 308), which is above it.\n- ४१० at (708, 453), which is to the left.\n- १४७ at (790, 535), which is below it.\n\nThe south direction is the vector (-1, -1) in image coordinates, so I check which neighbor lies closest to that direction from 163:\n- ८६६ is at (-50, -117). Its angle from the direction (-1, -1) is about 23°.\n- ४१० is at (-100, +28). Its angle is about 45° + 15.6° ≈ 61°.\n\nSo ८६६ is the best match. It borders 163 along the edge near (750, 375)\u2013(830, 340).\n\nThe map writes the plot number as ८६६, which is 866.\n\nANSWER: 866"
+        }
+      },
+      "question": "Using the north arrow, which plot directly adjacent to plot 163 lies to its south? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number.",
+      "task_id": "map-029-cad888b2-direction-163-south"
+    },
+    {
+      "correct_answer": 2,
+      "failed_models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5",
+        "claude-opus-5-5"
+      ],
+      "family": "adjacency_count",
+      "image_path": "images/map-030.png",
+      "model_answers": {
+        "claude-haiku-5-5": {
+          "answer": 1,
+          "correct": false,
+          "error": null,
+          "raw_response": "Plot 637 is the top-left plot. Its only neighbour along a shared edge is the plot labelled 306 (marked F), across the diagonal boundary. The road strip separates it from plot 605, and the tiny junction near the road is not a meaningful shared edge.\n\nANSWER: 1"
+        },
+        "claude-opus-5-5": {
+          "answer": 1,
+          "correct": false,
+          "error": null,
+          "raw_response": "Plot ६३७ (637) sits at the top-left. Its only full shared edge is the diagonal line it shares with plot ३०८ (308). Plot ११० (110) appears to meet 637 only at a single corner point, which I did not count as a shared boundary. The road on 637's right side separates it from plot ६०८ and the plots beyond.\n\nANSWER: 1"
+        },
+        "claude-sonnet-5-5": {
+          "answer": 1,
+          "correct": false,
+          "error": null,
+          "raw_response": "Plot ६३७ (637) is the upper-left purple plot in block F. Its boundaries are:\n\n- Its southwest edge runs along the diagonal line from (255,220) to (485,468), shared with plot ३०८ (308).\n- Its east edge runs along the road, which is not a plot.\n- Its top edge runs along the map boundary.\n\nThe boundary of 637 runs from (255,220) to (345,160), then to (420,160). It follows the road down to about (497,465), then back along the diagonal. The road separates it from ६०८ (608), so they do not share a boundary.\n\nPlot 308 meets plot 637 at the diagonal. At the bottom corner near (485,468) the point touches 308, 110 and the road. Plot 637's corner at (497,465) is on the road, and the line from (485,468) to (497,465) is a short segment. Plot 110 begins at (485,468) and goes to the right along the road, so it might touch 637 only at that point. This is a corner contact and does not count as a shared boundary.\n\nSo 637 shares a boundary only with 308.\n\nANSWER: 1"
+        }
+      },
+      "question": "How many other plots share a boundary with plot 637? Plot numbers on the map are written in Devanagari numerals. Reply with only a whole number.",
+      "task_id": "map-030-a236ac37-adjacency_count-637"
+    },
+    {
+      "correct_answer": 529,
+      "failed_models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5",
+        "claude-opus-5-5"
+      ],
+      "family": "direction",
+      "image_path": "images/map-034.png",
+      "model_answers": {
+        "claude-haiku-5-5": {
+          "answer": 429,
+          "correct": false,
+          "error": null,
+          "raw_response": "ANSWER: ४२९"
+        },
+        "claude-opus-5-5": {
+          "answer": 521,
+          "correct": false,
+          "error": null,
+          "raw_response": "ANSWER: 521"
+        },
+        "claude-sonnet-5-5": {
+          "answer": 521,
+          "correct": false,
+          "error": null,
+          "raw_response": "Plot 188 is written \"१८८\" in Devanagari, which is the plot at right-bottom (around 700,715).\n\nIts neighbors are: ६२६ (to the west, at 620,620), ५२१ (to the north, at 755,540), १५३ (to the southwest), and the plot to the west of its upper edge.\n\nThe top border of 188 runs from about (640,715) up to (705,620) and then to (795,633). Above that edge lies ५२१ (at 755,540), whose lower edge runs from (660,548) to (800,633). So ५२१ is directly to the north. ६२६ touches 188 along the edge from (640,715) to (705,620), which is to the west or northwest.\n\nThe north arrow points up, so north is the upward direction on the page, and the plot to the north is ५२१.\n\nThe number ५२१ reads as 521.\n\nANSWER: ५२१"
+        }
+      },
+      "question": "Using the north arrow, which plot directly adjacent to plot 188 lies to its north? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number.",
+      "task_id": "map-034-d815e4bb-direction-188-north"
+    },
+    {
+      "correct_answer": 953,
+      "failed_models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5",
+        "claude-opus-5-5"
+      ],
+      "family": "direction",
+      "image_path": "images/map-034.png",
+      "model_answers": {
+        "claude-haiku-5-5": {
+          "answer": 943,
+          "correct": false,
+          "error": null,
+          "raw_response": "The plot directly south of plot 626 is the one whose top edge meets 626's bottom edge, which is labeled ९४३ (943).\n\nANSWER: ९४३"
+        },
+        "claude-opus-5-5": {
+          "answer": 153,
+          "correct": false,
+          "error": null,
+          "raw_response": "Plot ६२६ (626) shares its lower boundary with plot ९५३ (153). With north at the top of the map, that plot lies directly to its south.\n\nANSWER: 153"
+        },
+        "claude-sonnet-5-5": {
+          "answer": 153,
+          "correct": false,
+          "error": null,
+          "raw_response": "Plot 626 is written ६२६, the plot in the center-lower area at about (630, 620).\n\nThe north arrow points up, so south is toward the bottom of the map.\n\nThe plots touching ६२६ are:\n- ६४४ to the north\n- ५२१ to the northeast\n- १८८ to the east/southeast\n- १५३ to the south\n- १४२ to the west\n\nBelow ६२६ is the plot at (625, 785), labeled १५३. It shares the border running from (585, 712) to (640, 720), which is ६२६'s southern edge.\n\nThe label reads १५३, so the plot number is 153.\n\nANSWER: 153"
+        }
+      },
+      "question": "Using the north arrow, which plot directly adjacent to plot 626 lies to its south? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number.",
+      "task_id": "map-034-d815e4bb-direction-626-south"
+    }
+  ],
   "tasks_sha256": "1334e7e3ad0a9f3a85c164c68afd41f3c1216e68b54500a82e017929a7059fda",
   "upper_tier_comparison": {
     "accuracy_intervals_separate": false,
