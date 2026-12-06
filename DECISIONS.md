@@ -30,3 +30,6 @@
 - Store hashed text assets with LF in every checkout so Git line-ending conversion preserves the published manifest on Windows.
 - Provide an explicit live evaluation command that records missing configuration and halts a failing model after repeated terminal errors while continuing the remaining models.
 - Derive headline tables and findings from the report metrics JSON. Exclude provider errors from scored denominators, pair vision comparisons by task ID, and reserve the failure gallery for recorded live responses.
+- Pin the official `python:3.11-slim-bookworm` image index at `sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1` so the judge uses the same base layers. The Linux amd64 manifest is `sha256:0f6686ddd2ccdb042d2b5b15f1cc6f015b2fdf5dc159fcccd9d4ad9d70904898`.
+- Allowlist the Docker build inputs and keep runtime evidence logs outside the image so host secrets and variable timing data cannot enter an image layer.
+- Lock the Python dependency closure in Docker to the versions resolved on Linux amd64 so rebuilds keep the same renderer, plotting and test dependencies.
