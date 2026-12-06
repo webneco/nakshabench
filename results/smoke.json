@@ -1,0 +1,41 @@
+{
+  "models": {
+    "claude-haiku-5-5": {
+      "cached": 0,
+      "call_errors": 0,
+      "correct": 5,
+      "failure_reasons": {},
+      "file": "smoke-model-26f6cf65acbd6086.jsonl",
+      "mode": "vision",
+      "model_id": "claude-haiku-5-5",
+      "prompt_version": "v1",
+      "provider": "anthropic",
+      "total": 5
+    },
+    "claude-opus-5-5": {
+      "cached": 0,
+      "call_errors": 0,
+      "correct": 5,
+      "failure_reasons": {},
+      "file": "smoke-model-005912bee6ee4543.jsonl",
+      "mode": "vision",
+      "model_id": "claude-opus-5-5",
+      "prompt_version": "v1",
+      "provider": "anthropic",
+      "total": 5
+    },
+    "claude-sonnet-5-5": {
+      "cached": 0,
+      "call_errors": 0,
+      "correct": 5,
+      "failure_reasons": {},
+      "file": "smoke-model-c13e66682022f862.jsonl",
+      "mode": "vision",
+      "model_id": "claude-sonnet-5-5",
+      "prompt_version": "v1",
+      "provider": "anthropic",
+      "total": 5
+    }
+  },
+  "tasks_sha256": "1334e7e3ad0a9f3a85c164c68afd41f3c1216e68b54500a82e017929a7059fda"
+}

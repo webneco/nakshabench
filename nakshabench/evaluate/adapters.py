@@ -116,6 +116,8 @@ class Anthropic:
         self.model = model
         self.max_tokens = config.max_output_tokens
         self.options = {"temperature": 0} if model not in config.temperature_zero_exceptions else {}
+        if config.anthropic_effort is not None:
+            self.options["extra_body"] = {"output_config": {"effort": config.anthropic_effort}}
 
     def complete(self, prompt: str, image: bytes | None, task: Task) -> Reply:
         content = [{"type": "text", "text": prompt}]

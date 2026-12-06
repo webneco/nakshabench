@@ -150,12 +150,25 @@ def _request(adapter: Adapter, model: Model, prompt: str, image: bytes | None, t
     raise AssertionError("Retry loop did not record an outcome")
 
 
-def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: list[Model]) -> dict:
+def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: list[Model],
+                   *, smoke: bool = False) -> dict:
     tasks = [Task.model_validate(row) for row in read_jsonl(tasks_path)]
     if len({task.task_id for task in tasks}) != len(tasks):
         raise ValueError("Evaluation dataset has duplicate task IDs")
     if not tasks:
         raise ValueError("Evaluation dataset is empty")
+    if smoke:
+        # Cover the different answer formats before adding another task from a distinct family.
+        by_type = {task.answer_type: task for task in reversed(tasks)}
+        sample = list(by_type.values())
+        families = {task.family for task in sample}
+        for task in tasks:
+            if len(sample) >= 5:
+                break
+            if task.family not in families:
+                sample.append(task)
+                families.add(task.family)
+        tasks = (sample + [task for task in tasks if task not in sample])[:5]
     dataset_identity = sha256(tasks_path.read_bytes()).hexdigest()
     root = tasks_path.parent
     prompt_text = (ASSETS / "config" / "prompts" / f"{config.prompt_version}.txt").read_text(encoding="utf-8")
@@ -166,7 +179,7 @@ def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: 
     image_digests = {path: sha256(image).hexdigest() for path, image in images.items()}
     with exclusive_run(results_dir):
         cache = Cache(results_dir)
-        index_path = results_dir / "index.json"
+        index_path = results_dir / ("smoke.json" if smoke else "index.json")
         index = read_json(index_path) if index_path.exists() else {}
         entries = index.get("models", {}) if index.get("tasks_sha256") == dataset_identity else {}
         for model in models:
@@ -181,8 +194,12 @@ def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: 
             def evaluate(task: Task) -> Result:
                 prompt = prompt_text.format(question=task.question)
                 image = images[task.image_path] if model.mode == "vision" else None
+                settings = str(config.seed) if model.provider == "offline" else ""
+                if model.provider == "anthropic":
+                    settings = repr((config.max_output_tokens, config.anthropic_effort,
+                                     model.model_id in config.temperature_zero_exceptions))
                 fingerprint = sha256((prompt + (image_digests[task.image_path] if image else "")
-                                      + str(config.seed if model.provider == "offline" else "")).encode("utf-8")).hexdigest()
+                                      + settings).encode("utf-8")).hexdigest()
                 key = (task.task_id, model.model_id, config.prompt_version, model.provider, model.mode, fingerprint)
                 previous = cache.get(key)
                 if previous:
@@ -220,6 +237,8 @@ def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: 
                         elif streak >= config.provider_failure_streak:
                             halt_reason = "provider_halted_after_repeated_errors"
             filename = "model-" + sha256(model.display_name.encode("utf-8")).hexdigest()[:16] + ".jsonl"
+            if smoke:
+                filename = "smoke-" + filename
             write_jsonl(results_dir / filename, rows)
             failures = Counter(result.error for result in rows if result.error is not None)
             entries[model.display_name] = {"file": filename, "provider": model.provider, "mode": model.mode,
@@ -234,6 +253,10 @@ def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: 
 
 def run_live_evaluation(tasks_path: Path, results_dir: Path, config: Config) -> dict:
     """Run configured live models and the explicit blind model, recording missing inputs."""
+    return live_evaluation_status(tasks_path, results_dir, config, evaluate=True)
+
+
+def live_evaluation_status(tasks_path: Path, results_dir: Path, config: Config, *, evaluate: bool = False) -> dict:
     fingerprint = sha256(tasks_path.read_bytes()).hexdigest()
     requested = [Model(provider, model) for provider, ids in config.models.items() for model in ids]
     planned = {model.display_name: model for model in requested}
@@ -245,18 +268,24 @@ def run_live_evaluation(tasks_path: Path, results_dir: Path, config: Config) -> 
         blind = Model(vision.provider, vision.model_id, "blind")
         planned[blind.display_name] = blind
     else:
-        issues.append("The Gemini model for the question-only baseline has not been configured.")
-    expected_providers = {model.provider for model in planned.values()} or {"gemini", "openrouter"}
+        issues.append("The model for the question-only baseline has not been configured.")
+    expected_providers = {model.provider for model in planned.values()}
     missing = sorted(provider for provider in expected_providers if not environ.get(KEY_NAMES[provider]))
     if missing:
         issues.append(f"Credentials are unavailable in the evaluator for {', '.join(missing)}.")
     ready = [model for model in planned.values() if model.provider not in missing]
-    index = run_evaluation(tasks_path, results_dir, config, ready) if ready else {"models": {}}
+    index_path = results_dir / "index.json"
+    if evaluate and ready:
+        index = run_evaluation(tasks_path, results_dir, config, ready)
+    else:
+        index = read_json(index_path) if index_path.exists() else {}
+    entries = index["models"] if index.get("tasks_sha256") == fingerprint else {}
     records = {}
     for name, model in planned.items():
-        entry = index["models"].get(name)
+        entry = entries.get(name)
         if entry is None:
-            records[name] = {"provider": model.provider, "mode": model.mode, "status": "missing_credentials"}
+            state = "missing_credentials" if model.provider in missing else "not_run"
+            records[name] = {"provider": model.provider, "mode": model.mode, "status": state}
             continue
         errors = entry["call_errors"]
         total = entry["total"]

@@ -7,7 +7,7 @@ import typer
 
 from nakshabench.config import DEFAULT_CONFIG, load_config
 from nakshabench.generate.pipeline import generate as generate_dataset, validate as validate_dataset
-from nakshabench.io import read_json, write_json
+from nakshabench.io import read_json, read_jsonl, write_json
 
 app = typer.Typer(no_args_is_help=True, pretty_exceptions_show_locals=False, help="Generate and evaluate synthetic cadastral maps.")
 
@@ -39,12 +39,12 @@ def validate(out: Path = Path("data"), config: Path = DEFAULT_CONFIG, repeat: bo
 
 @app.command()
 def evaluate(models: str = "all", tasks: Path = Path("data/tasks.jsonl"),
-             results: Path = Path("results"), config: Path = DEFAULT_CONFIG) -> None:
+             results: Path = Path("results"), config: Path = DEFAULT_CONFIG, smoke: bool = False) -> None:
     """Evaluate configured models or the offline adapters."""
     from nakshabench.evaluate.runner import run_evaluation, run_live_evaluation, selected_models
 
     settings = load_config(config)
-    if models == "live":
+    if models == "live" and not smoke:
         report = run_live_evaluation(tasks, results, settings)
         typer.echo(f'Live evaluation: {report["status"]}.')
         for message in report["issues"]:
@@ -52,9 +52,18 @@ def evaluate(models: str = "all", tasks: Path = Path("data/tasks.jsonl"),
         for name, record in report["models"].items():
             typer.echo(f'{name}: {record["status"]}.')
         return
-    index = run_evaluation(tasks, results, settings, selected_models(settings, models))
-    for name, record in index["models"].items():
+    if models == "live" and smoke:
+        models = ",".join(model for ids in settings.models.values() for model in ids)
+    chosen = selected_models(settings, models)
+    index = run_evaluation(tasks, results, settings, chosen, smoke=smoke)
+    for model in chosen:
+        name = model.display_name
+        record = index["models"][name]
         typer.echo(f'{name}: {record["correct"]}/{record["total"]} ({record["call_errors"]} errors)')
+        if smoke:
+            for row in read_jsonl(results / record["file"]):
+                answer = row["error"] or repr(row["parsed_answer"])
+                typer.echo(f'{row["task_id"]}: {answer}')
 
 
 @app.command()

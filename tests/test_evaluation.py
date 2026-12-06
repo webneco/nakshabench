@@ -122,8 +122,9 @@ def test_live_without_configuration_has_no_requests(tmp_path: Path, monkeypatch:
         monkeypatch.delenv(name, raising=False)
     tasks = tmp_path / "tasks.jsonl"
     tasks.write_text("", encoding="utf-8")
-    status = runner.run_live_evaluation(tasks, tmp_path, load_config())
+    config = load_config().model_copy(update={"models": {}, "blind_model": None})
+    status = runner.run_live_evaluation(tasks, tmp_path, config)
     assert status["status"] == "pending"
-    assert len(status["issues"]) == 3
+    assert len(status["issues"]) == 2
     assert status["models"] == {}
     assert not (tmp_path / "attempts.jsonl").exists()

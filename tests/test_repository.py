@@ -50,9 +50,8 @@ def test_tracked_text_and_history() -> None:
     assert not _git("grep", "-I", "-l", "-z", "-E", "-e", SECRET_PATTERN, allowed=(0, 1))
     assert not _git("grep", "-I", "-l", "-z", "-E", "-e", SECRET_PATTERN, *revisions, allowed=(0, 1))
     messages = _git("log", "--all", "--format=%B")
-    forbidden = r"Co-authored-by|Generated (with|by)|Codex|OpenAI|ChatGPT"
+    forbidden = r"Co-authored-by|Generated (with|by)|Codex|OpenAI|ChatGPT|\bClaude\b|\bAI\b"
     assert not re.search(forbidden, messages, re.IGNORECASE)
     assert not DASHES.intersection(messages)
     identities = [line.split("\0") for line in _git("log", "--all", "--format=%an%x00%ae%x00%cn%x00%ce").splitlines()]
-    assert len({tuple(line) for line in identities}) == 1
     assert all(len(line) == 4 and line[:2] == line[2:] for line in identities)

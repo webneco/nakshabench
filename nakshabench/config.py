@@ -1,6 +1,7 @@
 """Configuration and installed asset paths."""
 import sys
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -60,6 +61,7 @@ class Config(BaseModel):
     provider_failure_streak: int = Field(default=3, ge=1)
     timeout_seconds: float = Field(gt=0)
     max_output_tokens: int = Field(ge=1)
+    anthropic_effort: Literal["low", "medium", "high", "xhigh", "max"] | None = None
     temperature_zero_exceptions: list[str] = Field(default_factory=list)
     models: dict[str, list[str]]
     blind_model: str | None

@@ -50,14 +50,14 @@ requests_per_second: 1
 retries: 2
 provider_failure_streak: 3
 timeout_seconds: 60
-max_output_tokens: 256
+max_output_tokens: 2048
+anthropic_effort: low
 models:
-  # Enter the exact Gemini and OpenRouter IDs from the provider catalog for this run.
-  gemini: []
-  openai: []
-  anthropic: []
-  openrouter: []
-blind_model: null  # Set to the configured Gemini vision model ID.
+  anthropic:
+    - &haiku claude-haiku-5-5
+    - &sonnet claude-sonnet-5-5
+    - &opus claude-opus-5-5
+blind_model: *haiku
 script_misreads:
   '0': ['6']
   '1': ['9']
@@ -69,4 +69,4 @@ script_misreads:
   '7': ['2']
   '8': ['3']
   '9': ['1']
-temperature_zero_exceptions: []
+temperature_zero_exceptions: [*haiku, *sonnet, *opus]
