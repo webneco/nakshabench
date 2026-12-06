@@ -1,6 +1,8 @@
 """Generate consistently styled, embeddable evaluation figures."""
 from base64 import b64encode
 from io import BytesIO
+import struct
+import zlib
 
 import matplotlib
 
@@ -8,6 +10,7 @@ matplotlib.use("Agg")
 from matplotlib import font_manager, pyplot as plt
 from matplotlib.ticker import PercentFormatter
 import numpy as np
+from PIL import Image
 
 from nakshabench.config import ASSETS
 from nakshabench.schemas import Result, Task
@@ -32,11 +35,34 @@ def plot_style() -> None:
                          "figure.facecolor": "#fbf7eb", "font.size": 10})
 
 
+def _png_chunk(tag: bytes, data: bytes) -> bytes:
+    check = zlib.crc32(tag + data) & 0xFFFFFFFF
+    return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", check)
+
+
+def png_bytes(image: Image.Image) -> bytes:
+    """Encode RGB pixels with the stdlib compressor.
+
+    Pillow's PNG writer does not produce the same bytes on the Windows wheel and on Debian.
+    """
+    rgb = image.convert("RGB")
+    width, height = rgb.size
+    raw = rgb.tobytes()
+    stride = width * 3
+    rows = b"".join(b"\x00" + raw[offset:offset + stride] for offset in range(0, len(raw), stride))
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return (b"\x89PNG\r\n\x1a\n" + _png_chunk(b"IHDR", header)
+            + _png_chunk(b"IDAT", zlib.compress(rows, 9)) + _png_chunk(b"IEND", b""))
+
+
 def _embed(fig: plt.Figure) -> str:
     buffer = BytesIO()
     fig.savefig(buffer, format="png", dpi=132, bbox_inches="tight", pad_inches=.16)
     plt.close(fig)
-    return "data:image/png;base64," + b64encode(buffer.getvalue()).decode("ascii")
+    buffer.seek(0)
+    with Image.open(buffer) as image:
+        encoded = png_bytes(image)
+    return "data:image/png;base64," + b64encode(encoded).decode("ascii")
 
 
 def _point(tasks: list[Task], results: dict[str, Result]) -> float:

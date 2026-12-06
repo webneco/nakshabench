@@ -47,4 +47,4 @@ work\live-venv\Lib\site-packages\matplotlib\_mathtext.py:45
     ParserElement.enablePackrat()
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-====================== 40 passed, 14 warnings in 57.56s =======================
+================= 40 passed, 14 warnings in 63.40s (0:01:03) ==================

@@ -3,8 +3,8 @@ from base64 import b64encode
 from collections import Counter, defaultdict, deque
 from hashlib import sha256
 from html import escape
-from io import BytesIO
 import json
+import math
 from pathlib import Path
 
 from PIL import Image
@@ -14,7 +14,7 @@ from nakshabench.evaluate.baselines import guessing_chance, majority_predictions
 from nakshabench.evaluate.runner import dataset_file
 from nakshabench.io import read_json, read_jsonl, write_json
 from nakshabench.qa.checks import summarize_candidate_outcomes
-from nakshabench.report.charts import FAMILY_NAMES, family_chart, heatmap, knob_chart, plot_style
+from nakshabench.report.charts import FAMILY_NAMES, family_chart, heatmap, knob_chart, plot_style, png_bytes
 from nakshabench.report.metrics import (failure_breakdown, intervals_separate, matched_gap, measure_model,
                                        shared_vision_failures, tally, wilson)
 from nakshabench.report.priors import answer_prior_audit, prior_findings
@@ -170,12 +170,10 @@ def _family_extremes(by_family: dict) -> tuple[str, str]:
 
 
 def _thumbnail(path: Path) -> str:
-    stream = BytesIO()
     with Image.open(path) as file:
         image = file.convert("RGB")
     image.thumbnail((530, 530), Image.Resampling.LANCZOS)
-    image.save(stream, format="JPEG", quality=87)
-    return "data:image/jpeg;base64," + b64encode(stream.getvalue()).decode("ascii")
+    return "data:image/png;base64," + b64encode(png_bytes(image)).decode("ascii")
 
 
 def _failure_examples(tasks: dict[str, Task], series: dict[str, dict[str, Result]]) -> list[dict]:
@@ -412,7 +410,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         for family, *_ in family_rows:
             keys = [key for key, result in guess_results.items() if tasks[key].family == family and result.error is None]
             guess = tally(guess_results[key] for key in keys)
-            chance_rate = sum(guessing_chance(tasks[key], config) for key in keys) / len(keys) if keys else None
+            chance_rate = math.fsum(guessing_chance(tasks[key], config) for key in keys) / len(keys) if keys else None
             majority = family_priors[family]["majority"]
             matched_majority = None
             if majority is not None:

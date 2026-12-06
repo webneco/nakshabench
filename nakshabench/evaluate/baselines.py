@@ -1,4 +1,5 @@
 """Compute prior, chance and question-only baselines."""
+import math
 from collections import Counter, defaultdict
 from dataclasses import replace
 from hashlib import sha256
@@ -62,7 +63,7 @@ def write_reference_baselines(tasks_path: Path, results_dir: Path, config: Confi
     families: dict[str, list[float]] = defaultdict(list)
     for task in tasks:
         families[task.family].append(guessing_chance(task, config))
-    analytical = {family: sum(rates) / len(rates) for family, rates in families.items()}
+    analytical = {family: math.fsum(rates) / len(rates) for family, rates in families.items()}
     random_rows = {row["task_id"]: row for row in read_jsonl(results_dir / index["models"]["random"]["file"])}
     expected = sum(sum(rates) for rates in families.values())
     uniform = [1 / len(valid_answers(task, config)) for task in tasks]

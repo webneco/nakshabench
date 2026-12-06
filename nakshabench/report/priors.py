@@ -1,4 +1,5 @@
 """Audit answer frequencies and numerical option ranks in the accepted set."""
+import math
 from collections import Counter, defaultdict
 
 from nakshabench.config import Config
@@ -33,7 +34,7 @@ def answer_prior_audit(tasks: list[Task], config: Config, blind: dict[str, Resul
             "total": total,
             "distribution": [{"answer": answer, "count": count} for answer, count in sorted(counts.items())],
             "majority": majority,
-            "analytical_chance": sum(guessing_chance(task, config) for task in members) / total,
+            "analytical_chance": math.fsum(guessing_chance(task, config) for task in members) / total,
             "blind": tally(responses),
         }
         if family == "adjacency_count":

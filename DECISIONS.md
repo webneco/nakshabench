@@ -37,3 +37,5 @@
 - Require `north_arrow_angle` to equal the negative of scene rotation, modulo 360. True-north answers use bearings, so a rotation edit does not always change the recorded answer.
 - Run each code mutant with `pytest -x` in a temporary copy, and set `NAKSHABENCH_MUTATION_CHILD` so the driver does not recurse or repeat full generation.
 - Skip the git-history check when `.git` is absent. The image can omit repository history and the suite still runs.
+- Average analytical chance with `math.fsum`. A plain sum of the same floats differs between CPython 3.11 and 3.13, which changed the report JSON.
+- Re-encode report figures with the stdlib compressor. Pillow's PNG writer, Matplotlib's saver, and libjpeg differ between the Windows wheel and Debian.
