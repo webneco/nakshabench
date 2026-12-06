@@ -61,4 +61,17 @@ def test_offline_report(tmp_path: Path) -> None:
     assert metrics["models"]["fixture-live"]["overall"]["scored"] == 13
     assert metrics["accepted"] == 14
     assert metrics["matched_comparisons"]["fixture-live"]["random"]["paired_tasks"] == 13
+    assert len({example["task_id"] for example in metrics["failure_examples"]}) == 12
+    assert all(example["model"] == "fixture-live" for example in metrics["failure_examples"])
     assert "Devanagari minus Latin" in summary
+
+    index["models"]["fixture-better"] = {**index["models"]["oracle"], "provider": "gemini"}
+    index["models"]["blind:fixture-live"] = {**index["models"]["random"], "provider": "gemini", "mode": "blind"}
+    write_json(results / "index.json", index)
+    config = config.model_copy(update={"models": {"gemini": ["fixture-live", "fixture-better"]},
+                                     "blind_model": "fixture-live"})
+    build_report(tasks, results, tmp_path / "audit", output, config)
+    metrics = read_json(output / "metrics.json")
+    paired = metrics["matched_comparisons"]["fixture-better"]["blind:fixture-live"]
+    assert paired["paired_tasks"] == 14 and paired["vision"]["correct"] == 14
+    assert any(family["strictly_improves"] for family in metrics["family_progression"].values())

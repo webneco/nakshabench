@@ -54,4 +54,6 @@ def matched_gap(vision: dict[str, Result], comparison: dict[str, Result]) -> dic
     shared = [key for key, result in vision.items() if result.error is None and key in comparison
               and comparison[key].error is None]
     difference = sum(int(vision[key].correct) - int(comparison[key].correct) for key in shared)
-    return {"paired_tasks": len(shared), "accuracy_gap": difference / len(shared) if shared else None}
+    return {"paired_tasks": len(shared), "accuracy_gap": difference / len(shared) if shared else None,
+            "vision": tally(vision[key] for key in shared),
+            "reference": tally(comparison[key] for key in shared)}

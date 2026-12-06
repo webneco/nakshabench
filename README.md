@@ -45,7 +45,7 @@ python3.12 -m venv ".venv"
 
 The equivalent setup script is `bash "./scripts/run_all.sh" --models mock`. Open [report.html](reports/report.html) in a browser after the run.
 
-For live evaluation, add exact model IDs under `models` in [config/default.yaml](config/default.yaml) and set the matching provider keys in your process environment. The supported variable names appear in [.env.example](.env.example). Run `nakshabench all --models all`. The pipeline selects configured, keyed models, uses one selected model for the blind baseline, and falls back to offline adapters when no provider is configured. Set `blind_model` to the same Gemini model for the question-only run. Use `nakshabench evaluate --models live` to run only configured live models and the explicit blind model. The command records unavailable inputs in the results directory. Each real model shares its call cap across retries and both modes within the same result directory.
+The live benchmark uses the Anthropic models in [config/default.yaml](config/default.yaml) and reads `ANTHROPIC_API_KEY` from the process environment. Run `nakshabench evaluate --models live --smoke` to print five parsed answers per model before running `nakshabench evaluate --models live` against the frozen dataset. The full run reuses successful smoke replies from the same results directory, evaluates the vision models in configuration order, and then evaluates the configured question-only model on the same questions. Each model shares one 400-call cap across smoke checks, retries, and both modes. `nakshabench report` rebuilds the report from recorded results. The live results and offline references are included in the repository.
 
 ## CLI
 
@@ -63,14 +63,17 @@ For live evaluation, add exact model IDs under `models` in [config/default.yaml]
 ## Headline results
 
 <!-- results:start -->
-| Model or baseline | Accuracy (95% Wilson CI) | Best family | Worst family | Ignored north |
-| --- | --- | --- | --- | --- |
-| Oracle (offline key check) | 100.0% (98.0% to 100.0%) | All tied (100.0%) | All tied (100.0%) | 0/30 (0.0%) |
-| Random (offline draw) | 18.2% (13.4% to 24.3%) | area_compare (44.0%) | label_symbol (0.0%) | 2/30 (6.7%) |
-| Family majority (in-sample) | 20.8% (15.7% to 27.1%) | road_access (50.0%) | label_symbol (3.8%) | 0/30 (0.0%) |
-| Random (analytical) | 20.6% expected |  |  |  |
-| Blind (question only) | Pending |  |  |  |
-| Human audit | Pending |  |  |  |
+| Model or baseline | Accuracy (95% Wilson CI) | Best family | Worst family | Ignored north | Devanagari minus Latin |
+| --- | --- | --- | --- | --- | --- |
+| claude-haiku-5-5 | 74.0% (67.3% to 79.7%) | block_count (96.0%) | direction (52.5%) | 6/30 (20.0%) | -40.1 pp |
+| claude-sonnet-5-5 | 94.3% (90.0% to 96.8%) | area_compare, label_symbol, road_access (100.0%) | direction (87.5%) | 1/30 (3.3%) | -3.2 pp |
+| claude-opus-5-5 | 95.3% (91.3% to 97.5%) | area_compare (100.0%) | direction (90.0%) | 0/30 (0.0%) | -7.4 pp |
+| blind:claude-haiku-5-5 | 9.9% (6.4% to 14.9%) | road_access (26.9%) | adjacency_count, block_count, direction, label_symbol (0.0%) | 0/30 (0.0%) | +9.6 pp |
+| Oracle (offline key check) | 100.0% (98.0% to 100.0%) | All tied (100.0%) | All tied (100.0%) | 0/30 (0.0%) | +0.0 pp |
+| Random (offline draw) | 18.2% (13.4% to 24.3%) | area_compare (44.0%) | label_symbol (0.0%) | 2/30 (6.7%) | -4.8 pp |
+| Family majority (in-sample) | 20.8% (15.7% to 27.1%) | road_access (50.0%) | label_symbol (3.8%) | 0/30 (0.0%) | +6.7 pp |
+| Random (analytical) | 20.6% expected |  |  |  |  |
+| Human audit | Pending |  |  |  |  |
 
 These rows come from the latest recorded benchmark report.
 <!-- results:end -->
@@ -83,7 +86,7 @@ These rows come from the latest recorded benchmark report.
 | `nakshabench/verifier/`, `qa/` | Independent geometry and render, leakage, and deduplication checks. |
 | `nakshabench/evaluate/`, `audit/`, `report/` | Providers, baselines, human audit, and portable findings. |
 | `data/`, `validation/` | Frozen benchmark, SHA-256 manifest, rejection ledger, and validation results. |
-| `results/`, `reports/` | Offline evaluation traces and benchmark report. |
+| `results/`, `reports/` | Live and offline evaluation traces and benchmark report. |
 | [samples/](samples/README.md) | Ten maps, their questions, and recorded answers. |
 | [docs/](docs/TECHNICAL.md) | Technical summary, validation evidence, judging rubric, and demo script. |
 

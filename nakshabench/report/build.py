@@ -1,6 +1,6 @@
 """Build a portable HTML report and Markdown summary from recorded results."""
 from base64 import b64encode
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from hashlib import sha256
 from html import escape
 from io import BytesIO
@@ -18,7 +18,8 @@ from nakshabench.report.metrics import matched_gap, measure_model, wilson
 from nakshabench.schemas import Result, Task
 from nakshabench.tasks.sampler import levels
 
-HEADERS = ("Model or baseline", "Accuracy (95% Wilson CI)", "Best family", "Worst family", "Ignored north")
+HEADERS = ("Model or baseline", "Accuracy (95% Wilson CI)", "Best family", "Worst family", "Ignored north",
+           "Devanagari minus Latin")
 REPRODUCE = r'''py -3.12 -m venv ".venv312"
 if ($LASTEXITCODE -ne 0) { throw "Python 3.12 is required." }
 & ".\.venv312\Scripts\python.exe" -m pip install --only-binary=:all: -r "requirements.txt"
@@ -105,36 +106,51 @@ def _thumbnail(path: Path) -> str:
     return "data:image/jpeg;base64," + b64encode(stream.getvalue()).decode("ascii")
 
 
-def _gallery(tasks: dict[str, Task], series: dict[str, dict[str, Result]], root: Path) -> tuple[str, int]:
-    groups: dict[str, list[tuple[str, Task, Result]]] = defaultdict(list)
+def _failure_examples(tasks: dict[str, Task], series: dict[str, dict[str, Result]]) -> list[dict]:
+    groups: dict[str, dict[str, deque[tuple[Task, Result]]]] = defaultdict(lambda: defaultdict(deque))
     for name, results in series.items():
         for task_id, result in results.items():
             if not result.correct and not result.error:
                 task = tasks[task_id]
-                groups[task.family].append((name, task, result))
+                groups[task.family][name].append((task, result))
     chosen = []
     used: set[str] = set()
+    model_counts: Counter[str] = Counter()
     for _ in range(12):
         for group in groups.values():
-            while group and group[0][1].task_id in used:
-                group.pop(0)
-            if group and len(chosen) < 12:
-                name, task, result = group.pop(0)
-                chosen.append((name, task, result))
+            for name in sorted(group, key=model_counts.__getitem__):
+                candidates = group[name]
+                while candidates and candidates[0][0].task_id in used:
+                    candidates.popleft()
+                if not candidates:
+                    continue
+                task, result = candidates.popleft()
+                answer = result.parsed_answer
+                if answer is None:
+                    answer = result.raw_response.strip()[:300] or "(empty response)"
+                chosen.append({"model": name, "task_id": task.task_id, "family": task.family,
+                               "image_path": task.image_path, "question": task.question, "expected": task.answer,
+                               "answer": answer, "category": result.error_type or "unknown"})
                 used.add(task.task_id)
+                model_counts[name] += 1
+                if len(chosen) == 12:
+                    return chosen
+                break
+    return chosen
+
+
+def _gallery(examples: list[dict], root: Path) -> str:
     cards = []
-    for name, task, result in chosen:
-        image = _thumbnail(dataset_file(root, task.image_path))
-        answer = result.parsed_answer if result.parsed_answer is not None else (result.raw_response.strip()[:300] or "(empty response)")
+    for example in examples:
+        image = _thumbnail(dataset_file(root, example["image_path"]))
         cards.append(f"""<article>
-<img src="{image}" loading="lazy" alt="Map for {escape(task.family)}">
-<p class="tag">{escape(name)} · {escape(result.error_type or "unknown")}</p>
-<p>{escape(task.question)}</p>
-<p><b>Correct</b> {escape(str(task.answer))}<br><b>Model answer</b> {escape(str(answer))}</p>
+<img src="{image}" loading="lazy" alt="Map for {escape(example['family'])}">
+<p class="tag">{escape(example['model'])} · {escape(example['category'])}</p>
+<p>{escape(example['task_id'])}</p>
+<p>{escape(example['question'])}</p>
+<p><b>Correct</b> {escape(str(example['expected']))}<br><b>Model answer</b> {escape(str(example['answer']))}</p>
 </article>""")
-    if not cards:
-        return "", 0
-    return f"<p>{len(cards)} recorded failures.</p><div class='grid'>{''.join(cards)}</div>", len(cards)
+    return f"<div class='grid'>{''.join(cards)}</div>" if cards else ""
 
 
 def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, output: Path, config: Config) -> str:
@@ -146,6 +162,9 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
     if index and index["tasks_sha256"] != fingerprint:
         raise ValueError("Evaluation results describe a different dataset")
     entries = index.get("models", {})
+    model_order = [model for ids in config.models.values() for model in ids]
+    ordered_names = dict.fromkeys([*model_order, f"blind:{config.blind_model}", *entries])
+    entries = {name: entries[name] for name in ordered_names if name in entries}
     series = {name: {result.task_id: result for result in (
                   Result.model_validate(row) for row in read_jsonl(dataset_file(results_dir, entry["file"])))}
               for name, entry in entries.items()}
@@ -207,7 +226,11 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         best, worst = _family_extremes(model_stats["by_family"])
         north = model_stats["ignored_north"]
         north_cell = f'{north["count"]}/{north["denominator"]} ({north["rate"]:.1%})' if north["denominator"] else "n/a"
-        rows.append((visible_name, accuracy, best, worst, north_cell))
+        if north["denominator"] < north["eligible"]:
+            north_cell += f' [{north["denominator"]}/{north["eligible"]} scored]'
+        script_gap = model_stats["devanagari_minus_latin"]
+        rows.append((visible_name, accuracy, best, worst, north_cell,
+                     f"{script_gap * 100:+.1f} pp" if script_gap is not None else "n/a"))
         counts = Counter(result.error_type for result in results.values() if result.error_type)
         if name != "majority":
             error_rows.append((visible_name, *(counts[key] for key in errors)))
@@ -216,23 +239,27 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
             request_issues.extend((visible_name, reason, count) for reason, count in sorted(reasons.items()))
     for name, record in live_status["models"].items():
         if name not in model_metrics:
-            rows.append((name, "Pending", "", "", ""))
+            rows.append((name, record["status"].replace("_", " ").capitalize(), "", "", "", ""))
             request_issues.append((name, record["status"], ""))
     if chance:
-        rows.append(("Random (analytical)", f'{chance["rate"]:.1%} expected', "", "", ""))
+        rows.append(("Random (analytical)", f'{chance["rate"]:.1%} expected', "", "", "", ""))
     if not any(entry["mode"] == "blind" for entry in [*entries.values(), *live_status["models"].values()]):
-        rows.append(("Blind (question only)", "Pending", "", "", ""))
-    rows.append(("Human audit", human_status, "", "", ""))
+        rows.append(("Blind (question only)", "Pending", "", "", "", ""))
+    rows.append(("Human audit", human_status, "", "", "", ""))
 
     comparisons = {}
     gap_rows = []
+    blind_names = [name for name, entry in entries.items() if entry["mode"] == "blind"]
     for name, results in live.items():
-        partners = [candidate for candidate in (f"blind:{name}", "random", "majority") if candidate in series]
+        partners = [candidate for candidate in (*blind_names, "random", "majority") if candidate in series]
         comparisons[name] = {candidate: matched_gap(results, series[candidate]) for candidate in partners}
         for candidate, paired in comparisons[name].items():
             gap = paired["accuracy_gap"]
             if gap is not None:
-                gap_rows.append((name, display.get(candidate, candidate), paired["paired_tasks"], f"{gap * 100:+.1f} pp"))
+                vision, reference = paired["vision"], paired["reference"]
+                gap_rows.append((name, display.get(candidate, candidate), paired["paired_tasks"],
+                                 _accuracy(vision["correct"], vision["scored"]),
+                                 _accuracy(reference["correct"], reference["scored"]), f"{gap * 100:+.1f} pp"))
 
     def cell(score: dict) -> str:
         if not score["scored"]:
@@ -243,6 +270,20 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
     model_names = tuple(metric["display_name"] for _, metric in measured)
     family_rows = [(family, *(cell(metric["by_family"][family]) for _, metric in measured))
                    for family in FAMILY_NAMES if any(task.family == family for task in task_list)]
+    family_progression = {}
+    progression_rows = []
+    if live and len(model_order) > 1:
+        for family, *_ in family_rows:
+            shared = [task.task_id for task in task_list if task.family == family and all(
+                name in live and live[name][task.task_id].error is None for name in model_order)]
+            accuracy = [sum(live[name][key].correct for key in shared) / len(shared) for name in model_order] if shared else []
+            changes = [after - before for before, after in zip(accuracy, accuracy[1:])]
+            improving = all(change > 0 for change in changes) if changes else None
+            family_progression[family] = {"paired_tasks": len(shared), "accuracy": dict(zip(model_order, accuracy)),
+                                          "strictly_improves": improving}
+            verdict = {True: "Yes", False: "No", None: "Unavailable"}[improving]
+            progression_rows.append((family, len(shared), *(f"{value:.1%}" for value in accuracy),
+                                     *(["n/a"] * (len(model_order) - len(accuracy))), verdict))
     knob_rows = [(knob, str(level), *(cell(metric["by_knob"][knob][str(level)]) for _, metric in measured))
                  for knob, values in knob_levels.items() for level in values]
     script_rows = []
@@ -259,6 +300,8 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
     live_scored = any(model_metrics[name]["overall"]["scored"] for name in live)
     if live_scored:
         live_note = "Live vision scores are available. Matched comparisons use tasks scored in both runs."
+    elif live:
+        live_note = "The live vision runs produced no scored responses. Request outcomes appear below."
     else:
         live_note = ("Live vision accuracy is pending. The offline oracle reads the checked key, "
                      "and random draws uniformly from the defined answer support.")
@@ -266,7 +309,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         live_note += " " + " ".join(live_status["issues"])
     north_note = (f'{probe_count} of {direction_count} direction tasks have a visible, distinct page-up answer across '
                   f'{probe_maps} maps. Each rate uses the scored questions in this diagnostic subset. '
-                  'Reference runs can match the page-up answer without interpreting the map.')
+                  'Reference runs can match the page-up answer by chance.')
     chance_note = (f'Analytical chance predicts {chance["expected_correct"]:.2f} correct answers. '
                    f'The offline draw produced {chance["random_observed"]} '
                    f'({chance["observed_z_score"]:+.2f} standard deviations).') if chance else ""
@@ -308,20 +351,38 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         figures += "<div class='grid'>" + "".join(
             f'<figure><img src="{src}" alt="Family by plot count heatmap for {escape(name)}"></figure>'
             for name, src in zip(plot_series, heatmaps)) + "</div>"
-    gallery, gallery_count = _gallery(tasks, live, tasks_path.parent)
+    examples = _failure_examples(tasks, live)
+    gallery = _gallery(examples, tasks_path.parent)
+    gallery_count = len(examples)
     if gallery_count:
-        gallery_note = f"{gallery_count} of up to 12 examples from recorded live image-model responses."
+        gallery_note = f"{gallery_count} examples from recorded live vision responses."
     elif live_scored:
         gallery_note = "The recorded live image-model responses contain zero scored failures."
+    elif live:
+        gallery_note = "No failure examples are available because the live vision runs produced no scored responses."
     else:
         gallery_note = "Live model failure examples are pending."
-    gap_headers = ("Vision model", "Reference", "Paired tasks", "Accuracy gap")
+    gap_headers = ("Vision model", "Reference", "Paired tasks", "Vision (95% Wilson CI)",
+                   "Reference (95% Wilson CI)", "Accuracy gap")
     script_headers = ("Model or baseline", "Devanagari", "Latin", "Devanagari minus Latin")
     failure_headers = ("Model or baseline", "Request status", "Count")
     family_headers = ("Family", *model_names)
+    progression_headers = ("Family", "Shared tasks", *model_order, "Improves at every step")
+    example_headers = ("Model", "Task", "Question", "Correct", "Model answer", "Error category")
+    example_rows = [(example["model"], example["task_id"], example["question"], example["expected"],
+                     example["answer"], example["category"]) for example in examples]
     knob_headers = ("Knob", "Level", *model_names)
     scoring_note = ("Provider request failures are listed separately. Accuracy and Wilson intervals use scored responses. "
                     "The majority reference is fitted on the accepted set. The intervals treat task outcomes as independent.")
+    limitations = "The maps use synthetic geometry and selected scan artefacts. Tasks can share a map."
+    if sum(bool(ids) for ids in config.models.values()) == 1:
+        limitations += " All configured live models are from one provider."
+    attempts_path = results_dir / "attempts.jsonl"
+    attempts = Counter((row["model_id"], row["mode"]) for row in read_jsonl(attempts_path)
+                       if row["provider"] != "offline") if attempts_path.is_file() else Counter()
+    attempt_rows = [(name, mode, count) for (name, mode), count in attempts.items()]
+    attempt_headers = ("Model", "Mode", "API calls")
+    attempt_note = f"{attempts.total()} API calls recorded, including smoke checks and retries." if attempts else ""
     html = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -336,10 +397,12 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
 <section id="variation"><h2>Performance by family and difficulty</h2>{figures}
 <h3>Devanagari versus Latin</h3>{_table(script_headers, script_rows)}
 <details><summary>Accuracy by family</summary>{_table(family_headers, family_rows)}</details>
+{('<h3>Accuracy across model tiers by family</h3>' + _table(progression_headers, progression_rows)) if progression_rows else ""}
 <details><summary>Accuracy by difficulty knob</summary>{_table(knob_headers, knob_rows)}</details></section>
 <section id="errors"><h2>Failure patterns</h2><p>{escape(north_note)}</p>
 {_table(("Model", *errors), error_rows)}
 {_table(failure_headers, request_issues) if request_issues else ""}
+{('<p>' + escape(attempt_note) + '</p>' + _table(attempt_headers, attempt_rows)) if attempts else ""}
 <h3 style="margin-top:24px">Failure gallery</h3><p>{escape(gallery_note)}</p>
 {gallery}</section>
 <section id="validation"><h2>Validation</h2>{_table(("Check", "Result"), validation_rows)}
@@ -349,6 +412,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
 <details><summary>Road access balance by batch</summary>{_table(("Six-map batch", "Yes", "No"), batches)}</details>
 <details><summary>Complete validation record</summary>
 <pre>{escape(json.dumps(validation, ensure_ascii=False, indent=2, sort_keys=True))}</pre></details></section>
+<section><h2>Limitations</h2><p>{escape(limitations)}</p></section>
 <section id="reproduce"><h2>Reproduce in Windows PowerShell</h2><pre><code>{escape(REPRODUCE)}</code></pre></section>
 </main><footer>Geometry-verified tasks on synthetic cadastral survey sheets.</footer></body></html>
 '''
@@ -356,12 +420,16 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
                _md_table(HEADERS, rows) + "\n" + north_note + "\n\n" + chance_note + "\n\n" + scoring_note + "\n" +
                ("\n## Matched comparisons\n\n" + _md_table(gap_headers, gap_rows) if gap_rows else "") +
                ("\n## Provider request outcomes\n\n" + _md_table(failure_headers, request_issues) if request_issues else "") +
+               ("\n## API calls\n\n" + attempt_note + "\n\n" + _md_table(attempt_headers, attempt_rows) if attempts else "") +
                "\n## Accuracy by family\n\n" + _md_table(family_headers, family_rows) +
+               ("\n## Accuracy across model tiers by family\n\n" + _md_table(progression_headers, progression_rows) if progression_rows else "") +
                "\n## Accuracy by difficulty knob\n\n" + _md_table(knob_headers, knob_rows) +
                "\n## Devanagari versus Latin\n\n" + _md_table(script_headers, script_rows) +
                "\n## Failure gallery\n\n" + gallery_note + "\n" +
+               ("\n" + _md_table(example_headers, example_rows) if example_rows else "") +
                "\n## Validation\n\n" + _md_table(("Check", "Result"), validation_rows) +
                "\n## Quality rejections by reason\n\n" + _md_table(("Reason", "Count"), rejected) +
+               "\n## Limitations\n\n" + limitations + "\n" +
                "\n## Reproduce in Windows PowerShell\n\n```powershell\n" + REPRODUCE + "\n```\n")
     output.mkdir(parents=True, exist_ok=True)
     write_json(output / "metrics.json", {
@@ -369,10 +437,12 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         "direction_tasks": direction_count, "north_probe_count": probe_count, "north_probe_maps": probe_maps,
         "models": model_metrics, "matched_comparisons": comparisons, "analytical_chance": chance,
         "live_evaluation": live_status, "live_failure_gallery": {"displayed": gallery_count, "target": 12},
+        "failure_examples": examples, "family_progression": family_progression, "limitations": limitations,
+        "api_calls": {"total": attempts.total(), "columns": attempt_headers, "rows": attempt_rows},
         "human_audit": {"status": human.get("status", "pending"), "summary": human_status},
         "headline": {"columns": HEADERS, "rows": rows},
     })
-    html = html.replace("\u2013", "&#8211;").replace("\u2014", "&#8212;")
+    html = html.replace("\u2013", "-").replace("\u2014", "-")
     summary = summary.replace("\u2013", "-").replace("\u2014", "-")
     (output / "report.html").write_text(html, encoding="utf-8", newline="\n")
     (output / "summary.md").write_text(summary, encoding="utf-8", newline="\n")

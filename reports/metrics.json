@@ -17,47 +17,294 @@
     "rate": 0.20594640457067917,
     "total": 192
   },
+  "api_calls": {
+    "columns": [
+      "Model",
+      "Mode",
+      "API calls"
+    ],
+    "rows": [
+      [
+        "claude-haiku-5-5",
+        "vision",
+        192
+      ],
+      [
+        "claude-sonnet-5-5",
+        "vision",
+        192
+      ],
+      [
+        "claude-opus-5-5",
+        "vision",
+        192
+      ],
+      [
+        "claude-haiku-5-5",
+        "blind",
+        192
+      ]
+    ],
+    "total": 768
+  },
   "direction_tasks": 40,
+  "failure_examples": [
+    {
+      "answer": 894,
+      "category": "ignored_north",
+      "expected": 895,
+      "family": "direction",
+      "image_path": "images/map-002.png",
+      "model": "claude-haiku-5-5",
+      "question": "Using the north arrow, which plot directly adjacent to plot 693 lies to its west? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number.",
+      "task_id": "map-002-7422958c-direction-693-west"
+    },
+    {
+      "answer": "yes",
+      "category": "other",
+      "expected": "no",
+      "family": "road_access",
+      "image_path": "images/map-028.png",
+      "model": "claude-opus-5-5",
+      "question": "Does plot 251 touch a road? Plot numbers on the map are written in Devanagari numerals. Reply with only yes or no.",
+      "task_id": "map-028-281826a7-road_access-251"
+    },
+    {
+      "answer": "B",
+      "category": "other",
+      "expected": "C",
+      "family": "scale_length",
+      "image_path": "images/map-010.png",
+      "model": "claude-sonnet-5-5",
+      "question": "Using the scale bar, approximately how long is the straight boundary shared by plot 148 and plot 957? A) 95 m, B) 35 m, C) 45 m, D) 65 m. Reply with only the letter A, B, C, or D.",
+      "task_id": "map-010-2cb70ad1-scale_length-148-957"
+    },
+    {
+      "answer": 4,
+      "category": "other",
+      "expected": 2,
+      "family": "adjacency_count",
+      "image_path": "images/map-006.png",
+      "model": "claude-haiku-5-5",
+      "question": "How many other plots share a boundary with plot 107? Reply with only a whole number.",
+      "task_id": "map-006-81d7977f-adjacency_count-107"
+    },
+    {
+      "answer": 201,
+      "category": "wrong_script_read",
+      "expected": 209,
+      "family": "label_symbol",
+      "image_path": "images/map-028.png",
+      "model": "claude-opus-5-5",
+      "question": "What is the plot number of the plot that contains the well symbol? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number.",
+      "task_id": "map-028-281826a7-label_symbol-well"
+    },
+    {
+      "answer": 7,
+      "category": "off_by_one",
+      "expected": 6,
+      "family": "block_count",
+      "image_path": "images/map-014.png",
+      "model": "claude-sonnet-5-5",
+      "question": "How many plots are in block B? Reply with only a whole number.",
+      "task_id": "map-014-902a95c3-block_count-B"
+    },
+    {
+      "answer": 864,
+      "category": "other",
+      "expected": 887,
+      "family": "area_compare",
+      "image_path": "images/map-019.png",
+      "model": "claude-haiku-5-5",
+      "question": "Which plot has the larger area, plot 887 or plot 864? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number.",
+      "task_id": "map-019-467ee194-area_compare-864-887"
+    },
+    {
+      "answer": 128,
+      "category": "wrong_script_read",
+      "expected": 928,
+      "family": "direction",
+      "image_path": "images/map-002.png",
+      "model": "claude-sonnet-5-5",
+      "question": "Using the north arrow, which plot directly adjacent to plot 894 lies to its east? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number.",
+      "task_id": "map-002-7422958c-direction-894-east"
+    },
+    {
+      "answer": "yes",
+      "category": "other",
+      "expected": "no",
+      "family": "road_access",
+      "image_path": "images/map-005.png",
+      "model": "claude-haiku-5-5",
+      "question": "Does plot 186 touch a road? Plot numbers on the map are written in Devanagari numerals. Reply with only yes or no.",
+      "task_id": "map-005-626c478c-road_access-186"
+    },
+    {
+      "answer": "B",
+      "category": "other",
+      "expected": "D",
+      "family": "scale_length",
+      "image_path": "images/map-022.png",
+      "model": "claude-sonnet-5-5",
+      "question": "Using the scale bar, approximately how long is the straight boundary shared by plot 206 and plot 498? A) 40 m, B) 80 m, C) 110 m, D) 55 m. Reply with only the letter A, B, C, or D.",
+      "task_id": "map-022-fb092cc0-scale_length-206-498"
+    },
+    {
+      "answer": 1,
+      "category": "off_by_one",
+      "expected": 2,
+      "family": "adjacency_count",
+      "image_path": "images/map-030.png",
+      "model": "claude-opus-5-5",
+      "question": "How many other plots share a boundary with plot 637? Plot numbers on the map are written in Devanagari numerals. Reply with only a whole number.",
+      "task_id": "map-030-a236ac37-adjacency_count-637"
+    },
+    {
+      "answer": 649,
+      "category": "other",
+      "expected": 651,
+      "family": "label_symbol",
+      "image_path": "images/map-007.png",
+      "model": "claude-haiku-5-5",
+      "question": "What is the plot number of the plot that contains the temple symbol? Plot numbers on the map are written in Devanagari numerals. Reply with only the plot number.",
+      "task_id": "map-007-27289965-label_symbol-temple"
+    }
+  ],
+  "family_progression": {
+    "adjacency_count": {
+      "accuracy": {
+        "claude-haiku-5-5": 0.68,
+        "claude-opus-5-5": 0.96,
+        "claude-sonnet-5-5": 0.88
+      },
+      "paired_tasks": 25,
+      "strictly_improves": true
+    },
+    "area_compare": {
+      "accuracy": {
+        "claude-haiku-5-5": 0.88,
+        "claude-opus-5-5": 1.0,
+        "claude-sonnet-5-5": 1.0
+      },
+      "paired_tasks": 25,
+      "strictly_improves": false
+    },
+    "block_count": {
+      "accuracy": {
+        "claude-haiku-5-5": 0.96,
+        "claude-opus-5-5": 0.96,
+        "claude-sonnet-5-5": 0.96
+      },
+      "paired_tasks": 25,
+      "strictly_improves": false
+    },
+    "direction": {
+      "accuracy": {
+        "claude-haiku-5-5": 0.525,
+        "claude-opus-5-5": 0.9,
+        "claude-sonnet-5-5": 0.875
+      },
+      "paired_tasks": 40,
+      "strictly_improves": true
+    },
+    "label_symbol": {
+      "accuracy": {
+        "claude-haiku-5-5": 0.7307692307692307,
+        "claude-opus-5-5": 0.9615384615384616,
+        "claude-sonnet-5-5": 1.0
+      },
+      "paired_tasks": 26,
+      "strictly_improves": false
+    },
+    "road_access": {
+      "accuracy": {
+        "claude-haiku-5-5": 0.7307692307692307,
+        "claude-opus-5-5": 0.9615384615384616,
+        "claude-sonnet-5-5": 1.0
+      },
+      "paired_tasks": 26,
+      "strictly_improves": false
+    },
+    "scale_length": {
+      "accuracy": {
+        "claude-haiku-5-5": 0.8,
+        "claude-opus-5-5": 0.96,
+        "claude-sonnet-5-5": 0.92
+      },
+      "paired_tasks": 25,
+      "strictly_improves": true
+    }
+  },
   "headline": {
     "columns": [
       "Model or baseline",
       "Accuracy (95% Wilson CI)",
       "Best family",
       "Worst family",
-      "Ignored north"
+      "Ignored north",
+      "Devanagari minus Latin"
     ],
     "rows": [
+      [
+        "claude-haiku-5-5",
+        "74.0% (67.3% to 79.7%)",
+        "block_count (96.0%)",
+        "direction (52.5%)",
+        "6/30 (20.0%)",
+        "-40.1 pp"
+      ],
+      [
+        "claude-sonnet-5-5",
+        "94.3% (90.0% to 96.8%)",
+        "area_compare, label_symbol, road_access (100.0%)",
+        "direction (87.5%)",
+        "1/30 (3.3%)",
+        "-3.2 pp"
+      ],
+      [
+        "claude-opus-5-5",
+        "95.3% (91.3% to 97.5%)",
+        "area_compare (100.0%)",
+        "direction (90.0%)",
+        "0/30 (0.0%)",
+        "-7.4 pp"
+      ],
+      [
+        "blind:claude-haiku-5-5",
+        "9.9% (6.4% to 14.9%)",
+        "road_access (26.9%)",
+        "adjacency_count, block_count, direction, label_symbol (0.0%)",
+        "0/30 (0.0%)",
+        "+9.6 pp"
+      ],
       [
         "Oracle (offline key check)",
         "100.0% (98.0% to 100.0%)",
         "All tied (100.0%)",
         "All tied (100.0%)",
-        "0/30 (0.0%)"
+        "0/30 (0.0%)",
+        "+0.0 pp"
       ],
       [
         "Random (offline draw)",
         "18.2% (13.4% to 24.3%)",
         "area_compare (44.0%)",
         "label_symbol (0.0%)",
-        "2/30 (6.7%)"
+        "2/30 (6.7%)",
+        "-4.8 pp"
       ],
       [
         "Family majority (in-sample)",
         "20.8% (15.7% to 27.1%)",
         "road_access (50.0%)",
         "label_symbol (3.8%)",
-        "0/30 (0.0%)"
+        "0/30 (0.0%)",
+        "+6.7 pp"
       ],
       [
         "Random (analytical)",
         "20.6% expected",
         "",
-        "",
-        ""
-      ],
-      [
-        "Blind (question only)",
-        "Pending",
         "",
         "",
         ""
@@ -65,6 +312,7 @@
       [
         "Human audit",
         "Pending",
+        "",
         "",
         "",
         ""
@@ -75,23 +323,1162 @@
     "status": "pending",
     "summary": "Pending"
   },
+  "limitations": "The maps use synthetic geometry and selected scan artefacts. Tasks can share a map. All configured live models are from one provider.",
   "live_evaluation": {
-    "issues": [
-      "Exact vision model IDs have not been configured.",
-      "The Gemini model for the question-only baseline has not been configured.",
-      "Credentials are unavailable in the evaluator for gemini, openrouter."
-    ],
-    "models": {},
-    "status": "pending",
+    "issues": [],
+    "models": {
+      "blind:claude-haiku-5-5": {
+        "failure_reasons": {},
+        "mode": "blind",
+        "provider": "anthropic",
+        "scored": 192,
+        "status": "complete",
+        "total": 192
+      },
+      "claude-haiku-5-5": {
+        "failure_reasons": {},
+        "mode": "vision",
+        "provider": "anthropic",
+        "scored": 192,
+        "status": "complete",
+        "total": 192
+      },
+      "claude-opus-5-5": {
+        "failure_reasons": {},
+        "mode": "vision",
+        "provider": "anthropic",
+        "scored": 192,
+        "status": "complete",
+        "total": 192
+      },
+      "claude-sonnet-5-5": {
+        "failure_reasons": {},
+        "mode": "vision",
+        "provider": "anthropic",
+        "scored": 192,
+        "status": "complete",
+        "total": 192
+      }
+    },
+    "status": "complete",
     "tasks_sha256": "1334e7e3ad0a9f3a85c164c68afd41f3c1216e68b54500a82e017929a7059fda"
   },
   "live_failure_gallery": {
-    "displayed": 0,
+    "displayed": 12,
     "target": 12
   },
   "maps": 36,
-  "matched_comparisons": {},
+  "matched_comparisons": {
+    "claude-haiku-5-5": {
+      "blind:claude-haiku-5-5": {
+        "accuracy_gap": 0.640625,
+        "paired_tasks": 192,
+        "reference": {
+          "accuracy": 0.09895833333333333,
+          "correct": 19,
+          "scored": 192,
+          "wilson_95": [
+            0.06427041684371626,
+            0.14937923156399277
+          ]
+        },
+        "vision": {
+          "accuracy": 0.7395833333333334,
+          "correct": 142,
+          "scored": 192,
+          "wilson_95": [
+            0.6732400664495175,
+            0.796527676060163
+          ]
+        }
+      },
+      "majority": {
+        "accuracy_gap": 0.53125,
+        "paired_tasks": 192,
+        "reference": {
+          "accuracy": 0.20833333333333334,
+          "correct": 40,
+          "scored": 192,
+          "wilson_95": [
+            0.15688915067163695,
+            0.27121968453396966
+          ]
+        },
+        "vision": {
+          "accuracy": 0.7395833333333334,
+          "correct": 142,
+          "scored": 192,
+          "wilson_95": [
+            0.6732400664495175,
+            0.796527676060163
+          ]
+        }
+      },
+      "random": {
+        "accuracy_gap": 0.5572916666666666,
+        "paired_tasks": 192,
+        "reference": {
+          "accuracy": 0.18229166666666666,
+          "correct": 35,
+          "scored": 192,
+          "wilson_95": [
+            0.1340928910214337,
+            0.24295423304181632
+          ]
+        },
+        "vision": {
+          "accuracy": 0.7395833333333334,
+          "correct": 142,
+          "scored": 192,
+          "wilson_95": [
+            0.6732400664495175,
+            0.796527676060163
+          ]
+        }
+      }
+    },
+    "claude-opus-5-5": {
+      "blind:claude-haiku-5-5": {
+        "accuracy_gap": 0.8541666666666666,
+        "paired_tasks": 192,
+        "reference": {
+          "accuracy": 0.09895833333333333,
+          "correct": 19,
+          "scored": 192,
+          "wilson_95": [
+            0.06427041684371626,
+            0.14937923156399277
+          ]
+        },
+        "vision": {
+          "accuracy": 0.953125,
+          "correct": 183,
+          "scored": 192,
+          "wilson_95": [
+            0.9133280073164382,
+            0.975145766560566
+          ]
+        }
+      },
+      "majority": {
+        "accuracy_gap": 0.7447916666666666,
+        "paired_tasks": 192,
+        "reference": {
+          "accuracy": 0.20833333333333334,
+          "correct": 40,
+          "scored": 192,
+          "wilson_95": [
+            0.15688915067163695,
+            0.27121968453396966
+          ]
+        },
+        "vision": {
+          "accuracy": 0.953125,
+          "correct": 183,
+          "scored": 192,
+          "wilson_95": [
+            0.9133280073164382,
+            0.975145766560566
+          ]
+        }
+      },
+      "random": {
+        "accuracy_gap": 0.7708333333333334,
+        "paired_tasks": 192,
+        "reference": {
+          "accuracy": 0.18229166666666666,
+          "correct": 35,
+          "scored": 192,
+          "wilson_95": [
+            0.1340928910214337,
+            0.24295423304181632
+          ]
+        },
+        "vision": {
+          "accuracy": 0.953125,
+          "correct": 183,
+          "scored": 192,
+          "wilson_95": [
+            0.9133280073164382,
+            0.975145766560566
+          ]
+        }
+      }
+    },
+    "claude-sonnet-5-5": {
+      "blind:claude-haiku-5-5": {
+        "accuracy_gap": 0.84375,
+        "paired_tasks": 192,
+        "reference": {
+          "accuracy": 0.09895833333333333,
+          "correct": 19,
+          "scored": 192,
+          "wilson_95": [
+            0.06427041684371626,
+            0.14937923156399277
+          ]
+        },
+        "vision": {
+          "accuracy": 0.9427083333333334,
+          "correct": 181,
+          "scored": 192,
+          "wilson_95": [
+            0.9003376167838831,
+            0.9677114726361785
+          ]
+        }
+      },
+      "majority": {
+        "accuracy_gap": 0.734375,
+        "paired_tasks": 192,
+        "reference": {
+          "accuracy": 0.20833333333333334,
+          "correct": 40,
+          "scored": 192,
+          "wilson_95": [
+            0.15688915067163695,
+            0.27121968453396966
+          ]
+        },
+        "vision": {
+          "accuracy": 0.9427083333333334,
+          "correct": 181,
+          "scored": 192,
+          "wilson_95": [
+            0.9003376167838831,
+            0.9677114726361785
+          ]
+        }
+      },
+      "random": {
+        "accuracy_gap": 0.7604166666666666,
+        "paired_tasks": 192,
+        "reference": {
+          "accuracy": 0.18229166666666666,
+          "correct": 35,
+          "scored": 192,
+          "wilson_95": [
+            0.1340928910214337,
+            0.24295423304181632
+          ]
+        },
+        "vision": {
+          "accuracy": 0.9427083333333334,
+          "correct": 181,
+          "scored": 192,
+          "wilson_95": [
+            0.9003376167838831,
+            0.9677114726361785
+          ]
+        }
+      }
+    }
+  },
   "models": {
+    "blind:claude-haiku-5-5": {
+      "by_family": {
+        "adjacency_count": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "scored": 25,
+          "wilson_95": [
+            1.3877787807814457e-17,
+            0.13319225093904846
+          ]
+        },
+        "area_compare": {
+          "accuracy": 0.24,
+          "correct": 6,
+          "scored": 25,
+          "wilson_95": [
+            0.11496313693401444,
+            0.4342968335542908
+          ]
+        },
+        "block_count": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "scored": 25,
+          "wilson_95": [
+            1.3877787807814457e-17,
+            0.13319225093904846
+          ]
+        },
+        "direction": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "scored": 40,
+          "wilson_95": [
+            0.0,
+            0.08762160119728664
+          ]
+        },
+        "label_symbol": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "scored": 26,
+          "wilson_95": [
+            0.0,
+            0.1287289218592153
+          ]
+        },
+        "road_access": {
+          "accuracy": 0.2692307692307692,
+          "correct": 7,
+          "scored": 26,
+          "wilson_95": [
+            0.13704448322018375,
+            0.4608304037917617
+          ]
+        },
+        "scale_length": {
+          "accuracy": 0.24,
+          "correct": 6,
+          "scored": 25,
+          "wilson_95": [
+            0.11496313693401444,
+            0.4342968335542908
+          ]
+        }
+      },
+      "by_knob": {
+        "degradation": {
+          "0": {
+            "accuracy": 0.10204081632653061,
+            "correct": 5,
+            "scored": 49,
+            "wilson_95": [
+              0.04437954674476266,
+              0.21756361549195893
+            ]
+          },
+          "1": {
+            "accuracy": 0.10416666666666667,
+            "correct": 5,
+            "scored": 48,
+            "wilson_95": [
+              0.04532171904181309,
+              0.2216742169438633
+            ]
+          },
+          "2": {
+            "accuracy": 0.14893617021276595,
+            "correct": 7,
+            "scored": 47,
+            "wilson_95": [
+              0.07406719996431721,
+              0.2768562242359355
+            ]
+          },
+          "3": {
+            "accuracy": 0.041666666666666664,
+            "correct": 2,
+            "scored": 48,
+            "wilson_95": [
+              0.011501893489386572,
+              0.13975655870455445
+            ]
+          }
+        },
+        "label_px_tier": {
+          "large": {
+            "accuracy": 0.01694915254237288,
+            "correct": 1,
+            "scored": 59,
+            "wilson_95": [
+              0.0029982339183556445,
+              0.08995725964142297
+            ]
+          },
+          "medium": {
+            "accuracy": 0.1323529411764706,
+            "correct": 9,
+            "scored": 68,
+            "wilson_95": [
+              0.07122244410229805,
+              0.23280059745657733
+            ]
+          },
+          "small": {
+            "accuracy": 0.13846153846153847,
+            "correct": 9,
+            "scored": 65,
+            "wilson_95": [
+              0.07459090403153719,
+              0.24268097246345166
+            ]
+          }
+        },
+        "plot_count_tier": {
+          "easy": {
+            "accuracy": 0.1044776119402985,
+            "correct": 7,
+            "scored": 67,
+            "wilson_95": [
+              0.05153769768782859,
+              0.20031283048738022
+            ]
+          },
+          "hard": {
+            "accuracy": 0.14516129032258066,
+            "correct": 9,
+            "scored": 62,
+            "wilson_95": [
+              0.07829411405317008,
+              0.25343393711554596
+            ]
+          },
+          "medium": {
+            "accuracy": 0.047619047619047616,
+            "correct": 3,
+            "scored": 63,
+            "wilson_95": [
+              0.0163261688679956,
+              0.13090967837906073
+            ]
+          }
+        },
+        "rotation": {
+          "none": {
+            "accuracy": 0.10465116279069768,
+            "correct": 9,
+            "scored": 86,
+            "wilson_95": [
+              0.056040897145363075,
+              0.18707023559220054
+            ]
+          },
+          "rotated": {
+            "accuracy": 0.09433962264150944,
+            "correct": 10,
+            "scored": 106,
+            "wilson_95": [
+              0.052052502653285114,
+              0.165000867510098
+            ]
+          }
+        },
+        "script": {
+          "devanagari": {
+            "accuracy": 0.14736842105263157,
+            "correct": 14,
+            "scored": 95,
+            "wilson_95": [
+              0.08986080653616779,
+              0.2322859849074605
+            ]
+          },
+          "latin": {
+            "accuracy": 0.05154639175257732,
+            "correct": 5,
+            "scored": 97,
+            "wilson_95": [
+              0.022216051037510606,
+              0.11504355411462804
+            ]
+          }
+        }
+      },
+      "dataset_tasks": 192,
+      "devanagari_minus_latin": 0.09582202930005425,
+      "display_name": "blind:claude-haiku-5-5",
+      "ignored_north": {
+        "count": 0,
+        "denominator": 30,
+        "eligible": 30,
+        "rate": 0.0
+      },
+      "mode": "blind",
+      "overall": {
+        "accuracy": 0.09895833333333333,
+        "correct": 19,
+        "scored": 192,
+        "wilson_95": [
+          0.06427041684371626,
+          0.14937923156399277
+        ]
+      },
+      "provider": "anthropic",
+      "provider_errors": 0
+    },
+    "claude-haiku-5-5": {
+      "by_family": {
+        "adjacency_count": {
+          "accuracy": 0.68,
+          "correct": 17,
+          "scored": 25,
+          "wilson_95": [
+            0.48410269273102247,
+            0.8279480969309202
+          ]
+        },
+        "area_compare": {
+          "accuracy": 0.88,
+          "correct": 22,
+          "scored": 25,
+          "wilson_95": [
+            0.7004420607907267,
+            0.9583318284955964
+          ]
+        },
+        "block_count": {
+          "accuracy": 0.96,
+          "correct": 24,
+          "scored": 25,
+          "wilson_95": [
+            0.8045593626380625,
+            0.9929037664980127
+          ]
+        },
+        "direction": {
+          "accuracy": 0.525,
+          "correct": 21,
+          "scored": 40,
+          "wilson_95": [
+            0.3749736210669248,
+            0.670645298873211
+          ]
+        },
+        "label_symbol": {
+          "accuracy": 0.7307692307692307,
+          "correct": 19,
+          "scored": 26,
+          "wilson_95": [
+            0.5391695962082381,
+            0.8629555167798162
+          ]
+        },
+        "road_access": {
+          "accuracy": 0.7307692307692307,
+          "correct": 19,
+          "scored": 26,
+          "wilson_95": [
+            0.5391695962082381,
+            0.8629555167798162
+          ]
+        },
+        "scale_length": {
+          "accuracy": 0.8,
+          "correct": 20,
+          "scored": 25,
+          "wilson_95": [
+            0.6086904963045967,
+            0.9113941531319742
+          ]
+        }
+      },
+      "by_knob": {
+        "degradation": {
+          "0": {
+            "accuracy": 0.7551020408163265,
+            "correct": 37,
+            "scored": 49,
+            "wilson_95": [
+              0.6191368101239605,
+              0.8539765474166023
+            ]
+          },
+          "1": {
+            "accuracy": 0.625,
+            "correct": 30,
+            "scored": 48,
+            "wilson_95": [
+              0.4836276351921527,
+              0.747847332391318
+            ]
+          },
+          "2": {
+            "accuracy": 0.7872340425531915,
+            "correct": 37,
+            "scored": 47,
+            "wilson_95": [
+              0.6509597329080159,
+              0.88010292001905
+            ]
+          },
+          "3": {
+            "accuracy": 0.7916666666666666,
+            "correct": 38,
+            "scored": 48,
+            "wilson_95": [
+              0.6574109872738206,
+              0.882697270420944
+            ]
+          }
+        },
+        "label_px_tier": {
+          "large": {
+            "accuracy": 0.7457627118644068,
+            "correct": 44,
+            "scored": 59,
+            "wilson_95": [
+              0.6220385597107273,
+              0.839440224267631
+            ]
+          },
+          "medium": {
+            "accuracy": 0.7352941176470589,
+            "correct": 50,
+            "scored": 68,
+            "wilson_95": [
+              0.6199226601011089,
+              0.8255025933012111
+            ]
+          },
+          "small": {
+            "accuracy": 0.7384615384615385,
+            "correct": 48,
+            "scored": 65,
+            "wilson_95": [
+              0.6204919730397745,
+              0.8298180658677862
+            ]
+          }
+        },
+        "plot_count_tier": {
+          "easy": {
+            "accuracy": 0.7910447761194029,
+            "correct": 53,
+            "scored": 67,
+            "wilson_95": [
+              0.6792819349311752,
+              0.8712431481097087
+            ]
+          },
+          "hard": {
+            "accuracy": 0.6612903225806451,
+            "correct": 41,
+            "scored": 62,
+            "wilson_95": [
+              0.5371769954935818,
+              0.7665829812479109
+            ]
+          },
+          "medium": {
+            "accuracy": 0.7619047619047619,
+            "correct": 48,
+            "scored": 63,
+            "wilson_95": [
+              0.6436433989030312,
+              0.8500621632170939
+            ]
+          }
+        },
+        "rotation": {
+          "none": {
+            "accuracy": 0.7441860465116279,
+            "correct": 64,
+            "scored": 86,
+            "wilson_95": [
+              0.6429209354010718,
+              0.8245692473198448
+            ]
+          },
+          "rotated": {
+            "accuracy": 0.7358490566037735,
+            "correct": 78,
+            "scored": 106,
+            "wilson_95": [
+              0.6447402066087239,
+              0.8104613223660532
+            ]
+          }
+        },
+        "script": {
+          "devanagari": {
+            "accuracy": 0.5368421052631579,
+            "correct": 51,
+            "scored": 95,
+            "wilson_95": [
+              0.4370969126824784,
+              0.6337235717935605
+            ]
+          },
+          "latin": {
+            "accuracy": 0.9381443298969072,
+            "correct": 91,
+            "scored": 97,
+            "wilson_95": [
+              0.8715621680383414,
+              0.9713451142842817
+            ]
+          }
+        }
+      },
+      "dataset_tasks": 192,
+      "devanagari_minus_latin": -0.4013022246337493,
+      "display_name": "claude-haiku-5-5",
+      "ignored_north": {
+        "count": 6,
+        "denominator": 30,
+        "eligible": 30,
+        "rate": 0.2
+      },
+      "mode": "vision",
+      "overall": {
+        "accuracy": 0.7395833333333334,
+        "correct": 142,
+        "scored": 192,
+        "wilson_95": [
+          0.6732400664495175,
+          0.796527676060163
+        ]
+      },
+      "provider": "anthropic",
+      "provider_errors": 0
+    },
+    "claude-opus-5-5": {
+      "by_family": {
+        "adjacency_count": {
+          "accuracy": 0.96,
+          "correct": 24,
+          "scored": 25,
+          "wilson_95": [
+            0.8045593626380625,
+            0.9929037664980127
+          ]
+        },
+        "area_compare": {
+          "accuracy": 1.0,
+          "correct": 25,
+          "scored": 25,
+          "wilson_95": [
+            0.8668077490609515,
+            0.9999999999999999
+          ]
+        },
+        "block_count": {
+          "accuracy": 0.96,
+          "correct": 24,
+          "scored": 25,
+          "wilson_95": [
+            0.8045593626380625,
+            0.9929037664980127
+          ]
+        },
+        "direction": {
+          "accuracy": 0.9,
+          "correct": 36,
+          "scored": 40,
+          "wilson_95": [
+            0.7694822477247771,
+            0.9604204713173936
+          ]
+        },
+        "label_symbol": {
+          "accuracy": 0.9615384615384616,
+          "correct": 25,
+          "scored": 26,
+          "wilson_95": [
+            0.8110722109696524,
+            0.9931780150064564
+          ]
+        },
+        "road_access": {
+          "accuracy": 0.9615384615384616,
+          "correct": 25,
+          "scored": 26,
+          "wilson_95": [
+            0.8110722109696524,
+            0.9931780150064564
+          ]
+        },
+        "scale_length": {
+          "accuracy": 0.96,
+          "correct": 24,
+          "scored": 25,
+          "wilson_95": [
+            0.8045593626380625,
+            0.9929037664980127
+          ]
+        }
+      },
+      "by_knob": {
+        "degradation": {
+          "0": {
+            "accuracy": 0.9591836734693877,
+            "correct": 47,
+            "scored": 49,
+            "wilson_95": [
+              0.8628696769391992,
+              0.9887343666338142
+            ]
+          },
+          "1": {
+            "accuracy": 0.9166666666666666,
+            "correct": 44,
+            "scored": 48,
+            "wilson_95": [
+              0.8044669820963272,
+              0.9671162431819081
+            ]
+          },
+          "2": {
+            "accuracy": 0.9574468085106383,
+            "correct": 45,
+            "scored": 47,
+            "wilson_95": [
+              0.8575147232210055,
+              0.9882517240332106
+            ]
+          },
+          "3": {
+            "accuracy": 0.9791666666666666,
+            "correct": 47,
+            "scored": 48,
+            "wilson_95": [
+              0.8910078200474814,
+              0.9963128890224893
+            ]
+          }
+        },
+        "label_px_tier": {
+          "large": {
+            "accuracy": 0.9661016949152542,
+            "correct": 57,
+            "scored": 59,
+            "wilson_95": [
+              0.8845642924988925,
+              0.9906540909083387
+            ]
+          },
+          "medium": {
+            "accuracy": 0.9558823529411765,
+            "correct": 65,
+            "scored": 68,
+            "wilson_95": [
+              0.8781280481750362,
+              0.9848833802919585
+            ]
+          },
+          "small": {
+            "accuracy": 0.9384615384615385,
+            "correct": 61,
+            "scored": 65,
+            "wilson_95": [
+              0.852178481344768,
+              0.9758109450336497
+            ]
+          }
+        },
+        "plot_count_tier": {
+          "easy": {
+            "accuracy": 0.9552238805970149,
+            "correct": 64,
+            "scored": 67,
+            "wilson_95": [
+              0.8764216691090624,
+              0.9846560248779613
+            ]
+          },
+          "hard": {
+            "accuracy": 0.9354838709677419,
+            "correct": 58,
+            "scored": 62,
+            "wilson_95": [
+              0.8455248427224711,
+              0.9746270944795592
+            ]
+          },
+          "medium": {
+            "accuracy": 0.9682539682539683,
+            "correct": 61,
+            "scored": 63,
+            "wilson_95": [
+              0.8914352295339257,
+              0.9912504724384196
+            ]
+          }
+        },
+        "rotation": {
+          "none": {
+            "accuracy": 0.9651162790697675,
+            "correct": 83,
+            "scored": 86,
+            "wilson_95": [
+              0.9023912889743924,
+              0.9880662019225916
+            ]
+          },
+          "rotated": {
+            "accuracy": 0.9433962264150944,
+            "correct": 100,
+            "scored": 106,
+            "wilson_95": [
+              0.8819764940905073,
+              0.9738023803820739
+            ]
+          }
+        },
+        "script": {
+          "devanagari": {
+            "accuracy": 0.9157894736842105,
+            "correct": 87,
+            "scored": 95,
+            "wilson_95": [
+              0.8425478687567327,
+              0.9567118846157054
+            ]
+          },
+          "latin": {
+            "accuracy": 0.9896907216494846,
+            "correct": 96,
+            "scored": 97,
+            "wilson_95": [
+              0.943895009757101,
+              0.9981778351917131
+            ]
+          }
+        }
+      },
+      "dataset_tasks": 192,
+      "devanagari_minus_latin": -0.07390124796527409,
+      "display_name": "claude-opus-5-5",
+      "ignored_north": {
+        "count": 0,
+        "denominator": 30,
+        "eligible": 30,
+        "rate": 0.0
+      },
+      "mode": "vision",
+      "overall": {
+        "accuracy": 0.953125,
+        "correct": 183,
+        "scored": 192,
+        "wilson_95": [
+          0.9133280073164382,
+          0.975145766560566
+        ]
+      },
+      "provider": "anthropic",
+      "provider_errors": 0
+    },
+    "claude-sonnet-5-5": {
+      "by_family": {
+        "adjacency_count": {
+          "accuracy": 0.88,
+          "correct": 22,
+          "scored": 25,
+          "wilson_95": [
+            0.7004420607907267,
+            0.9583318284955964
+          ]
+        },
+        "area_compare": {
+          "accuracy": 1.0,
+          "correct": 25,
+          "scored": 25,
+          "wilson_95": [
+            0.8668077490609515,
+            0.9999999999999999
+          ]
+        },
+        "block_count": {
+          "accuracy": 0.96,
+          "correct": 24,
+          "scored": 25,
+          "wilson_95": [
+            0.8045593626380625,
+            0.9929037664980127
+          ]
+        },
+        "direction": {
+          "accuracy": 0.875,
+          "correct": 35,
+          "scored": 40,
+          "wilson_95": [
+            0.738878801611489,
+            0.945404997490546
+          ]
+        },
+        "label_symbol": {
+          "accuracy": 1.0,
+          "correct": 26,
+          "scored": 26,
+          "wilson_95": [
+            0.8712710781407846,
+            1.0
+          ]
+        },
+        "road_access": {
+          "accuracy": 1.0,
+          "correct": 26,
+          "scored": 26,
+          "wilson_95": [
+            0.8712710781407846,
+            1.0
+          ]
+        },
+        "scale_length": {
+          "accuracy": 0.92,
+          "correct": 23,
+          "scored": 25,
+          "wilson_95": [
+            0.7503389104960468,
+            0.9777795987151524
+          ]
+        }
+      },
+      "by_knob": {
+        "degradation": {
+          "0": {
+            "accuracy": 0.9795918367346939,
+            "correct": 48,
+            "scored": 49,
+            "wilson_95": [
+              0.8930647847660838,
+              0.9963883274101746
+            ]
+          },
+          "1": {
+            "accuracy": 0.9583333333333334,
+            "correct": 46,
+            "scored": 48,
+            "wilson_95": [
+              0.8602434412954456,
+              0.9884981065106133
+            ]
+          },
+          "2": {
+            "accuracy": 0.9361702127659575,
+            "correct": 44,
+            "scored": 47,
+            "wilson_95": [
+              0.8283738581687556,
+              0.9780546147945668
+            ]
+          },
+          "3": {
+            "accuracy": 0.8958333333333334,
+            "correct": 43,
+            "scored": 48,
+            "wilson_95": [
+              0.7783257830561368,
+              0.9546782809581869
+            ]
+          }
+        },
+        "label_px_tier": {
+          "large": {
+            "accuracy": 0.9152542372881356,
+            "correct": 54,
+            "scored": 59,
+            "wilson_95": [
+              0.8164820473258972,
+              0.9632579669823632
+            ]
+          },
+          "medium": {
+            "accuracy": 0.9411764705882353,
+            "correct": 64,
+            "scored": 68,
+            "wilson_95": [
+              0.8582831156689853,
+              0.9768892344603642
+            ]
+          },
+          "small": {
+            "accuracy": 0.9692307692307692,
+            "correct": 63,
+            "scored": 65,
+            "wilson_95": [
+              0.8945729447642206,
+              0.9915210027635599
+            ]
+          }
+        },
+        "plot_count_tier": {
+          "easy": {
+            "accuracy": 0.9402985074626866,
+            "correct": 63,
+            "scored": 67,
+            "wilson_95": [
+              0.8563049895862846,
+              0.9765406488601809
+            ]
+          },
+          "hard": {
+            "accuracy": 0.9354838709677419,
+            "correct": 58,
+            "scored": 62,
+            "wilson_95": [
+              0.8455248427224711,
+              0.9746270944795592
+            ]
+          },
+          "medium": {
+            "accuracy": 0.9523809523809523,
+            "correct": 60,
+            "scored": 63,
+            "wilson_95": [
+              0.8690903216209392,
+              0.9836738311320045
+            ]
+          }
+        },
+        "rotation": {
+          "none": {
+            "accuracy": 0.9651162790697675,
+            "correct": 83,
+            "scored": 86,
+            "wilson_95": [
+              0.9023912889743924,
+              0.9880662019225916
+            ]
+          },
+          "rotated": {
+            "accuracy": 0.9245283018867925,
+            "correct": 98,
+            "scored": 106,
+            "wilson_95": [
+              0.8580995900747054,
+              0.9612631620798936
+            ]
+          }
+        },
+        "script": {
+          "devanagari": {
+            "accuracy": 0.9263157894736842,
+            "correct": 88,
+            "scored": 95,
+            "wilson_95": [
+              0.8556431471175041,
+              0.9638510303909453
+            ]
+          },
+          "latin": {
+            "accuracy": 0.9587628865979382,
+            "correct": 93,
+            "scored": 97,
+            "wilson_95": [
+              0.8987247439592628,
+              0.9838487634138368
+            ]
+          }
+        }
+      },
+      "dataset_tasks": 192,
+      "devanagari_minus_latin": -0.032447097124253976,
+      "display_name": "claude-sonnet-5-5",
+      "ignored_north": {
+        "count": 1,
+        "denominator": 30,
+        "eligible": 30,
+        "rate": 0.03333333333333333
+      },
+      "mode": "vision",
+      "overall": {
+        "accuracy": 0.9427083333333334,
+        "correct": 181,
+        "scored": 192,
+        "wilson_95": [
+          0.9003376167838831,
+          0.9677114726361785
+        ]
+      },
+      "provider": "anthropic",
+      "provider_errors": 0
+    },
     "majority": {
       "by_family": {
         "adjacency_count": {
