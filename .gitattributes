@@ -1,3 +1,19 @@
 * text=auto eol=lf
+*.gif binary
+*.ico binary
+*.jpeg binary
+*.jpg binary
 *.png binary
+*.webp binary
+*.otf binary
 *.ttf binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.7z binary
+*.exe binary
+*.dll binary
+*.so binary
+*.pyc binary
