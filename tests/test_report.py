@@ -8,11 +8,22 @@ from nakshabench.evaluate.runner import run_evaluation, selected_models
 from nakshabench.generate.pipeline import generate
 from nakshabench.io import read_json, read_jsonl, write_json, write_jsonl
 from nakshabench.report.build import build_report, wilson
+from nakshabench.report.metrics import difference_interval, intervals_separate
 
 
 def test_wilson() -> None:
     assert wilson(180, 180) == pytest.approx((.9791, 1.), abs=.0001)
     assert wilson(1, 2) == pytest.approx((.09453, .90547), abs=.0001)
+
+
+def test_script_gap_score_interval() -> None:
+    first = {"scored": 100, "accuracy": .7, "wilson_95": wilson(70, 100)}
+    second = {"scored": 100, "accuracy": .8, "wilson_95": wilson(80, 100)}
+    lower, upper = difference_interval(first, second)
+    assert lower < -.1 < upper
+    assert intervals_separate(first["wilson_95"], second["wilson_95"]) is False
+    assert intervals_separate((.3, .4), (.5, .7)) is True
+    assert difference_interval({"scored": 0}, second) is None
 
 
 def test_offline_report(tmp_path: Path) -> None:
@@ -74,4 +85,8 @@ def test_offline_report(tmp_path: Path) -> None:
     metrics = read_json(output / "metrics.json")
     paired = metrics["matched_comparisons"]["fixture-better"]["blind:fixture-live"]
     assert paired["paired_tasks"] == 14 and paired["vision"]["correct"] == 14
-    assert any(family["strictly_improves"] for family in metrics["family_progression"].values())
+    assert any(family["strictly_improves"] is None for family in metrics["family_progression"].values())
+    failures = metrics["detailed_failures"]["fixture-live"]
+    assert failures["total"] == 12
+    assert sum(failures["by_family"].values()) == 12
+    assert all(sum(levels.values()) == 12 for levels in failures["by_knob"].values())

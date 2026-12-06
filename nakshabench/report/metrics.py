@@ -1,5 +1,6 @@
 """Accuracy, diagnostic counts and matched comparisons from recorded responses."""
-from math import sqrt
+from collections import Counter
+from math import hypot, sqrt
 from typing import Iterable
 
 from nakshabench.schemas import Result, Task
@@ -26,6 +27,40 @@ def tally(responses: Iterable[Result]) -> dict:
             "parse_failure_rate": parse_failures / n if n else None}
 
 
+def difference_interval(first: dict, second: dict) -> tuple[float, float] | None:
+    """Newcombe's hybrid score interval for two independent proportions."""
+    if not first["scored"] or not second["scored"]:
+        return None
+    a, b = first["accuracy"], second["accuracy"]
+    low_a, high_a = first["wilson_95"]
+    low_b, high_b = second["wilson_95"]
+    return a - b - hypot(a - low_a, high_b - b), a - b + hypot(high_a - a, b - low_b)
+
+
+def intervals_separate(first, second) -> bool | None:
+    if first is None or second is None:
+        return None
+    return first[1] < second[0] or second[1] < first[0]
+
+
+def failure_breakdown(tasks: dict[str, Task], responses: dict[str, Result],
+                      knob_levels: dict[str, list[str | int]]) -> dict:
+    cases = []
+    for key, result in sorted(responses.items()):
+        if result.error is not None or result.correct:
+            continue
+        task = tasks[key]
+        cases.append({"task_id": key, "family": task.family, "expected": task.answer,
+                      "answer": result.parsed_answer, "category": result.error_type,
+                      "knobs": {name: getattr(task.knobs, name) for name in knob_levels}})
+    family_counts = Counter(case["family"] for case in cases)
+    knob_counts = Counter((name, level) for case in cases for name, level in case["knobs"].items())
+    return {"total": len(cases), "cases": cases,
+            "by_family": {family: family_counts[family] for family in sorted({task.family for task in tasks.values()})},
+            "by_knob": {name: {str(level): knob_counts[name, level] for level in values}
+                        for name, values in knob_levels.items()}}
+
+
 def measure_model(tasks: dict[str, Task], responses: dict[str, Result],
                   knob_levels: dict[str, list[str | int]]) -> dict:
     scored = [(tasks[key], result) for key, result in responses.items() if result.error is None]
@@ -49,6 +84,8 @@ def measure_model(tasks: dict[str, Task], responses: dict[str, Result],
                           "eligible": sum(task.is_north_probe for task in tasks.values()),
                           "rate": page_up / len(probes) if probes else None},
         "devanagari_minus_latin": gap,
+        "devanagari_minus_latin_ci_95": difference_interval(scripts["devanagari"], scripts["latin"])
+        if gap is not None else None,
     }
 
 

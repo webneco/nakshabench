@@ -51,21 +51,31 @@ def refresh_findings(metrics: dict) -> None:
         statement = f'{name} scored {score["correct"]}/{score["scored"]} ({score["accuracy"]:.1%}).'
         if north["denominator"] and metric["mode"] != "majority":
             statement += f' It selected the page-up answer on {north["count"]}/{north["denominator"]} diagnostic questions.'
-        if gap is not None:
-            statement += f" Its Devanagari minus Latin accuracy gap was {gap * 100:+.1f} percentage points."
+        interval = metric.get("devanagari_minus_latin_ci_95")
+        if gap is not None and interval is not None:
+            lo, hi = (value * 100 for value in interval)
+            statement += (f" Its Devanagari minus Latin accuracy gap was {gap * 100:+.1f} percentage points "
+                          f"(95% CI {lo:+.1f} to {hi:+.1f}).")
         comparisons = metrics["matched_comparisons"].get(key, {})
         for reference, paired in comparisons.items():
-            if measures[reference]["mode"] == "blind" and paired["accuracy_gap"] is not None:
-                statement += (f' Its accuracy gap versus the question-only baseline was '
+            if measures[reference]["mode"] in {"blind", "blind_guess"} and paired["accuracy_gap"] is not None:
+                label = "best-guess" if measures[reference]["mode"] == "blind_guess" else "refusals-allowed"
+                statement += (f' Its accuracy gap versus the {label} blind baseline was '
                               f'{paired["accuracy_gap"] * 100:+.1f} percentage points on {paired["paired_tasks"]} shared tasks.')
         statements.append(statement)
     progression = metrics.get("family_progression", {})
     measured_families = [family for family, values in progression.items() if values["strictly_improves"] is not None]
     if measured_families:
         improving = [family.replace("_", " ") for family in measured_families if progression[family]["strictly_improves"]]
-        statements.append(f"Accuracy improved at both tier transitions in {len(improving)} of "
-                          f"{len(measured_families)} comparable families."
-                          + (f" Those families were {', '.join(improving)}." if improving else ""))
+        if improving:
+            statements.append(f"Accuracy improved with separated intervals at each tier transition for {', '.join(improving)}.")
+    tier_note = metrics.get("upper_tier_comparison", {}).get("note")
+    if tier_note:
+        statements.append(tier_note)
+    for name, record in metrics.get("detailed_failures", {}).items():
+        counts = ", ".join(f'{family.replace("_", " ")} ({count})' for family, count in record["by_family"].items() if count)
+        if counts:
+            statements.append(f'{name} had {record["total"]} scored failures across {counts}.')
     live = metrics["live_evaluation"]
     if live["status"] == "pending":
         statements.append("Live vision and blind estimates are pending. " + " ".join(live["issues"]))

@@ -15,12 +15,12 @@ from nakshabench.evaluate.runner import dataset_file
 from nakshabench.io import read_json, read_jsonl, write_json
 from nakshabench.qa.checks import summarize_candidate_outcomes
 from nakshabench.report.charts import FAMILY_NAMES, family_chart, heatmap, knob_chart, plot_style
-from nakshabench.report.metrics import matched_gap, measure_model, tally, wilson
+from nakshabench.report.metrics import failure_breakdown, intervals_separate, matched_gap, measure_model, tally, wilson
 from nakshabench.schemas import Result, Task
 from nakshabench.tasks.sampler import levels
 
 HEADERS = ("Model or baseline", "Accuracy (95% Wilson CI)", "Best family", "Worst family", "Ignored north",
-           "Devanagari minus Latin")
+           "Devanagari minus Latin (95% CI)")
 REPRODUCE = r'''py -3.12 -m venv ".venv312"
 if ($LASTEXITCODE -ne 0) { throw "Python 3.12 is required." }
 & ".\.venv312\Scripts\python.exe" -m pip install --only-binary=:all: -r "requirements.txt"
@@ -69,6 +69,14 @@ footer{border-top:1px solid #d8cfba;font-size:.9rem}
 def _accuracy(correct: int, count: int) -> str:
     low, high = wilson(correct, count)
     return f"{correct / count:.1%} ({low:.1%} to {high:.1%})"
+
+
+def _script_gap(metric: dict) -> str:
+    interval = metric["devanagari_minus_latin_ci_95"]
+    if interval is None:
+        return "n/a"
+    low, high = (value * 100 for value in interval)
+    return f'{metric["devanagari_minus_latin"] * 100:+.1f} pp ({low:+.1f} to {high:+.1f} pp)'
 
 
 def _table(headers: tuple[str, ...], rows: list[tuple]) -> str:
@@ -241,9 +249,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         north_cell = f'{north["count"]}/{north["denominator"]} ({north["rate"]:.1%})' if north["denominator"] else "n/a"
         if north["denominator"] < north["eligible"]:
             north_cell += f' [{north["denominator"]}/{north["eligible"]} scored]'
-        script_gap = model_stats["devanagari_minus_latin"]
-        rows.append((visible_name, accuracy, best, worst, north_cell,
-                     f"{script_gap * 100:+.1f} pp" if script_gap is not None else "n/a"))
+        rows.append((visible_name, accuracy, best, worst, north_cell, _script_gap(model_stats)))
         counts = Counter(result.error_type for result in results.values() if result.error_type)
         if name != "majority":
             error_rows.append((visible_name, *(counts[key] for key in errors)))
@@ -313,12 +319,14 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         for family, *_ in family_rows:
             shared = [task.task_id for task in task_list if task.family == family and all(
                 name in live and live[name][task.task_id].error is None for name in model_order)]
-            accuracy = [sum(live[name][key].correct for key in shared) / len(shared) for name in model_order] if shared else []
-            changes = [after - before for before, after in zip(accuracy, accuracy[1:])]
-            improving = all(change > 0 for change in changes) if changes else None
+            scores = [tally(live[name][key] for key in shared) for name in model_order] if shared else []
+            accuracy = [score["accuracy"] for score in scores]
+            separated = [intervals_separate(before["wilson_95"], after["wilson_95"])
+                         for before, after in zip(scores, scores[1:])]
+            improving = all(after > before for before, after in zip(accuracy, accuracy[1:])) if separated and all(separated) else None
             family_progression[family] = {"paired_tasks": len(shared), "accuracy": dict(zip(model_order, accuracy)),
-                                          "strictly_improves": improving}
-            verdict = {True: "Yes", False: "No", None: "Unavailable"}[improving]
+                                          "adjacent_intervals_separate": separated, "strictly_improves": improving}
+            verdict = "Overlapping CIs" if shared and improving is None else {True: "Yes", False: "No", None: "Unavailable"}[improving]
             progression_rows.append((family, len(shared), *(f"{value:.1%}" for value in accuracy),
                                      *(["n/a"] * (len(model_order) - len(accuracy))), verdict))
     knob_rows = [(knob, str(level), *(cell(metric["by_knob"][knob][str(level)]) for _, metric in measured))
@@ -327,9 +335,35 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
     for _, metric in measured:
         scripts = metric["by_knob"]["script"]
         if "devanagari" in scripts and "latin" in scripts:
-            gap = metric["devanagari_minus_latin"]
             script_rows.append((metric["display_name"], cell(scripts["devanagari"]), cell(scripts["latin"]),
-                                f"{gap * 100:+.1f} pp" if gap is not None else "n/a"))
+                                _script_gap(metric)))
+
+    upper_tiers = [name for name in model_order[-2:] if name in live] if len(model_order) >= 2 else []
+    detailed_failures = {name: failure_breakdown(tasks, live[name], knob_levels) for name in upper_tiers}
+    failure_totals = [("All scored failures", *(record["total"] for record in detailed_failures.values()))]
+    failure_families = [(family, *(record["by_family"][family] for record in detailed_failures.values()))
+                        for family, *_ in family_rows]
+    failure_knobs = [(knob, str(level), *(record["by_knob"][knob][str(level)] for record in detailed_failures.values()))
+                     for knob, values in knob_levels.items() for level in values]
+    failure_cases = [(name, case["task_id"], case["family"], case["expected"],
+                      case["answer"] if case["answer"] is not None else "Unparsed", case["category"],
+                      *(case["knobs"][knob] for knob in knob_levels))
+                     for name, record in detailed_failures.items() for case in record["cases"]]
+    tier_comparison = {}
+    tier_note = ""
+    if len(upper_tiers) == 2:
+        left, right = (model_metrics[name] for name in upper_tiers)
+        overall_separate = intervals_separate(left["overall"]["wilson_95"], right["overall"]["wilson_95"])
+        script_separate = intervals_separate(left["devanagari_minus_latin_ci_95"], right["devanagari_minus_latin_ci_95"])
+        tier_comparison = {"models": upper_tiers, "accuracy_intervals_separate": overall_separate,
+                           "script_gap_intervals_separate": script_separate}
+        messages = []
+        for measure, separate in (("Overall accuracy", overall_separate), ("The Devanagari gap", script_separate)):
+            if separate is not None:
+                verb = "separate" if separate else "overlap"
+                messages.append(f"{measure} intervals for {upper_tiers[0]} and {upper_tiers[1]} {verb}.")
+        tier_note = " ".join(messages)
+        tier_comparison["note"] = tier_note
 
     dataset_note = (f'{validation["accepted"]} accepted tasks across {validation["maps"]} maps. '
                     f'{validation["verifier_agreement"]["accepted_agreed"]}/{validation["accepted"]} accepted answers '
@@ -408,12 +442,16 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         gallery_note = "Live model failure examples are pending."
     gap_headers = ("Vision model", "Reference", "Paired tasks", "Vision (95% Wilson CI)",
                    "Reference (95% Wilson CI)", "Accuracy gap")
-    script_headers = ("Model or baseline", "Devanagari", "Latin", "Devanagari minus Latin")
+    script_headers = ("Model or baseline", "Devanagari", "Latin", "Devanagari minus Latin (95% CI)")
     failure_headers = ("Model or baseline", "Request status", "Count")
     family_headers = ("Family", "Analytical chance", *model_names)
     parse_headers = ("Family", *model_names)
     guess_headers = ("Family", "Blind (best guess)", "Analytical chance", "Blind parse-failure rate", *live)
-    progression_headers = ("Family", "Shared tasks", *model_order, "Improves at every step")
+    progression_headers = ("Family", "Shared tasks", *model_order, "Improves with separated intervals at every step")
+    failure_case_headers = ("Model", "Task", "Family", "Correct", "Model answer", "Error category", *knob_levels)
+    failure_family_headers = ("Family", *detailed_failures)
+    failure_knob_headers = ("Knob", "Level", *detailed_failures)
+    script_note = "The Devanagari minus Latin 95% CIs combine the two groups' Wilson intervals using Newcombe's method."
     example_headers = ("Model", "Task", "Question", "Correct", "Model answer", "Error category")
     example_rows = [(example["model"], example["task_id"], example["question"], example["expected"],
                      example["answer"], example["category"]) for example in examples]
@@ -441,7 +479,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
 <section id="results"><h2>Benchmark results</h2><p>{escape(live_note)}</p>{_table(HEADERS, rows)}
 <p>{escape(chance_note)} {escape(scoring_note)}</p>{_table(gap_headers, gap_rows) if gap_rows else ""}</section>
 <section id="variation"><h2>Performance by family and difficulty</h2>{figures}
-<h3>Devanagari versus Latin</h3>{_table(script_headers, script_rows)}
+<h3>Devanagari versus Latin</h3>{_table(script_headers, script_rows)}<p>{escape(script_note)} {escape(tier_note)}</p>
 <details><summary>Accuracy by family</summary>{_table(family_headers, family_rows)}</details>
 <details><summary>Parse-failure rates by family</summary>{_table(parse_headers, parse_rows)}</details>
 {('<h3>Matched blind comparison by family</h3><p>' + escape(guess_note) + '</p>' + _table(guess_headers, guess_rows)) if guess_rows else ""}
@@ -451,6 +489,8 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
 {_table(("Model", *errors), error_rows)}
 {_table(failure_headers, request_issues) if request_issues else ""}
 {('<p>' + escape(attempt_note) + '</p>' + _table(attempt_headers, attempt_rows)) if attempts else ""}
+{('<h3>Scored failures by family and difficulty</h3>' + _table(failure_family_headers, failure_totals + failure_families)
+  + _table(failure_knob_headers, failure_knobs) + _table(failure_case_headers, failure_cases)) if detailed_failures else ""}
 <h3 style="margin-top:24px">Failure gallery</h3><p>{escape(gallery_note)}</p>
 {gallery}</section>
 <section id="validation"><h2>Validation</h2>{_table(("Check", "Result"), validation_rows)}
@@ -474,7 +514,10 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
                ("\n## Matched blind comparison by family\n\n" + guess_note + "\n\n" + _md_table(guess_headers, guess_rows) if guess_rows else "") +
                ("\n## Accuracy across model tiers by family\n\n" + _md_table(progression_headers, progression_rows) if progression_rows else "") +
                "\n## Accuracy by difficulty knob\n\n" + _md_table(knob_headers, knob_rows) +
-               "\n## Devanagari versus Latin\n\n" + _md_table(script_headers, script_rows) +
+               "\n## Devanagari versus Latin\n\n" + _md_table(script_headers, script_rows) + "\n" + script_note + " " + tier_note + "\n" +
+               ("\n## Scored failures by family and difficulty\n\n" + _md_table(failure_family_headers, failure_totals + failure_families)
+                + "\n" + _md_table(failure_knob_headers, failure_knobs) + "\n" + _md_table(failure_case_headers, failure_cases)
+                if detailed_failures else "") +
                "\n## Failure gallery\n\n" + gallery_note + "\n" +
                ("\n" + _md_table(example_headers, example_rows) if example_rows else "") +
                "\n## Validation\n\n" + _md_table(("Check", "Result"), validation_rows) +
@@ -489,6 +532,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         "matched_blind_by_family": guess_families,
         "live_evaluation": live_status, "live_failure_gallery": {"displayed": gallery_count, "target": 12},
         "failure_examples": examples, "family_progression": family_progression, "limitations": limitations,
+        "detailed_failures": detailed_failures, "upper_tier_comparison": tier_comparison,
         "api_calls": {"total": attempts.total(), "columns": attempt_headers, "rows": attempt_rows},
         "human_audit": {"status": human.get("status", "pending"), "summary": human_status},
         "cross_platform": cross_platform,
