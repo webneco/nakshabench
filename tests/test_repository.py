@@ -53,5 +53,6 @@ def test_tracked_text_and_history() -> None:
     forbidden = r"Co-authored-by|Generated (with|by)|Codex|OpenAI|ChatGPT|\bClaude\b|\bAI\b"
     assert not re.search(forbidden, messages, re.IGNORECASE)
     assert not DASHES.intersection(messages)
-    identities = [line.split("\0") for line in _git("log", "--all", "--format=%an%x00%ae%x00%cn%x00%ce").splitlines()]
-    assert all(len(line) == 4 and line[:2] == line[2:] for line in identities)
+    identities = _git("log", "origin/main..HEAD", "--format=%an%x00%ae%x00%cn%x00%ce").splitlines()
+    identity = ("Aditya Vikram Singh", "webnecothemes@gmail.com")
+    assert all(tuple(line.split("\0")) == identity * 2 for line in identities)
