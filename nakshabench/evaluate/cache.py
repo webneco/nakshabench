@@ -70,6 +70,10 @@ def _append(path: Path, row: dict[str, Any]) -> None:
         os.fsync(handle.fileno())
 
 
+def _budget_scope(mode: str) -> str:
+    return "blind_guess" if mode == "blind_guess" else "standard"
+
+
 class Cache:
     def __init__(self, directory: Path) -> None:
         self.response_path = directory / "response_cache.jsonl"
@@ -77,13 +81,8 @@ class Cache:
         self.records = {tuple(row["key"]): row["result"] for row in _journal(self.response_path)}
         attempts = _journal(self.attempt_path)
         self.counts = Counter((row["provider"], row["model_id"]) for row in attempts)
-        self.mode_counts = Counter((row["provider"], row["model_id"], row["mode"]) for row in attempts)
+        self.budget_counts = Counter((row["provider"], row["model_id"], _budget_scope(row["mode"])) for row in attempts)
         self.lock = Lock()
-
-    def budget_for_mode(self, provider: str, model_id: str, mode: str, limit: int) -> int:
-        with self.lock:
-            other_attempts = self.counts[provider, model_id] - self.mode_counts[provider, model_id, mode]
-            return max(0, limit - other_attempts)
 
     def get(self, key: tuple[str, ...]) -> Result | None:
         with self.lock:
@@ -93,12 +92,13 @@ class Cache:
     def start_attempt(self, provider: str, model_id: str, limit: int, task_id: str, mode: str) -> bool:
         with self.lock:
             identity = provider, model_id
-            if self.counts[identity] >= limit:
+            budget = provider, model_id, _budget_scope(mode)
+            if self.budget_counts[budget] >= limit:
                 return False
             _append(self.attempt_path, {"provider": provider, "model_id": model_id,
                                        "task_id": task_id, "mode": mode, "attempt": self.counts[identity] + 1})
             self.counts[identity] += 1
-            self.mode_counts[provider, model_id, mode] += 1
+            self.budget_counts[budget] += 1
             return True
 
     def put(self, key: tuple[str, ...], result: Result) -> None:

@@ -130,9 +130,10 @@ def test_live_without_configuration_has_no_requests(tmp_path: Path, monkeypatch:
     assert not (tmp_path / "attempts.jsonl").exists()
 
 
-def test_best_guess_uses_remaining_budget_and_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_best_guess_has_separate_budget_and_reuses_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     config = load_config(n_maps=4, n_tasks=14).model_copy(update={
         "models": {"anthropic": ["fixture-model"]}, "blind_model": "fixture-model", "max_calls_per_model": 16,
+        "max_best_guess_calls": 7,
     })
     dataset, results = tmp_path / "dataset", tmp_path / "results"
     generate(config, dataset)
@@ -152,12 +153,20 @@ def test_best_guess_uses_remaining_budget_and_cache(tmp_path: Path, monkeypatch:
         GuessAdapter() if provider == "anthropic" else original_adapter(provider, model, settings)))
     with exclusive_run(results):
         cache = Cache(results)
-        for mode in ["vision"] * 5 + ["blind"] * 4:
+        for mode in ["vision"] * 8 + ["blind"] * 8:
             assert cache.start_attempt("anthropic", "fixture-model", 16, "earlier task", mode)
+    baseline = run_baselines(tasks_path, results, config, best_guess=True)
+    assert baseline["blind_guess"]["status"] == "partial"
+    assert baseline["blind_guess"]["scored"] == 7
+    assert len(families) == 7
+    with exclusive_run(results):
+        cache = Cache(results)
+        assert not cache.start_attempt("anthropic", "fixture-model", 7, "extra task", "blind_guess")
+        assert not cache.start_attempt("anthropic", "fixture-model", 16, "extra task", "vision")
+    config = config.model_copy(update={"max_best_guess_calls": 14})
     for _ in range(2):
         baseline = run_baselines(tasks_path, results, config, best_guess=True)
-        assert baseline["blind_guess"]["status"] == "partial"
-        assert baseline["blind_guess"]["scored"] == 7
+        assert baseline["blind_guess"]["status"] == "complete"
+        assert baseline["blind_guess"]["scored"] == 14
     attempts = read_jsonl(results / "attempts.jsonl")
-    assert sum(row["mode"] == "blind_guess" for row in attempts) == 7
-    assert len(families) == 7
+    assert sum(row["mode"] == "blind_guess" for row in attempts) == 14

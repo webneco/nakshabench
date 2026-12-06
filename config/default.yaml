@@ -45,6 +45,7 @@ naive_probe_weight: 0.25
 max_verifier_disagreement: 0.01
 prompt_version: v1
 max_calls_per_model: 400
+max_best_guess_calls: 220
 concurrency: 2
 requests_per_second: 1
 retries: 2

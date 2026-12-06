@@ -130,10 +130,11 @@ def error_category(task: Task, answer: Answer | None, verifier: Verifier, config
 def _request(adapter: Adapter, model: Model, prompt: str, image: bytes | None, task: Task,
              limiter: RateLimiter, config: Config, cache: Cache) -> tuple[Reply, float, str | None]:
     start = monotonic()
+    limit = config.max_best_guess_calls if model.mode == "blind_guess" else config.max_calls_per_model
     for attempt in range(config.retries + 1):
         if model.provider != "offline":
             limiter.wait()
-        if not cache.start_attempt(model.provider, model.model_id, config.max_calls_per_model,
+        if not cache.start_attempt(model.provider, model.model_id, limit,
                                    task.task_id, model.mode):
             return Reply(""), (monotonic() - start) * 1000, "call_budget_exhausted"
         try:
@@ -196,8 +197,7 @@ def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: 
             prompt_text = (ASSETS / "config" / "prompts" / f"{prompt_version}.txt").read_text(encoding="utf-8")
             selected = tasks
             if model.mode == "blind_guess":
-                budget = cache.budget_for_mode(model.provider, model.model_id, model.mode, config.max_calls_per_model)
-                selected = _family_sample(tasks, budget, config.seed)
+                selected = _family_sample(tasks, config.max_best_guess_calls, config.seed)
             halt_reason = None
             try:
                 adapter = adapter_for(model.provider, model.model_id, config)
@@ -262,7 +262,7 @@ def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: 
                                            "call_errors": failures.total(), "failure_reasons": dict(failures),
                                            "cached": sum(result.cached for result in rows)}
             if model.mode == "blind_guess":
-                entries[model.display_name].update({"dataset_total": len(tasks), "call_budget": budget})
+                entries[model.display_name].update({"dataset_total": len(tasks), "call_budget": config.max_best_guess_calls})
             index = {"tasks_sha256": dataset_identity, "models": entries}
             write_json(index_path, index)
         return index

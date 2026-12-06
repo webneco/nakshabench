@@ -55,6 +55,7 @@ class Config(BaseModel):
     max_verifier_disagreement: float
     prompt_version: str
     max_calls_per_model: int = Field(ge=1)
+    max_best_guess_calls: int = Field(default=220, ge=1)
     concurrency: int = Field(ge=1)
     requests_per_second: float = Field(gt=0)
     retries: int = Field(ge=0)
