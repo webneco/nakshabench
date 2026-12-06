@@ -12,6 +12,18 @@
       "provider": "anthropic",
       "total": 192
     },
+    "claude-sonnet-5-5": {
+      "cached": 5,
+      "call_errors": 0,
+      "correct": 181,
+      "failure_reasons": {},
+      "file": "model-c13e66682022f862.jsonl",
+      "mode": "vision",
+      "model_id": "claude-sonnet-5-5",
+      "prompt_version": "v1",
+      "provider": "anthropic",
+      "total": 192
+    },
     "oracle": {
       "cached": 192,
       "call_errors": 0,

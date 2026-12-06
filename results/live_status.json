@@ -20,9 +20,12 @@
       "status": "not_run"
     },
     "claude-sonnet-5-5": {
+      "failure_reasons": {},
       "mode": "vision",
       "provider": "anthropic",
-      "status": "not_run"
+      "scored": 192,
+      "status": "complete",
+      "total": 192
     }
   },
   "status": "partial",
