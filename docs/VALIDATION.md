@@ -182,3 +182,9 @@ The six misses, grouped by family, were:
 | scale_length | `map-029-cad888b2-scale_length-856-987` | C | B |
 
 The only map-030 item in the sample was `map-030-a236ac37-block_count-F`, which the human answered correctly (3). The known hard edge case `map-030-a236ac37-adjacency_count-637` (key 2; Sonnet and Opus both answered 1) was not in the 30-question sample and was not human-audited.
+
+Claude Opus 5.5 (`claude-opus-5-5`) answered all 6 human-missed tasks correctly, so the misses are human error, not key errors.
+
+On `map-029-cad888b2-direction-717-east`, the human answered 569. That equals the task's naive (page-up) answer: the same rotated-north error the models make.
+
+On map-013 the drawn 50 m bar is 48 px, matching 50 / 1.0666 m per px = 46.9 px, so the render matches the geometry. On 3 of 4 scale-length misses the human chose about 2x the key, consistent with reading each half of the bar (the middle tick is unlabelled) as 50 m. Future fix: label the middle tick or remove it.
