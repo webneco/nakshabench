@@ -128,3 +128,36 @@ def test_live_without_configuration_has_no_requests(tmp_path: Path, monkeypatch:
     assert len(status["issues"]) == 2
     assert status["models"] == {}
     assert not (tmp_path / "attempts.jsonl").exists()
+
+
+def test_best_guess_uses_remaining_budget_and_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    config = load_config(n_maps=4, n_tasks=14).model_copy(update={
+        "models": {"anthropic": ["fixture-model"]}, "blind_model": "fixture-model", "max_calls_per_model": 16,
+    })
+    dataset, results = tmp_path / "dataset", tmp_path / "results"
+    generate(config, dataset)
+    tasks_path = dataset / "tasks.jsonl"
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "fixture key")
+    monkeypatch.setattr(RateLimiter, "wait", lambda _limiter: None)
+    families = set()
+
+    class GuessAdapter:
+        def complete(self, prompt: str, image: bytes | None, task: Task) -> Reply:
+            assert image is None and "image is unavailable" in prompt and "best guess" in prompt
+            families.add(task.family)
+            return Reply(f"ANSWER: {task.answer}")
+
+    original_adapter = runner.adapter_for
+    monkeypatch.setattr(runner, "adapter_for", lambda provider, model, settings: (
+        GuessAdapter() if provider == "anthropic" else original_adapter(provider, model, settings)))
+    with exclusive_run(results):
+        cache = Cache(results)
+        for mode in ["vision"] * 5 + ["blind"] * 4:
+            assert cache.start_attempt("anthropic", "fixture-model", 16, "earlier task", mode)
+    for _ in range(2):
+        baseline = run_baselines(tasks_path, results, config, best_guess=True)
+        assert baseline["blind_guess"]["status"] == "partial"
+        assert baseline["blind_guess"]["scored"] == 7
+    attempts = read_jsonl(results / "attempts.jsonl")
+    assert sum(row["mode"] == "blind_guess" for row in attempts) == 7
+    assert len(families) == 7

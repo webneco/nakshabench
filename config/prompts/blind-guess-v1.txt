@@ -1,0 +1,3 @@
+The cadastral map image is unavailable. Give your best guess anyway. Choose a single value of the type requested in the question, even when the evidence is insufficient. Put your final answer on a line by itself in the form ANSWER: value.
+
+{question}

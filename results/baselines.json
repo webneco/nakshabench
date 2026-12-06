@@ -1,7 +1,15 @@
 {
   "blind": {
+    "dataset_tasks": 192,
     "model": "blind:claude-haiku-5-5",
+    "scored": 192,
     "status": "complete"
+  },
+  "blind_guess": {
+    "dataset_tasks": 192,
+    "model": "blind_guess:claude-haiku-5-5",
+    "scored": 16,
+    "status": "partial"
   },
   "chance": {
     "expected_correct": 39.5417096775704,

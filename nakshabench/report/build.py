@@ -10,11 +10,12 @@ from pathlib import Path
 from PIL import Image
 
 from nakshabench.config import Config
+from nakshabench.evaluate.adapters import valid_answers
 from nakshabench.evaluate.runner import dataset_file
 from nakshabench.io import read_json, read_jsonl, write_json
 from nakshabench.qa.checks import summarize_candidate_outcomes
 from nakshabench.report.charts import FAMILY_NAMES, family_chart, heatmap, knob_chart, plot_style
-from nakshabench.report.metrics import matched_gap, measure_model, wilson
+from nakshabench.report.metrics import matched_gap, measure_model, tally, wilson
 from nakshabench.schemas import Result, Task
 from nakshabench.tasks.sampler import levels
 
@@ -163,13 +164,17 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         raise ValueError("Evaluation results describe a different dataset")
     entries = index.get("models", {})
     model_order = [model for ids in config.models.values() for model in ids]
-    ordered_names = dict.fromkeys([*model_order, f"blind:{config.blind_model}", *entries])
+    ordered_names = dict.fromkeys([*model_order, f"blind_guess:{config.blind_model}", f"blind:{config.blind_model}", *entries])
     entries = {name: entries[name] for name in ordered_names if name in entries}
     series = {name: {result.task_id: result for result in (
                   Result.model_validate(row) for row in read_jsonl(dataset_file(results_dir, entry["file"])))}
               for name, entry in entries.items()}
-    if any(set(results) != set(tasks) for results in series.values()):
-        raise ValueError("Evaluation results are incomplete or contain unknown task IDs")
+    for name, results in series.items():
+        entry = entries[name]
+        if set(results) - tasks.keys() or (entry["mode"] != "blind_guess" and results.keys() != tasks.keys()):
+            raise ValueError("Evaluation results are incomplete or contain unknown task IDs")
+        if entry["mode"] == "blind_guess" and (entry["dataset_total"] != len(tasks) or entry["total"] != len(results)):
+            raise ValueError("Best-guess results do not match their recorded coverage")
     baseline_path = results_dir / "baselines.json"
     baseline = read_json(baseline_path) if baseline_path.is_file() else {}
     if baseline and baseline["tasks_sha256"] != fingerprint:
@@ -215,6 +220,10 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         }
     display = {"oracle": "Oracle (offline key check)", "random": "Random (offline draw)",
                "majority": "Family majority (in-sample)"}
+    for name, entry in entries.items():
+        if entry["mode"] in {"blind", "blind_guess"}:
+            label = "best guess" if entry["mode"] == "blind_guess" else "refusals allowed"
+            display[name] = f'Blind ({label}) - {name.split(":", 1)[-1]}'
     model_metrics = {}
     request_issues = []
     for name, results in series.items():
@@ -225,7 +234,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         model_metrics[name] = model_stats
         overall = model_stats["overall"]
         accuracy = _accuracy(overall["correct"], overall["scored"]) if overall["scored"] else "Unavailable"
-        if model_stats["provider_errors"]:
+        if overall["scored"] < len(tasks):
             accuracy += f' [{overall["scored"]}/{len(tasks)} scored]'
         best, worst = _family_extremes(model_stats["by_family"])
         north = model_stats["ignored_north"]
@@ -253,7 +262,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
 
     comparisons = {}
     gap_rows = []
-    blind_names = [name for name, entry in entries.items() if entry["mode"] == "blind"]
+    blind_names = [name for name, entry in entries.items() if entry["mode"] in {"blind", "blind_guess"}]
     for name, results in live.items():
         partners = [candidate for candidate in (*blind_names, "random", "majority") if candidate in series]
         comparisons[name] = {candidate: matched_gap(results, series[candidate]) for candidate in partners}
@@ -272,8 +281,32 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
 
     measured = [(name, metric) for name, metric in model_metrics.items() if metric["overall"]["scored"]]
     model_names = tuple(metric["display_name"] for _, metric in measured)
-    family_rows = [(family, *(cell(metric["by_family"][family]) for _, metric in measured))
+    family_chance = chance.get("per_family", {})
+    family_rows = [(family, f"{family_chance[family]:.1%}" if family in family_chance else "n/a",
+                    *(cell(metric["by_family"][family]) for _, metric in measured))
                    for family in FAMILY_NAMES if any(task.family == family for task in task_list)]
+    parse_rows = [(family, *(f'{metric["by_family"][family]["parse_failure_rate"]:.1%}'
+                            if metric["by_family"][family]["scored"] else "n/a" for _, metric in measured))
+                  for family, *_ in family_rows]
+    guess_key = f"blind_guess:{config.blind_model}"
+    guess_families = {}
+    guess_rows = []
+    guess_note = ""
+    if guess_key in series:
+        guess_results = series[guess_key]
+        scored = model_metrics[guess_key]["overall"]["scored"]
+        guess_note = (f"The best-guess baseline scored {scored} of {len(tasks)} tasks. The family-stratified sample uses "
+                      "the calls available under the shared cap. Each chance estimate uses the scored blind questions "
+                      "in that family, and each vision comparison uses shared scored tasks.")
+        for family, *_ in family_rows:
+            keys = [key for key, result in guess_results.items() if tasks[key].family == family and result.error is None]
+            guess = tally(guess_results[key] for key in keys)
+            chance_rate = sum(1 / len(valid_answers(tasks[key], config)) for key in keys) / len(keys) if keys else None
+            vision = {name: tally(results[key] for key in keys) for name, results in live.items()}
+            guess_families[family] = {"blind": guess, "analytical_chance": chance_rate, "vision": vision}
+            guess_rows.append((family, cell(guess), f"{chance_rate:.1%}" if keys else "n/a",
+                               f'{guess["parse_failure_rate"]:.1%}' if keys else "n/a",
+                               *(cell(score) for score in vision.values())))
     family_progression = {}
     progression_rows = []
     if live and len(model_order) > 1:
@@ -377,7 +410,9 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
                    "Reference (95% Wilson CI)", "Accuracy gap")
     script_headers = ("Model or baseline", "Devanagari", "Latin", "Devanagari minus Latin")
     failure_headers = ("Model or baseline", "Request status", "Count")
-    family_headers = ("Family", *model_names)
+    family_headers = ("Family", "Analytical chance", *model_names)
+    parse_headers = ("Family", *model_names)
+    guess_headers = ("Family", "Blind (best guess)", "Analytical chance", "Blind parse-failure rate", *live)
     progression_headers = ("Family", "Shared tasks", *model_order, "Improves at every step")
     example_headers = ("Model", "Task", "Question", "Correct", "Model answer", "Error category")
     example_rows = [(example["model"], example["task_id"], example["question"], example["expected"],
@@ -408,6 +443,8 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
 <section id="variation"><h2>Performance by family and difficulty</h2>{figures}
 <h3>Devanagari versus Latin</h3>{_table(script_headers, script_rows)}
 <details><summary>Accuracy by family</summary>{_table(family_headers, family_rows)}</details>
+<details><summary>Parse-failure rates by family</summary>{_table(parse_headers, parse_rows)}</details>
+{('<h3>Matched blind comparison by family</h3><p>' + escape(guess_note) + '</p>' + _table(guess_headers, guess_rows)) if guess_rows else ""}
 {('<h3>Accuracy across model tiers by family</h3>' + _table(progression_headers, progression_rows)) if progression_rows else ""}
 <details><summary>Accuracy by difficulty knob</summary>{_table(knob_headers, knob_rows)}</details></section>
 <section id="errors"><h2>Failure patterns</h2><p>{escape(north_note)}</p>
@@ -433,6 +470,8 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
                ("\n## Provider request outcomes\n\n" + _md_table(failure_headers, request_issues) if request_issues else "") +
                ("\n## API calls\n\n" + attempt_note + "\n\n" + _md_table(attempt_headers, attempt_rows) if attempts else "") +
                "\n## Accuracy by family\n\n" + _md_table(family_headers, family_rows) +
+               "\n## Parse-failure rates by family\n\n" + _md_table(parse_headers, parse_rows) +
+               ("\n## Matched blind comparison by family\n\n" + guess_note + "\n\n" + _md_table(guess_headers, guess_rows) if guess_rows else "") +
                ("\n## Accuracy across model tiers by family\n\n" + _md_table(progression_headers, progression_rows) if progression_rows else "") +
                "\n## Accuracy by difficulty knob\n\n" + _md_table(knob_headers, knob_rows) +
                "\n## Devanagari versus Latin\n\n" + _md_table(script_headers, script_rows) +
@@ -447,6 +486,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         "tasks_sha256": fingerprint, "accepted": len(tasks), "maps": validation["maps"],
         "direction_tasks": direction_count, "north_probe_count": probe_count, "north_probe_maps": probe_maps,
         "models": model_metrics, "matched_comparisons": comparisons, "analytical_chance": chance,
+        "matched_blind_by_family": guess_families,
         "live_evaluation": live_status, "live_failure_gallery": {"displayed": gallery_count, "target": 12},
         "failure_examples": examples, "family_progression": family_progression, "limitations": limitations,
         "api_calls": {"total": attempts.total(), "columns": attempt_headers, "rows": attempt_rows},

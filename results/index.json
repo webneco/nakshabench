@@ -12,6 +12,20 @@
       "provider": "anthropic",
       "total": 192
     },
+    "blind_guess:claude-haiku-5-5": {
+      "cached": 0,
+      "call_budget": 16,
+      "call_errors": 0,
+      "correct": 4,
+      "dataset_total": 192,
+      "failure_reasons": {},
+      "file": "model-c981a05ed584e850.jsonl",
+      "mode": "blind_guess",
+      "model_id": "claude-haiku-5-5",
+      "prompt_version": "blind-guess-v1",
+      "provider": "anthropic",
+      "total": 16
+    },
     "claude-haiku-5-5": {
       "cached": 5,
       "call_errors": 0,

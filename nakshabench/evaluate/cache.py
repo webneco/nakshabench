@@ -75,8 +75,15 @@ class Cache:
         self.response_path = directory / "response_cache.jsonl"
         self.attempt_path = directory / "attempts.jsonl"
         self.records = {tuple(row["key"]): row["result"] for row in _journal(self.response_path)}
-        self.counts = Counter((row["provider"], row["model_id"]) for row in _journal(self.attempt_path))
+        attempts = _journal(self.attempt_path)
+        self.counts = Counter((row["provider"], row["model_id"]) for row in attempts)
+        self.mode_counts = Counter((row["provider"], row["model_id"], row["mode"]) for row in attempts)
         self.lock = Lock()
+
+    def budget_for_mode(self, provider: str, model_id: str, mode: str, limit: int) -> int:
+        with self.lock:
+            other_attempts = self.counts[provider, model_id] - self.mode_counts[provider, model_id, mode]
+            return max(0, limit - other_attempts)
 
     def get(self, key: tuple[str, ...]) -> Result | None:
         with self.lock:
@@ -91,6 +98,7 @@ class Cache:
             _append(self.attempt_path, {"provider": provider, "model_id": model_id,
                                        "task_id": task_id, "mode": mode, "attempt": self.counts[identity] + 1})
             self.counts[identity] += 1
+            self.mode_counts[provider, model_id, mode] += 1
             return True
 
     def put(self, key: tuple[str, ...], result: Result) -> None:

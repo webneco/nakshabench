@@ -55,7 +55,7 @@ The live benchmark uses the Anthropic models in [config/default.yaml](config/def
 | `nakshabench validate --out "data" --repeat` | Check the ledger and repeat the Linux byte-level SHA-256 comparison. |
 | `nakshabench validate --out "data" --cross-platform` | Regenerate and compare task IDs, answers, decoded pixels, and metadata rounded to six decimals. |
 | `nakshabench evaluate --models all --tasks "data/tasks.jsonl"` | Run all available models or use `--models mock` for offline adapters. |
-| `nakshabench baselines` | Calculate analytical chance, score the random and majority references, and run an available blind model. |
+| `nakshabench baselines --best-guess` | Score the reference baselines and run the question-only best-guess prompt within the shared call cap. |
 | `nakshabench audit --n 30` | Build `reports/human_audit.html` with embedded maps. |
 | `nakshabench audit-score "nakshabench-audit-answers.json"` | Save scored human answers to `validation/human_audit.json`. |
 | `nakshabench report` | Rebuild the HTML report and Markdown summary from recorded results. |

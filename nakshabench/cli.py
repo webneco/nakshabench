@@ -77,12 +77,13 @@ def evaluate(models: str = "all", tasks: Path = Path("data/tasks.jsonl"),
 
 @app.command()
 def baselines(tasks: Path = Path("data/tasks.jsonl"), results: Path = Path("results"),
-              config: Path = DEFAULT_CONFIG, blind: bool = True) -> None:
+              config: Path = DEFAULT_CONFIG, blind: bool = True, best_guess: bool = False) -> None:
     """Compute random, majority and question-only baselines."""
     from nakshabench.evaluate.baselines import run_baselines
 
-    baseline = run_baselines(tasks, results, load_config(config), blind=blind)
-    typer.echo(f'Random chance: {baseline["chance"]["rate"]:.1%}. Blind: {baseline["blind"]["status"]}.')
+    baseline = run_baselines(tasks, results, load_config(config), blind=blind, best_guess=best_guess)
+    mode = "blind_guess" if best_guess else "blind"
+    typer.echo(f'Random chance: {baseline["chance"]["rate"]:.1%}. Blind: {baseline[mode]["status"]}.')
 
 
 @app.command()

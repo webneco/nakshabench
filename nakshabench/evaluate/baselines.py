@@ -1,5 +1,6 @@
 """Compute prior, chance and question-only baselines."""
 from collections import Counter, defaultdict
+from dataclasses import replace
 from pathlib import Path
 
 from nakshabench.config import Config
@@ -9,12 +10,15 @@ from nakshabench.io import read_jsonl, write_json, write_jsonl
 from nakshabench.schemas import Task
 
 
-def run_baselines(tasks_path: Path, results_dir: Path, config: Config, *, blind: bool = True) -> dict:
+def run_baselines(tasks_path: Path, results_dir: Path, config: Config, *, blind: bool = True,
+                  best_guess: bool = False) -> dict:
     tasks = [Task.model_validate(row) for row in read_jsonl(tasks_path)]
     blind_model = configured_blind(config) if blind else None
+    if best_guess and blind_model is None:
+        raise ValueError("Best-guess evaluation requires a configured blind model and its provider key")
     models = [Model("offline", "random")]
     if blind_model is not None:
-        models.append(blind_model)
+        models.append(replace(blind_model, mode="blind_guess") if best_guess else blind_model)
     index = run_evaluation(tasks_path, results_dir, config, models)
     majority_rows = []
     families: dict[str, list[Task]] = defaultdict(list)
@@ -32,11 +36,6 @@ def run_baselines(tasks_path: Path, results_dir: Path, config: Config, *, blind:
     variance = sum((1 - 1 / len(valid_answers(task, config))) / len(valid_answers(task, config)) for task in tasks)
     actual = sum(row["correct"] for row in random_rows.values())
     blind_status = {"status": "pending", "reason": "No blind model with a configured provider key was selected."}
-    if blind_model is not None:
-        blind_entry = index["models"][blind_model.display_name]
-        errors = blind_entry["call_errors"]
-        state = "complete" if not errors else ("unavailable" if errors == len(tasks) else "partial")
-        blind_status = {"status": state, "model": blind_model.display_name}
     baseline = {
         "tasks_sha256": index["tasks_sha256"],
         "majority": {"correct": sum(row["correct"] for row in majority_rows), "total": len(tasks),
@@ -48,6 +47,12 @@ def run_baselines(tasks_path: Path, results_dir: Path, config: Config, *, blind:
                                                for task in tasks)},
         "blind": blind_status,
     }
+    for name, entry in index["models"].items():
+        mode = entry["mode"]
+        if mode in {"blind", "blind_guess"}:
+            scored = entry["total"] - entry["call_errors"]
+            state = "complete" if scored == len(tasks) else "partial" if scored else "unavailable"
+            baseline[mode] = {"status": state, "model": name, "scored": scored, "dataset_tasks": len(tasks)}
     if not baseline["chance"]["random_support_valid"]:
         raise RuntimeError("Random adapter predicted outside its analytical support")
     write_jsonl(results_dir / "majority.jsonl", majority_rows)

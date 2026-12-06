@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 from dataclasses import dataclass, replace
 from hashlib import sha256
+from itertools import zip_longest
 from os import environ
 from pathlib import Path
 from random import uniform
@@ -26,7 +27,7 @@ class Model:
 
     @property
     def display_name(self) -> str:
-        return f"blind:{self.model_id}" if self.mode == "blind" else self.model_id
+        return self.model_id if self.mode == "vision" else f"{self.mode}:{self.model_id}"
 
 
 class RateLimiter:
@@ -150,6 +151,15 @@ def _request(adapter: Adapter, model: Model, prompt: str, image: bytes | None, t
     raise AssertionError("Retry loop did not record an outcome")
 
 
+def _family_sample(tasks: list[Task], limit: int, seed: int) -> list[Task]:
+    families: dict[str, list[Task]] = {}
+    ranked = sorted(tasks, key=lambda task: sha256(f"{seed}:{task.task_id}".encode("utf-8")).digest())
+    for task in ranked:
+        families.setdefault(task.family, []).append(task)
+    rounds = zip_longest(*(families[family] for family in sorted(families)))
+    return [task for group in rounds for task in group if task is not None][:limit]
+
+
 def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: list[Model],
                    *, smoke: bool = False) -> dict:
     tasks = [Task.model_validate(row) for row in read_jsonl(tasks_path)]
@@ -171,7 +181,6 @@ def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: 
         tasks = (sample + [task for task in tasks if task not in sample])[:5]
     dataset_identity = sha256(tasks_path.read_bytes()).hexdigest()
     root = tasks_path.parent
-    prompt_text = (ASSETS / "config" / "prompts" / f"{config.prompt_version}.txt").read_text(encoding="utf-8")
     scenes = {task.map_id: task.scene_path for task in tasks}
     verifiers = {key: Verifier(read_json(dataset_file(root, path)), config.model_dump())
                  for key, path in scenes.items()}
@@ -183,6 +192,12 @@ def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: 
         index = read_json(index_path) if index_path.exists() else {}
         entries = index.get("models", {}) if index.get("tasks_sha256") == dataset_identity else {}
         for model in models:
+            prompt_version = "blind-guess-v1" if model.mode == "blind_guess" else config.prompt_version
+            prompt_text = (ASSETS / "config" / "prompts" / f"{prompt_version}.txt").read_text(encoding="utf-8")
+            selected = tasks
+            if model.mode == "blind_guess":
+                budget = cache.budget_for_mode(model.provider, model.model_id, model.mode, config.max_calls_per_model)
+                selected = _family_sample(tasks, budget, config.seed)
             halt_reason = None
             try:
                 adapter = adapter_for(model.provider, model.model_id, config)
@@ -200,7 +215,7 @@ def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: 
                                      model.model_id in config.temperature_zero_exceptions))
                 fingerprint = sha256((prompt + (image_digests[task.image_path] if image else "")
                                       + settings).encode("utf-8")).hexdigest()
-                key = (task.task_id, model.model_id, config.prompt_version, model.provider, model.mode, fingerprint)
+                key = (task.task_id, model.model_id, prompt_version, model.provider, model.mode, fingerprint)
                 previous = cache.get(key)
                 if previous:
                     # Regrade cached text against the current checked answer.
@@ -216,7 +231,7 @@ def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: 
                 answer = parse_answer(reply.text, task.answer_type) if error is None else None
                 category = ("provider_error" if error else error_category(task, answer, verifiers[task.map_id], config))
                 result = Result(task_id=task.task_id, model_id=model.model_id, provider=model.provider,
-                                prompt_version=config.prompt_version, raw_response=reply.text, parsed_answer=answer,
+                                prompt_version=prompt_version, raw_response=reply.text, parsed_answer=answer,
                                 correct=error is None and answer == task.answer, error_type=category, latency_ms=latency,
                                 input_tokens=reply.input_tokens, output_tokens=reply.output_tokens, error=error)
                 if error is None:
@@ -226,8 +241,8 @@ def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: 
             rows = []
             streak = 0
             with ThreadPoolExecutor(max_workers=config.concurrency) as workers:
-                for offset in range(0, len(tasks), config.concurrency):
-                    batch = tasks[offset:offset + config.concurrency]
+                for offset in range(0, len(selected), config.concurrency):
+                    batch = selected[offset:offset + config.concurrency]
                     for result in workers.map(evaluate, batch):
                         rows.append(result)
                         streak = streak + 1 if result.error else 0
@@ -242,10 +257,12 @@ def run_evaluation(tasks_path: Path, results_dir: Path, config: Config, models: 
             write_jsonl(results_dir / filename, rows)
             failures = Counter(result.error for result in rows if result.error is not None)
             entries[model.display_name] = {"file": filename, "provider": model.provider, "mode": model.mode,
-                                           "model_id": model.model_id, "prompt_version": config.prompt_version,
+                                           "model_id": model.model_id, "prompt_version": prompt_version,
                                            "correct": sum(result.correct for result in rows), "total": len(rows),
                                            "call_errors": failures.total(), "failure_reasons": dict(failures),
                                            "cached": sum(result.cached for result in rows)}
+            if model.mode == "blind_guess":
+                entries[model.display_name].update({"dataset_total": len(tasks), "call_budget": budget})
             index = {"tasks_sha256": dataset_identity, "models": entries}
             write_json(index_path, index)
         return index

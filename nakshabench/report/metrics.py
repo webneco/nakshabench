@@ -20,8 +20,10 @@ def tally(responses: Iterable[Result]) -> dict:
     usable = [result for result in responses if result.error is None]
     n = len(usable)
     correct = sum(result.correct for result in usable)
+    parse_failures = sum(result.error_type == "parse_failure" for result in usable)
     return {"correct": correct, "scored": n, "accuracy": correct / n if n else None,
-            "wilson_95": wilson(correct, n) if n else None}
+            "wilson_95": wilson(correct, n) if n else None, "parse_failures": parse_failures,
+            "parse_failure_rate": parse_failures / n if n else None}
 
 
 def measure_model(tasks: dict[str, Task], responses: dict[str, Result],
