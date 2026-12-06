@@ -8,8 +8,8 @@
   "blind_guess": {
     "dataset_tasks": 192,
     "model": "blind_guess:claude-haiku-5-5",
-    "scored": 16,
-    "status": "partial"
+    "scored": 192,
+    "status": "complete"
   },
   "chance": {
     "expected_correct": 39.5417096775704,
