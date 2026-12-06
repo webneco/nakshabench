@@ -113,6 +113,47 @@ def _md_table(headers: tuple[str, ...], rows: list[tuple]) -> str:
     return line(headers) + line(tuple("---" for _ in headers)) + "".join(line(row) for row in rows)
 
 
+def _rate(value: float | None) -> str:
+    return "n/a" if value is None else f"{value:.1%}"
+
+
+def mutation_section(validation_dir: Path) -> tuple[str, str, dict]:
+    """Render the committed mutation report. Missing evidence stays pending."""
+    path = validation_dir / "mutation_report.json"
+    if not path.is_file():
+        pending = {"status": "pending"}
+        html = '<section id="mutation"><h2>Mutation testing</h2><p>Mutation report: pending.</p></section>'
+        return html, "\n## Mutation testing\n\nMutation report: pending.\n", pending
+    report = read_json(path)
+    headers = ("Part", "Type", "Mutants", "Detected", "Survived", "Equivalent excluded", "Detection rate")
+    rows = []
+    for part, section in report["parts"].items():
+        rows.append((part, "overall", section["overall"]["mutants"], section["overall"]["detected"],
+                     section["overall"]["survived"], section["overall"]["equivalent_excluded"],
+                     _rate(section["overall"]["detection_rate"])))
+        for name, row in section["by_type"].items():
+            rows.append((part, name, row["mutants"], row["detected"], row["survived"],
+                         row["equivalent_excluded"], _rate(row["detection_rate"])))
+    notes = []
+    for part, section in report["parts"].items():
+        for mutant in section["mutants"]:
+            if mutant["outcome"] == "equivalent":
+                notes.append(f'{part} {mutant["id"]}: {mutant["explanation"]}')
+    note = (" Every equivalent mutant is excluded from the detection rate."
+            if any(section["overall"]["equivalent_excluded"] for section in report["parts"].values())
+            else " No controlled corruption was equivalent.")
+    html = ("<section id=\"mutation\"><h2>Mutation testing</h2>"
+            + _table(headers, rows)
+            + f"<p>{escape(note.strip())}</p>"
+            + "".join(f"<p>{escape(item)}</p>" for item in notes)
+            + "</section>")
+    markdown = "\n## Mutation testing\n\n" + _md_table(headers, rows) + "\n" + note.strip() + "\n"
+    if notes:
+        markdown += "\n".join(notes) + "\n"
+    return html, markdown, {"status": report["status"], "parts": {
+        name: section["overall"] for name, section in report["parts"].items()}}
+
+
 def _family_extremes(by_family: dict) -> tuple[str, str]:
     scores = {family: entry["accuracy"] for family, entry in by_family.items() if entry["scored"]}
     if not scores:
@@ -589,6 +630,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
     attempt_rows = [(name, mode, count) for (name, mode), count in attempts.items()]
     attempt_headers = ("Model", "Mode", "API calls")
     attempt_note = f"{attempts.total()} API calls recorded, including smoke checks and retries." if attempts else ""
+    mutation_html, mutation_md, mutation_metrics = mutation_section(validation_dir)
     html = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -597,7 +639,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
 <body><header><div><h1>NakshaBench</h1><p>{escape(dataset_note)}</p>
 <nav aria-label="Report sections"><a href="#results">Results</a><a href="#variation">Variation</a>
 <a href="#priors">Answer priors</a><a href="#errors">Errors</a><a href="#validation">Validation</a>
-<a href="#reproduce">Reproduce</a></nav></div></header>
+<a href="#mutation">Mutation</a><a href="#reproduce">Reproduce</a></nav></div></header>
 <main>
 <section id="results"><h2>Benchmark results</h2><p>{escape(live_note)}</p>{_table(HEADERS, rows)}
 <p>{escape(chance_note)} {escape(scoring_note)}</p><p>{escape(priors['majority_note'])} {escape(scale_chance_note)}</p>
@@ -630,6 +672,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
 <details><summary>Road access balance by batch</summary>{_table(("Six-map batch", "Yes", "No"), batches)}</details>
 <details><summary>Complete validation record</summary>
 <pre>{escape(json.dumps(validation, ensure_ascii=False, indent=2, sort_keys=True))}</pre></details></section>
+{mutation_html}
 <section><h2>Limitations</h2><p>{escape(limitations)}</p></section>
 <section id="reproduce"><h2>Reproduce in Windows PowerShell</h2><pre><code>{escape(REPRODUCE)}</code></pre></section>
 </main><footer>Geometry-verified tasks on synthetic cadastral survey sheets.</footer></body></html>
@@ -658,7 +701,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
                ("\n" + _md_table(example_headers, example_rows) if example_rows else "") +
                "\n## Validation\n\n" + _md_table(("Check", "Result"), validation_rows) +
                "\n## Quality rejections by reason\n\n" + _md_table(("Reason", "Count"), rejected) +
-               "\n## Limitations\n\n" + limitations + "\n" +
+               "\n## Limitations\n\n" + limitations + "\n" + mutation_md +
                "\n## Reproduce in Windows PowerShell\n\n```powershell\n" + REPRODUCE + "\n```\n")
     output.mkdir(parents=True, exist_ok=True)
     write_json(output / "metrics.json", {
@@ -673,6 +716,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         "detailed_failures": detailed_failures, "upper_tier_comparison": tier_comparison,
         "script_gap_findings": script_findings,
         "api_calls": {"total": attempts.total(), "columns": attempt_headers, "rows": attempt_rows},
+        "mutation": mutation_metrics,
         "human_audit": {"status": human.get("status", "pending"), "summary": human_status},
         "cross_platform": cross_platform,
         "headline": {"columns": HEADERS, "rows": rows},

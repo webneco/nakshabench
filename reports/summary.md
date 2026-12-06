@@ -321,6 +321,30 @@ Each block-count miss was made by a single vision model.
 
 The maps use synthetic geometry and selected scan artefacts. Tasks can share a map. All configured live models are from one provider.
 
+## Mutation testing
+
+| Part | Type | Mutants | Detected | Survived | Equivalent excluded | Detection rate |
+| --- | --- | --- | --- | --- | --- | --- |
+| code | overall | 6 | 6 | 0 | 0 | 100.0% |
+| code | adjacency_corner_touch | 1 | 1 | 0 | 0 | 100.0% |
+| code | area_compare_reversed | 1 | 1 | 0 | 0 | 100.0% |
+| code | block_count_off_by_one | 1 | 1 | 0 | 0 | 100.0% |
+| code | direction_ignores_rotation | 1 | 1 | 0 | 0 | 100.0% |
+| code | label_inside_plot_skipped | 1 | 1 | 0 | 0 | 100.0% |
+| code | shared_edge_wrong_tolerance | 1 | 1 | 0 | 0 | 100.0% |
+| data | overall | 10 | 10 | 0 | 0 | 100.0% |
+| data | area_vertex | 1 | 1 | 0 | 0 | 100.0% |
+| data | label_box_outside | 1 | 1 | 0 | 0 | 100.0% |
+| data | north_rotation | 1 | 1 | 0 | 0 | 100.0% |
+| data | off_by_one_integer | 2 | 2 | 0 | 0 | 100.0% |
+| data | plot_reassigned_block | 1 | 1 | 0 | 0 | 100.0% |
+| data | scale_bar_length | 1 | 1 | 0 | 0 | 100.0% |
+| data | swapped_plot_labels | 1 | 1 | 0 | 0 | 100.0% |
+| data | symbol_moved | 1 | 1 | 0 | 0 | 100.0% |
+| data | wrong_answer_key | 1 | 1 | 0 | 0 | 100.0% |
+
+No controlled corruption was equivalent.
+
 ## Reproduce in Windows PowerShell
 
 ```powershell

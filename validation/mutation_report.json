@@ -1,0 +1,304 @@
+{
+  "parts": {
+    "code": {
+      "by_type": {
+        "adjacency_corner_touch": {
+          "detected": 1,
+          "detection_rate": 1.0,
+          "equivalent_excluded": 0,
+          "mutants": 1,
+          "survived": 0
+        },
+        "area_compare_reversed": {
+          "detected": 1,
+          "detection_rate": 1.0,
+          "equivalent_excluded": 0,
+          "mutants": 1,
+          "survived": 0
+        },
+        "block_count_off_by_one": {
+          "detected": 1,
+          "detection_rate": 1.0,
+          "equivalent_excluded": 0,
+          "mutants": 1,
+          "survived": 0
+        },
+        "direction_ignores_rotation": {
+          "detected": 1,
+          "detection_rate": 1.0,
+          "equivalent_excluded": 0,
+          "mutants": 1,
+          "survived": 0
+        },
+        "label_inside_plot_skipped": {
+          "detected": 1,
+          "detection_rate": 1.0,
+          "equivalent_excluded": 0,
+          "mutants": 1,
+          "survived": 0
+        },
+        "shared_edge_wrong_tolerance": {
+          "detected": 1,
+          "detection_rate": 1.0,
+          "equivalent_excluded": 0,
+          "mutants": 1,
+          "survived": 0
+        }
+      },
+      "mutants": [
+        {
+          "explanation": "Area comparison returns the label of the smaller plot. Guard result: tests.test_00_guards::test_area_comparison_returns_larger_plot.",
+          "failed_tests": [
+            "tests.test_00_guards::test_area_comparison_returns_larger_plot"
+          ],
+          "file": "nakshabench/verifier/__init__.py",
+          "id": "area_compare_reversed",
+          "outcome": "detected",
+          "type": "area_compare_reversed"
+        },
+        {
+          "explanation": "A corner touch counts as a shared edge because the positive-length requirement is removed. Guard result: tests.test_00_guards::test_corner_touch_is_not_shared_edge.",
+          "failed_tests": [
+            "tests.test_00_guards::test_corner_touch_is_not_shared_edge"
+          ],
+          "file": "nakshabench/verifier/geometry.py",
+          "id": "adjacency_corner_touch",
+          "outcome": "detected",
+          "type": "adjacency_corner_touch"
+        },
+        {
+          "explanation": "The page-up direction ignores scene rotation and repeats the true-north neighbour. Guard result: tests.test_00_guards::test_direction_naive_uses_rotation.",
+          "failed_tests": [
+            "tests.test_00_guards::test_direction_naive_uses_rotation"
+          ],
+          "file": "nakshabench/verifier/__init__.py",
+          "id": "direction_ignores_rotation",
+          "outcome": "detected",
+          "type": "direction_ignores_rotation"
+        },
+        {
+          "explanation": "Block counting adds one to the number of plots whose interiors lie in the block. Guard result: tests.test_00_guards::test_block_count_matches_members.",
+          "failed_tests": [
+            "tests.test_00_guards::test_block_count_matches_members"
+          ],
+          "file": "nakshabench/verifier/__init__.py",
+          "id": "block_count_off_by_one",
+          "outcome": "detected",
+          "type": "block_count_off_by_one"
+        },
+        {
+          "explanation": "Render QA no longer rejects a label box that sits outside its plot polygon. Guard result: tests.test_00_guards::test_label_box_must_lie_inside_plot.",
+          "failed_tests": [
+            "tests.test_00_guards::test_label_box_must_lie_inside_plot"
+          ],
+          "file": "nakshabench/qa/checks.py",
+          "id": "label_inside_plot_skipped",
+          "outcome": "detected",
+          "type": "label_inside_plot_skipped"
+        },
+        {
+          "explanation": "Shared-edge overlap uses 1e-8 m instead of the 0.01 m scene grid. Guard result: tests.test_00_guards::test_shared_edge_uses_grid_tolerance.",
+          "failed_tests": [
+            "tests.test_00_guards::test_shared_edge_uses_grid_tolerance"
+          ],
+          "file": "nakshabench/verifier/__init__.py",
+          "id": "shared_edge_wrong_tolerance",
+          "outcome": "detected",
+          "type": "shared_edge_wrong_tolerance"
+        }
+      ],
+      "overall": {
+        "detected": 6,
+        "detection_rate": 1.0,
+        "equivalent_excluded": 0,
+        "mutants": 6,
+        "survived": 0
+      }
+    },
+    "data": {
+      "by_type": {
+        "area_vertex": {
+          "detected": 1,
+          "detection_rate": 1.0,
+          "equivalent_excluded": 0,
+          "mutants": 1,
+          "survived": 0
+        },
+        "label_box_outside": {
+          "detected": 1,
+          "detection_rate": 1.0,
+          "equivalent_excluded": 0,
+          "mutants": 1,
+          "survived": 0
+        },
+        "north_rotation": {
+          "detected": 1,
+          "detection_rate": 1.0,
+          "equivalent_excluded": 0,
+          "mutants": 1,
+          "survived": 0
+        },
+        "off_by_one_integer": {
+          "detected": 2,
+          "detection_rate": 1.0,
+          "equivalent_excluded": 0,
+          "mutants": 2,
+          "survived": 0
+        },
+        "plot_reassigned_block": {
+          "detected": 1,
+          "detection_rate": 1.0,
+          "equivalent_excluded": 0,
+          "mutants": 1,
+          "survived": 0
+        },
+        "scale_bar_length": {
+          "detected": 1,
+          "detection_rate": 1.0,
+          "equivalent_excluded": 0,
+          "mutants": 1,
+          "survived": 0
+        },
+        "swapped_plot_labels": {
+          "detected": 1,
+          "detection_rate": 1.0,
+          "equivalent_excluded": 0,
+          "mutants": 1,
+          "survived": 0
+        },
+        "symbol_moved": {
+          "detected": 1,
+          "detection_rate": 1.0,
+          "equivalent_excluded": 0,
+          "mutants": 1,
+          "survived": 0
+        },
+        "wrong_answer_key": {
+          "detected": 1,
+          "detection_rate": 1.0,
+          "equivalent_excluded": 0,
+          "mutants": 1,
+          "survived": 0
+        }
+      },
+      "mutants": [
+        {
+          "after_answer": "yes",
+          "before_answer": "yes",
+          "explanation": "The recorded answer is replaced by the other valid yes or no value. the recorded answer 'no' no longer matches verifier answer 'yes'.",
+          "id": "wrong_answer_key:map-002-7422958c-road_access-958",
+          "issues": [],
+          "outcome": "detected",
+          "task_id": "map-002-7422958c-road_access-958",
+          "type": "wrong_answer_key"
+        },
+        {
+          "after_answer": 3,
+          "before_answer": 3,
+          "explanation": "The adjacency count answer is one higher than the verified count. the recorded answer 4 no longer matches verifier answer 3.",
+          "id": "off_by_one_integer:map-004-66d414bd-adjacency_count-462",
+          "issues": [],
+          "outcome": "detected",
+          "task_id": "map-004-66d414bd-adjacency_count-462",
+          "type": "off_by_one_integer"
+        },
+        {
+          "after_answer": 8,
+          "before_answer": 8,
+          "explanation": "The block count answer is one higher than the verified count. the recorded answer 9 no longer matches verifier answer 8.",
+          "id": "off_by_one_integer:map-002-7422958c-block_count-F",
+          "issues": [],
+          "outcome": "detected",
+          "task_id": "map-002-7422958c-block_count-F",
+          "type": "off_by_one_integer"
+        },
+        {
+          "after_answer": 296,
+          "before_answer": 337,
+          "explanation": "The labels of the two compared plots are exchanged in the scene. verifier answer changed from 337 to 296.",
+          "id": "swapped_plot_labels:map-001-91f993d6-area_compare-296-337",
+          "issues": [],
+          "outcome": "detected",
+          "task_id": "map-001-91f993d6-area_compare-296-337",
+          "type": "swapped_plot_labels"
+        },
+        {
+          "after_answer": 45,
+          "before_answer": 45,
+          "explanation": "The referenced plot's label box is moved outside every plot polygon. render QA reported qa_label_outside_plot.",
+          "id": "label_box_outside:map-001-91f993d6-label_symbol-temple",
+          "issues": [
+            "qa_label_outside_plot"
+          ],
+          "outcome": "detected",
+          "task_id": "map-001-91f993d6-label_symbol-temple",
+          "type": "label_box_outside"
+        },
+        {
+          "after_answer": 220,
+          "before_answer": 45,
+          "explanation": "The symbol point is moved into a different host plot. verifier answer changed from 45 to 220.",
+          "id": "symbol_moved:map-001-91f993d6-label_symbol-temple",
+          "issues": [
+            "symbol_outside_host:temple"
+          ],
+          "outcome": "detected",
+          "task_id": "map-001-91f993d6-label_symbol-temple",
+          "type": "symbol_moved"
+        },
+        {
+          "after_answer": null,
+          "before_answer": 8,
+          "explanation": "One member is recorded on another block and the original block polygon no longer contains it. verifier answer changed from 8 to None.",
+          "id": "plot_reassigned_block:map-002-7422958c-block_count-F",
+          "issues": [],
+          "outcome": "detected",
+          "task_id": "map-002-7422958c-block_count-F",
+          "type": "plot_reassigned_block"
+        },
+        {
+          "after_answer": "D",
+          "before_answer": "D",
+          "explanation": "scene.scale_m is increased by at least 25 percent. render QA reported qa_scale_bar_length.",
+          "id": "scale_bar_length:map-001-91f993d6-scale_length-188-901",
+          "issues": [
+            "qa_scale_bar_length"
+          ],
+          "outcome": "detected",
+          "task_id": "map-001-91f993d6-scale_length-188-901",
+          "type": "scale_bar_length"
+        },
+        {
+          "after_answer": 188,
+          "before_answer": 188,
+          "explanation": "scene.rotation is increased by 90 degrees. render QA reported qa_north_arrow.",
+          "id": "north_rotation:map-001-91f993d6-direction-73-west",
+          "issues": [
+            "qa_north_arrow"
+          ],
+          "outcome": "detected",
+          "task_id": "map-001-91f993d6-direction-73-west",
+          "type": "north_rotation"
+        },
+        {
+          "after_answer": 296,
+          "before_answer": 337,
+          "explanation": "One outer-ring vertex of the smaller plot is moved outward until that plot is larger. verifier answer changed from 337 to 296.",
+          "id": "area_vertex:map-001-91f993d6-area_compare-296-337",
+          "issues": [],
+          "outcome": "detected",
+          "task_id": "map-001-91f993d6-area_compare-296-337",
+          "type": "area_vertex"
+        }
+      ],
+      "overall": {
+        "detected": 10,
+        "detection_rate": 1.0,
+        "equivalent_excluded": 0,
+        "mutants": 10,
+        "survived": 0
+      }
+    }
+  },
+  "status": "pass"
+}

@@ -4634,6 +4634,25 @@
       "provider_errors": 0
     }
   },
+  "mutation": {
+    "parts": {
+      "code": {
+        "detected": 6,
+        "detection_rate": 1.0,
+        "equivalent_excluded": 0,
+        "mutants": 6,
+        "survived": 0
+      },
+      "data": {
+        "detected": 10,
+        "detection_rate": 1.0,
+        "equivalent_excluded": 0,
+        "mutants": 10,
+        "survived": 0
+      }
+    },
+    "status": "pass"
+  },
   "north_probe_count": 30,
   "north_probe_maps": 13,
   "script_gap_findings": {
