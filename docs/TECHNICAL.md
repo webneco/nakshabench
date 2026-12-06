@@ -40,32 +40,38 @@ A balanced map plan varies the five knobs. A constrained sample reserves extra d
 
 A separate NumPy implementation reads scene JSON and recomputes area, centroid, edge overlap, containment, and bearings. The accepted key always agrees with that computation. Pixel QA inspects pre-scan text and checks label margins, font sizes, overlaps, and symbol containment. The validation ledger records every proposed task, its quality outcome, knob coverage, answer balance, label-area correlation, and perceptual hashes. Linux repeat generation was byte-identical. Windows reproduced the answers and decoded pixels and matched metadata rounded to six decimals.
 
-The common prompt requests a final `ANSWER: value` line. The Anthropic runs use low effort and a 2,048-token output limit. The evaluator keeps raw responses, parsed answers, elapsed time, usage, and errors. The offline oracle checks the full path from the key through grading. Uniform chance, family-majority priors, and the live question-only run supply comparison scores. The repository also includes a 30-question human audit. A direction answer equal to the distinct page-up alternative is labelled `ignored_north`. The report gives the number of eligible direction questions.
+The prompts request a final `ANSWER: value` line. The Anthropic runs use low effort and a 2,048-token output limit. The evaluator keeps raw responses, parsed answers, elapsed time, usage, and errors. The offline oracle checks the full path from the key through grading. The question-only comparisons include a refusals-allowed run and a prompt that requires a best guess without an image. The best-guess analysis compares responses, analytical chance, and vision accuracy on the same sampled questions. The repository also includes a 30-question human audit. A direction answer equal to the distinct page-up alternative is labelled `ignored_north`.
 
 ## Findings and limitations
 
 <!-- findings:start -->
 The frozen set contains 192 tasks across 36 maps. 30 of 40 direction tasks have a visible, distinct page-up answer across 13 maps.
 
-claude-haiku-5-5 scored 142/192 (74.0%). It selected the page-up answer on 6/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was -40.1 percentage points. Its accuracy gap versus the question-only baseline was +64.1 percentage points on 192 shared tasks.
+claude-haiku-5-5 scored 142/192 (74.0%). It selected the page-up answer on 6/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was -40.1 percentage points (95% CI -50.6 to -28.4). Its accuracy gap versus the refusals-allowed blind baseline was +64.1 percentage points on 192 shared tasks. Its accuracy gap versus the best-guess blind baseline was +50.0 percentage points on 16 shared tasks.
 
-claude-sonnet-5-5 scored 181/192 (94.3%). It selected the page-up answer on 1/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was -3.2 percentage points. Its accuracy gap versus the question-only baseline was +84.4 percentage points on 192 shared tasks.
+claude-sonnet-5-5 scored 181/192 (94.3%). It selected the page-up answer on 1/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was -3.2 percentage points (95% CI -10.7 to +3.8). Its accuracy gap versus the refusals-allowed blind baseline was +84.4 percentage points on 192 shared tasks. Its accuracy gap versus the best-guess blind baseline was +62.5 percentage points on 16 shared tasks.
 
-claude-opus-5-5 scored 183/192 (95.3%). It selected the page-up answer on 0/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was -7.4 percentage points. Its accuracy gap versus the question-only baseline was +85.4 percentage points on 192 shared tasks.
+claude-opus-5-5 scored 183/192 (95.3%). It selected the page-up answer on 0/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was -7.4 percentage points (95% CI -14.8 to -1.2). Its accuracy gap versus the refusals-allowed blind baseline was +85.4 percentage points on 192 shared tasks. Its accuracy gap versus the best-guess blind baseline was +62.5 percentage points on 16 shared tasks.
 
-blind:claude-haiku-5-5 scored 19/192 (9.9%). It selected the page-up answer on 0/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was +9.6 percentage points.
+Blind (best guess) - claude-haiku-5-5 scored 4/16 (25.0%). It selected the page-up answer on 0/1 diagnostic questions. Its Devanagari minus Latin accuracy gap was +7.3 percentage points (95% CI -38.6 to +40.8).
 
-Oracle (offline key check) scored 192/192 (100.0%). It selected the page-up answer on 0/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was +0.0 percentage points.
+Blind (refusals allowed) - claude-haiku-5-5 scored 19/192 (9.9%). It selected the page-up answer on 0/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was +9.6 percentage points (95% CI +1.0 to +18.6).
 
-Random (offline draw) scored 35/192 (18.2%). It selected the page-up answer on 2/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was -4.8 percentage points.
+Oracle (offline key check) scored 192/192 (100.0%). It selected the page-up answer on 0/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was +0.0 percentage points (95% CI -3.9 to +3.8).
 
-Family majority (in-sample) scored 40/192 (20.8%). Its Devanagari minus Latin accuracy gap was +6.7 percentage points.
+Random (offline draw) scored 35/192 (18.2%). It selected the page-up answer on 2/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was -4.8 percentage points (95% CI -15.7 to +6.2).
 
-Accuracy improved at both tier transitions in 3 of 7 comparable families. Those families were adjacency count, direction, scale length.
+Family majority (in-sample) scored 40/192 (20.8%). Its Devanagari minus Latin accuracy gap was +6.7 percentage points (95% CI -4.8 to +18.1).
+
+Overall accuracy intervals for claude-sonnet-5-5 and claude-opus-5-5 overlap. The Devanagari gap intervals for claude-sonnet-5-5 and claude-opus-5-5 overlap.
+
+claude-opus-5-5 had 9 scored failures across adjacency count (1), block count (1), direction (4), label symbol (1), road access (1), scale length (1).
+
+claude-sonnet-5-5 had 11 scored failures across adjacency count (3), block count (1), direction (5), scale length (2).
 
 The human audit is pending.
 <!-- findings:end -->
 
 [Measured results](../reports/summary.md) · [Validation evidence](VALIDATION.md)
 
-The maps use synthetic geometry and selected scan artefacts. All evaluated live models are from one provider. Integer supports and choice construction give some families substantial chance accuracy. Wilson intervals treat task outcomes as independent even though tasks can share a map. The audit sample has limited precision.
+The maps use synthetic geometry and selected scan artefacts. All evaluated live models are from one provider. Integer supports and choice construction give some families substantial chance accuracy. The best-guess sample is small. Wilson intervals treat task outcomes as independent even though tasks can share a map. The script gaps combine the two groups' Wilson intervals using [Newcombe's method](https://pubmed.ncbi.nlm.nih.gov/9595617/). The audit sample has limited precision.

@@ -4,15 +4,16 @@
 
 Live vision scores are available. Matched comparisons use tasks scored in both runs.
 
-| Model or baseline | Accuracy (95% Wilson CI) | Best family | Worst family | Ignored north | Devanagari minus Latin |
+| Model or baseline | Accuracy (95% Wilson CI) | Best family | Worst family | Ignored north | Devanagari minus Latin (95% CI) |
 | --- | --- | --- | --- | --- | --- |
-| claude-haiku-5-5 | 74.0% (67.3% to 79.7%) | block_count (96.0%) | direction (52.5%) | 6/30 (20.0%) | -40.1 pp |
-| claude-sonnet-5-5 | 94.3% (90.0% to 96.8%) | area_compare, label_symbol, road_access (100.0%) | direction (87.5%) | 1/30 (3.3%) | -3.2 pp |
-| claude-opus-5-5 | 95.3% (91.3% to 97.5%) | area_compare (100.0%) | direction (90.0%) | 0/30 (0.0%) | -7.4 pp |
-| blind:claude-haiku-5-5 | 9.9% (6.4% to 14.9%) | road_access (26.9%) | adjacency_count, block_count, direction, label_symbol (0.0%) | 0/30 (0.0%) | +9.6 pp |
-| Oracle (offline key check) | 100.0% (98.0% to 100.0%) | All tied (100.0%) | All tied (100.0%) | 0/30 (0.0%) | +0.0 pp |
-| Random (offline draw) | 18.2% (13.4% to 24.3%) | area_compare (44.0%) | label_symbol (0.0%) | 2/30 (6.7%) | -4.8 pp |
-| Family majority (in-sample) | 20.8% (15.7% to 27.1%) | road_access (50.0%) | label_symbol (3.8%) | 0/30 (0.0%) | +6.7 pp |
+| claude-haiku-5-5 | 74.0% (67.3% to 79.7%) | block_count (96.0%) | direction (52.5%) | 6/30 (20.0%) | -40.1 pp (-50.6 to -28.4 pp) |
+| claude-sonnet-5-5 | 94.3% (90.0% to 96.8%) | area_compare, label_symbol, road_access (100.0%) | direction (87.5%) | 1/30 (3.3%) | -3.2 pp (-10.7 to +3.8 pp) |
+| claude-opus-5-5 | 95.3% (91.3% to 97.5%) | area_compare (100.0%) | direction (90.0%) | 0/30 (0.0%) | -7.4 pp (-14.8 to -1.2 pp) |
+| Blind (best guess) - claude-haiku-5-5 | 25.0% (10.2% to 49.5%) [16/192 scored] | area_compare (100.0%) | adjacency_count, block_count, direction, label_symbol, road_access (0.0%) | 0/1 (0.0%) [1/30 scored] | +7.3 pp (-38.6 to +40.8 pp) |
+| Blind (refusals allowed) - claude-haiku-5-5 | 9.9% (6.4% to 14.9%) | road_access (26.9%) | adjacency_count, block_count, direction, label_symbol (0.0%) | 0/30 (0.0%) | +9.6 pp (+1.0 to +18.6 pp) |
+| Oracle (offline key check) | 100.0% (98.0% to 100.0%) | All tied (100.0%) | All tied (100.0%) | 0/30 (0.0%) | +0.0 pp (-3.9 to +3.8 pp) |
+| Random (offline draw) | 18.2% (13.4% to 24.3%) | area_compare (44.0%) | label_symbol (0.0%) | 2/30 (6.7%) | -4.8 pp (-15.7 to +6.2 pp) |
+| Family majority (in-sample) | 20.8% (15.7% to 27.1%) | road_access (50.0%) | label_symbol (3.8%) | 0/30 (0.0%) | +6.7 pp (-4.8 to +18.1 pp) |
 | Random (analytical) | 20.6% expected |  |  |  |  |
 | Human audit | Pending |  |  |  |  |
 
@@ -26,19 +27,22 @@ Provider request failures are listed separately. Accuracy and Wilson intervals u
 
 | Vision model | Reference | Paired tasks | Vision (95% Wilson CI) | Reference (95% Wilson CI) | Accuracy gap |
 | --- | --- | --- | --- | --- | --- |
-| claude-haiku-5-5 | blind:claude-haiku-5-5 | 192 | 74.0% (67.3% to 79.7%) | 9.9% (6.4% to 14.9%) | +64.1 pp |
+| claude-haiku-5-5 | Blind (best guess) - claude-haiku-5-5 | 16 | 75.0% (50.5% to 89.8%) | 25.0% (10.2% to 49.5%) | +50.0 pp |
+| claude-haiku-5-5 | Blind (refusals allowed) - claude-haiku-5-5 | 192 | 74.0% (67.3% to 79.7%) | 9.9% (6.4% to 14.9%) | +64.1 pp |
 | claude-haiku-5-5 | Random (offline draw) | 192 | 74.0% (67.3% to 79.7%) | 18.2% (13.4% to 24.3%) | +55.7 pp |
 | claude-haiku-5-5 | Family majority (in-sample) | 192 | 74.0% (67.3% to 79.7%) | 20.8% (15.7% to 27.1%) | +53.1 pp |
-| claude-sonnet-5-5 | blind:claude-haiku-5-5 | 192 | 94.3% (90.0% to 96.8%) | 9.9% (6.4% to 14.9%) | +84.4 pp |
+| claude-sonnet-5-5 | Blind (best guess) - claude-haiku-5-5 | 16 | 87.5% (64.0% to 96.5%) | 25.0% (10.2% to 49.5%) | +62.5 pp |
+| claude-sonnet-5-5 | Blind (refusals allowed) - claude-haiku-5-5 | 192 | 94.3% (90.0% to 96.8%) | 9.9% (6.4% to 14.9%) | +84.4 pp |
 | claude-sonnet-5-5 | Random (offline draw) | 192 | 94.3% (90.0% to 96.8%) | 18.2% (13.4% to 24.3%) | +76.0 pp |
 | claude-sonnet-5-5 | Family majority (in-sample) | 192 | 94.3% (90.0% to 96.8%) | 20.8% (15.7% to 27.1%) | +73.4 pp |
-| claude-opus-5-5 | blind:claude-haiku-5-5 | 192 | 95.3% (91.3% to 97.5%) | 9.9% (6.4% to 14.9%) | +85.4 pp |
+| claude-opus-5-5 | Blind (best guess) - claude-haiku-5-5 | 16 | 87.5% (64.0% to 96.5%) | 25.0% (10.2% to 49.5%) | +62.5 pp |
+| claude-opus-5-5 | Blind (refusals allowed) - claude-haiku-5-5 | 192 | 95.3% (91.3% to 97.5%) | 9.9% (6.4% to 14.9%) | +85.4 pp |
 | claude-opus-5-5 | Random (offline draw) | 192 | 95.3% (91.3% to 97.5%) | 18.2% (13.4% to 24.3%) | +77.1 pp |
 | claude-opus-5-5 | Family majority (in-sample) | 192 | 95.3% (91.3% to 97.5%) | 20.8% (15.7% to 27.1%) | +74.5 pp |
 
 ## API calls
 
-768 API calls recorded, including smoke checks and retries.
+784 API calls recorded, including smoke checks and retries.
 
 | Model | Mode | API calls |
 | --- | --- | --- |
@@ -46,61 +50,144 @@ Provider request failures are listed separately. Accuracy and Wilson intervals u
 | claude-sonnet-5-5 | vision | 192 |
 | claude-opus-5-5 | vision | 192 |
 | claude-haiku-5-5 | blind | 192 |
+| claude-haiku-5-5 | blind_guess | 16 |
 
 ## Accuracy by family
 
-| Family | claude-haiku-5-5 | claude-sonnet-5-5 | claude-opus-5-5 | blind:claude-haiku-5-5 | Oracle (offline key check) | Random (offline draw) | Family majority (in-sample) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| label_symbol | 19/26 (73.1%) | 26/26 (100.0%) | 25/26 (96.2%) | 0/26 (0.0%) | 26/26 (100.0%) | 0/26 (0.0%) | 1/26 (3.8%) |
-| adjacency_count | 17/25 (68.0%) | 22/25 (88.0%) | 24/25 (96.0%) | 0/25 (0.0%) | 25/25 (100.0%) | 1/25 (4.0%) | 11/25 (44.0%) |
-| area_compare | 22/25 (88.0%) | 25/25 (100.0%) | 25/25 (100.0%) | 6/25 (24.0%) | 25/25 (100.0%) | 11/25 (44.0%) | 1/25 (4.0%) |
-| road_access | 19/26 (73.1%) | 26/26 (100.0%) | 25/26 (96.2%) | 7/26 (26.9%) | 26/26 (100.0%) | 10/26 (38.5%) | 13/26 (50.0%) |
-| scale_length | 20/25 (80.0%) | 23/25 (92.0%) | 24/25 (96.0%) | 6/25 (24.0%) | 25/25 (100.0%) | 7/25 (28.0%) | 7/25 (28.0%) |
-| direction | 21/40 (52.5%) | 35/40 (87.5%) | 36/40 (90.0%) | 0/40 (0.0%) | 40/40 (100.0%) | 3/40 (7.5%) | 2/40 (5.0%) |
-| block_count | 24/25 (96.0%) | 24/25 (96.0%) | 24/25 (96.0%) | 0/25 (0.0%) | 25/25 (100.0%) | 3/25 (12.0%) | 5/25 (20.0%) |
+| Family | Analytical chance | claude-haiku-5-5 | claude-sonnet-5-5 | claude-opus-5-5 | Blind (best guess) - claude-haiku-5-5 | Blind (refusals allowed) - claude-haiku-5-5 | Oracle (offline key check) | Random (offline draw) | Family majority (in-sample) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| label_symbol | 4.7% | 19/26 (73.1%) | 26/26 (100.0%) | 25/26 (96.2%) | 0/2 (0.0%) | 0/26 (0.0%) | 26/26 (100.0%) | 0/26 (0.0%) | 1/26 (3.8%) |
+| adjacency_count | 11.1% | 17/25 (68.0%) | 22/25 (88.0%) | 24/25 (96.0%) | 0/3 (0.0%) | 0/25 (0.0%) | 25/25 (100.0%) | 1/25 (4.0%) | 11/25 (44.0%) |
+| area_compare | 50.0% | 22/25 (88.0%) | 25/25 (100.0%) | 25/25 (100.0%) | 3/3 (100.0%) | 6/25 (24.0%) | 25/25 (100.0%) | 11/25 (44.0%) | 1/25 (4.0%) |
+| road_access | 50.0% | 19/26 (73.1%) | 26/26 (100.0%) | 25/26 (96.2%) | 0/2 (0.0%) | 7/26 (26.9%) | 26/26 (100.0%) | 10/26 (38.5%) | 13/26 (50.0%) |
+| scale_length | 25.0% | 20/25 (80.0%) | 23/25 (92.0%) | 24/25 (96.0%) | 1/2 (50.0%) | 6/25 (24.0%) | 25/25 (100.0%) | 7/25 (28.0%) | 7/25 (28.0%) |
+| direction | 4.7% | 21/40 (52.5%) | 35/40 (87.5%) | 36/40 (90.0%) | 0/2 (0.0%) | 0/40 (0.0%) | 40/40 (100.0%) | 3/40 (7.5%) | 2/40 (5.0%) |
+| block_count | 7.7% | 24/25 (96.0%) | 24/25 (96.0%) | 24/25 (96.0%) | 0/2 (0.0%) | 0/25 (0.0%) | 25/25 (100.0%) | 3/25 (12.0%) | 5/25 (20.0%) |
+
+## Parse-failure rates by family
+
+| Family | claude-haiku-5-5 | claude-sonnet-5-5 | claude-opus-5-5 | Blind (best guess) - claude-haiku-5-5 | Blind (refusals allowed) - claude-haiku-5-5 | Oracle (offline key check) | Random (offline draw) | Family majority (in-sample) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| label_symbol | 0.0% | 0.0% | 0.0% | 0.0% | 100.0% | 0.0% | 0.0% | 0.0% |
+| adjacency_count | 0.0% | 0.0% | 0.0% | 0.0% | 76.0% | 0.0% | 0.0% | 0.0% |
+| area_compare | 0.0% | 0.0% | 0.0% | 0.0% | 76.0% | 0.0% | 0.0% | 0.0% |
+| road_access | 0.0% | 0.0% | 0.0% | 0.0% | 38.5% | 0.0% | 0.0% | 0.0% |
+| scale_length | 0.0% | 0.0% | 0.0% | 0.0% | 28.0% | 0.0% | 0.0% | 0.0% |
+| direction | 0.0% | 0.0% | 0.0% | 0.0% | 80.0% | 0.0% | 0.0% | 0.0% |
+| block_count | 0.0% | 0.0% | 0.0% | 0.0% | 100.0% | 0.0% | 0.0% | 0.0% |
+
+## Matched blind comparison by family
+
+The best-guess baseline scored 16 of 192 tasks. The family-stratified sample uses the calls available under the shared cap. Each chance estimate uses the scored blind questions in that family, and each vision comparison uses shared scored tasks.
+
+| Family | Blind (best guess) | Analytical chance | Blind parse-failure rate | claude-haiku-5-5 | claude-sonnet-5-5 | claude-opus-5-5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| label_symbol | 0/2 (0.0%) | 2.0% | 0.0% | 2/2 (100.0%) | 2/2 (100.0%) | 1/2 (50.0%) |
+| adjacency_count | 0/3 (0.0%) | 11.1% | 0.0% | 1/3 (33.3%) | 2/3 (66.7%) | 2/3 (66.7%) |
+| area_compare | 3/3 (100.0%) | 50.0% | 0.0% | 2/3 (66.7%) | 3/3 (100.0%) | 3/3 (100.0%) |
+| road_access | 0/2 (0.0%) | 50.0% | 0.0% | 2/2 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) |
+| scale_length | 1/2 (50.0%) | 25.0% | 0.0% | 2/2 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) |
+| direction | 0/2 (0.0%) | 5.1% | 0.0% | 1/2 (50.0%) | 1/2 (50.0%) | 2/2 (100.0%) |
+| block_count | 0/2 (0.0%) | 7.7% | 0.0% | 2/2 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) |
 
 ## Accuracy across model tiers by family
 
-| Family | Shared tasks | claude-haiku-5-5 | claude-sonnet-5-5 | claude-opus-5-5 | Improves at every step |
+| Family | Shared tasks | claude-haiku-5-5 | claude-sonnet-5-5 | claude-opus-5-5 | Improves with separated intervals at every step |
 | --- | --- | --- | --- | --- | --- |
-| label_symbol | 26 | 73.1% | 100.0% | 96.2% | No |
-| adjacency_count | 25 | 68.0% | 88.0% | 96.0% | Yes |
-| area_compare | 25 | 88.0% | 100.0% | 100.0% | No |
-| road_access | 26 | 73.1% | 100.0% | 96.2% | No |
-| scale_length | 25 | 80.0% | 92.0% | 96.0% | Yes |
-| direction | 40 | 52.5% | 87.5% | 90.0% | Yes |
-| block_count | 25 | 96.0% | 96.0% | 96.0% | No |
+| label_symbol | 26 | 73.1% | 100.0% | 96.2% | Overlapping CIs |
+| adjacency_count | 25 | 68.0% | 88.0% | 96.0% | Overlapping CIs |
+| area_compare | 25 | 88.0% | 100.0% | 100.0% | Overlapping CIs |
+| road_access | 26 | 73.1% | 100.0% | 96.2% | Overlapping CIs |
+| scale_length | 25 | 80.0% | 92.0% | 96.0% | Overlapping CIs |
+| direction | 40 | 52.5% | 87.5% | 90.0% | Overlapping CIs |
+| block_count | 25 | 96.0% | 96.0% | 96.0% | Overlapping CIs |
 
 ## Accuracy by difficulty knob
 
-| Knob | Level | claude-haiku-5-5 | claude-sonnet-5-5 | claude-opus-5-5 | blind:claude-haiku-5-5 | Oracle (offline key check) | Random (offline draw) | Family majority (in-sample) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| plot_count_tier | easy | 53/67 (79.1%) | 63/67 (94.0%) | 64/67 (95.5%) | 7/67 (10.4%) | 67/67 (100.0%) | 16/67 (23.9%) | 14/67 (20.9%) |
-| plot_count_tier | medium | 48/63 (76.2%) | 60/63 (95.2%) | 61/63 (96.8%) | 3/63 (4.8%) | 63/63 (100.0%) | 5/63 (7.9%) | 8/63 (12.7%) |
-| plot_count_tier | hard | 41/62 (66.1%) | 58/62 (93.5%) | 58/62 (93.5%) | 9/62 (14.5%) | 62/62 (100.0%) | 14/62 (22.6%) | 18/62 (29.0%) |
-| label_px_tier | large | 44/59 (74.6%) | 54/59 (91.5%) | 57/59 (96.6%) | 1/59 (1.7%) | 59/59 (100.0%) | 11/59 (18.6%) | 11/59 (18.6%) |
-| label_px_tier | medium | 50/68 (73.5%) | 64/68 (94.1%) | 65/68 (95.6%) | 9/68 (13.2%) | 68/68 (100.0%) | 12/68 (17.6%) | 13/68 (19.1%) |
-| label_px_tier | small | 48/65 (73.8%) | 63/65 (96.9%) | 61/65 (93.8%) | 9/65 (13.8%) | 65/65 (100.0%) | 12/65 (18.5%) | 16/65 (24.6%) |
-| rotation | none | 64/86 (74.4%) | 83/86 (96.5%) | 83/86 (96.5%) | 9/86 (10.5%) | 86/86 (100.0%) | 16/86 (18.6%) | 17/86 (19.8%) |
-| rotation | rotated | 78/106 (73.6%) | 98/106 (92.5%) | 100/106 (94.3%) | 10/106 (9.4%) | 106/106 (100.0%) | 19/106 (17.9%) | 23/106 (21.7%) |
-| degradation | 0 | 37/49 (75.5%) | 48/49 (98.0%) | 47/49 (95.9%) | 5/49 (10.2%) | 49/49 (100.0%) | 8/49 (16.3%) | 10/49 (20.4%) |
-| degradation | 1 | 30/48 (62.5%) | 46/48 (95.8%) | 44/48 (91.7%) | 5/48 (10.4%) | 48/48 (100.0%) | 8/48 (16.7%) | 11/48 (22.9%) |
-| degradation | 2 | 37/47 (78.7%) | 44/47 (93.6%) | 45/47 (95.7%) | 7/47 (14.9%) | 47/47 (100.0%) | 11/47 (23.4%) | 10/47 (21.3%) |
-| degradation | 3 | 38/48 (79.2%) | 43/48 (89.6%) | 47/48 (97.9%) | 2/48 (4.2%) | 48/48 (100.0%) | 8/48 (16.7%) | 9/48 (18.8%) |
-| script | latin | 91/97 (93.8%) | 93/97 (95.9%) | 96/97 (99.0%) | 5/97 (5.2%) | 97/97 (100.0%) | 20/97 (20.6%) | 17/97 (17.5%) |
-| script | devanagari | 51/95 (53.7%) | 88/95 (92.6%) | 87/95 (91.6%) | 14/95 (14.7%) | 95/95 (100.0%) | 15/95 (15.8%) | 23/95 (24.2%) |
+| Knob | Level | claude-haiku-5-5 | claude-sonnet-5-5 | claude-opus-5-5 | Blind (best guess) - claude-haiku-5-5 | Blind (refusals allowed) - claude-haiku-5-5 | Oracle (offline key check) | Random (offline draw) | Family majority (in-sample) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| plot_count_tier | easy | 53/67 (79.1%) | 63/67 (94.0%) | 64/67 (95.5%) | 2/6 (33.3%) | 7/67 (10.4%) | 67/67 (100.0%) | 16/67 (23.9%) | 14/67 (20.9%) |
+| plot_count_tier | medium | 48/63 (76.2%) | 60/63 (95.2%) | 61/63 (96.8%) | 1/3 (33.3%) | 3/63 (4.8%) | 63/63 (100.0%) | 5/63 (7.9%) | 8/63 (12.7%) |
+| plot_count_tier | hard | 41/62 (66.1%) | 58/62 (93.5%) | 58/62 (93.5%) | 1/7 (14.3%) | 9/62 (14.5%) | 62/62 (100.0%) | 14/62 (22.6%) | 18/62 (29.0%) |
+| label_px_tier | large | 44/59 (74.6%) | 54/59 (91.5%) | 57/59 (96.6%) | 0/3 (0.0%) | 1/59 (1.7%) | 59/59 (100.0%) | 11/59 (18.6%) | 11/59 (18.6%) |
+| label_px_tier | medium | 50/68 (73.5%) | 64/68 (94.1%) | 65/68 (95.6%) | 1/5 (20.0%) | 9/68 (13.2%) | 68/68 (100.0%) | 12/68 (17.6%) | 13/68 (19.1%) |
+| label_px_tier | small | 48/65 (73.8%) | 63/65 (96.9%) | 61/65 (93.8%) | 3/8 (37.5%) | 9/65 (13.8%) | 65/65 (100.0%) | 12/65 (18.5%) | 16/65 (24.6%) |
+| rotation | none | 64/86 (74.4%) | 83/86 (96.5%) | 83/86 (96.5%) | 4/11 (36.4%) | 9/86 (10.5%) | 86/86 (100.0%) | 16/86 (18.6%) | 17/86 (19.8%) |
+| rotation | rotated | 78/106 (73.6%) | 98/106 (92.5%) | 100/106 (94.3%) | 0/5 (0.0%) | 10/106 (9.4%) | 106/106 (100.0%) | 19/106 (17.9%) | 23/106 (21.7%) |
+| degradation | 0 | 37/49 (75.5%) | 48/49 (98.0%) | 47/49 (95.9%) | 1/2 (50.0%) | 5/49 (10.2%) | 49/49 (100.0%) | 8/49 (16.3%) | 10/49 (20.4%) |
+| degradation | 1 | 30/48 (62.5%) | 46/48 (95.8%) | 44/48 (91.7%) | 2/7 (28.6%) | 5/48 (10.4%) | 48/48 (100.0%) | 8/48 (16.7%) | 11/48 (22.9%) |
+| degradation | 2 | 37/47 (78.7%) | 44/47 (93.6%) | 45/47 (95.7%) | 0/4 (0.0%) | 7/47 (14.9%) | 47/47 (100.0%) | 11/47 (23.4%) | 10/47 (21.3%) |
+| degradation | 3 | 38/48 (79.2%) | 43/48 (89.6%) | 47/48 (97.9%) | 1/3 (33.3%) | 2/48 (4.2%) | 48/48 (100.0%) | 8/48 (16.7%) | 9/48 (18.8%) |
+| script | latin | 91/97 (93.8%) | 93/97 (95.9%) | 96/97 (99.0%) | 1/5 (20.0%) | 5/97 (5.2%) | 97/97 (100.0%) | 20/97 (20.6%) | 17/97 (17.5%) |
+| script | devanagari | 51/95 (53.7%) | 88/95 (92.6%) | 87/95 (91.6%) | 3/11 (27.3%) | 14/95 (14.7%) | 95/95 (100.0%) | 15/95 (15.8%) | 23/95 (24.2%) |
 
 ## Devanagari versus Latin
 
-| Model or baseline | Devanagari | Latin | Devanagari minus Latin |
+| Model or baseline | Devanagari | Latin | Devanagari minus Latin (95% CI) |
 | --- | --- | --- | --- |
-| claude-haiku-5-5 | 51/95 (53.7%) | 91/97 (93.8%) | -40.1 pp |
-| claude-sonnet-5-5 | 88/95 (92.6%) | 93/97 (95.9%) | -3.2 pp |
-| claude-opus-5-5 | 87/95 (91.6%) | 96/97 (99.0%) | -7.4 pp |
-| blind:claude-haiku-5-5 | 14/95 (14.7%) | 5/97 (5.2%) | +9.6 pp |
-| Oracle (offline key check) | 95/95 (100.0%) | 97/97 (100.0%) | +0.0 pp |
-| Random (offline draw) | 15/95 (15.8%) | 20/97 (20.6%) | -4.8 pp |
-| Family majority (in-sample) | 23/95 (24.2%) | 17/97 (17.5%) | +6.7 pp |
+| claude-haiku-5-5 | 51/95 (53.7%) | 91/97 (93.8%) | -40.1 pp (-50.6 to -28.4 pp) |
+| claude-sonnet-5-5 | 88/95 (92.6%) | 93/97 (95.9%) | -3.2 pp (-10.7 to +3.8 pp) |
+| claude-opus-5-5 | 87/95 (91.6%) | 96/97 (99.0%) | -7.4 pp (-14.8 to -1.2 pp) |
+| Blind (best guess) - claude-haiku-5-5 | 3/11 (27.3%) | 1/5 (20.0%) | +7.3 pp (-38.6 to +40.8 pp) |
+| Blind (refusals allowed) - claude-haiku-5-5 | 14/95 (14.7%) | 5/97 (5.2%) | +9.6 pp (+1.0 to +18.6 pp) |
+| Oracle (offline key check) | 95/95 (100.0%) | 97/97 (100.0%) | +0.0 pp (-3.9 to +3.8 pp) |
+| Random (offline draw) | 15/95 (15.8%) | 20/97 (20.6%) | -4.8 pp (-15.7 to +6.2 pp) |
+| Family majority (in-sample) | 23/95 (24.2%) | 17/97 (17.5%) | +6.7 pp (-4.8 to +18.1 pp) |
+
+The Devanagari minus Latin 95% CIs combine the two groups' Wilson intervals using Newcombe's method. Overall accuracy intervals for claude-sonnet-5-5 and claude-opus-5-5 overlap. The Devanagari gap intervals for claude-sonnet-5-5 and claude-opus-5-5 overlap.
+
+## Scored failures by family and difficulty
+
+| Family | claude-sonnet-5-5 | claude-opus-5-5 |
+| --- | --- | --- |
+| All scored failures | 11 | 9 |
+| label_symbol | 0 | 1 |
+| adjacency_count | 3 | 1 |
+| area_compare | 0 | 0 |
+| road_access | 0 | 1 |
+| scale_length | 2 | 1 |
+| direction | 5 | 4 |
+| block_count | 1 | 1 |
+
+| Knob | Level | claude-sonnet-5-5 | claude-opus-5-5 |
+| --- | --- | --- | --- |
+| plot_count_tier | easy | 4 | 3 |
+| plot_count_tier | medium | 3 | 2 |
+| plot_count_tier | hard | 4 | 4 |
+| label_px_tier | large | 5 | 2 |
+| label_px_tier | medium | 4 | 3 |
+| label_px_tier | small | 2 | 4 |
+| rotation | none | 3 | 3 |
+| rotation | rotated | 8 | 6 |
+| degradation | 0 | 1 | 2 |
+| degradation | 1 | 2 | 4 |
+| degradation | 2 | 3 | 2 |
+| degradation | 3 | 5 | 1 |
+| script | latin | 4 | 1 |
+| script | devanagari | 7 | 8 |
+
+| Model | Task | Family | Correct | Model answer | Error category | plot_count_tier | label_px_tier | rotation | degradation | script |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| claude-sonnet-5-5 | map-002-7422958c-direction-894-east | direction | 928 | 128 | wrong_script_read | medium | large | rotated | 0 | devanagari |
+| claude-sonnet-5-5 | map-007-27289965-direction-810-south | direction | 116 | 117 | neighbour_confusion | medium | large | rotated | 3 | devanagari |
+| claude-sonnet-5-5 | map-009-1368e98e-adjacency_count-91 | adjacency_count | 3 | 4 | off_by_one | hard | small | none | 2 | devanagari |
+| claude-sonnet-5-5 | map-010-2cb70ad1-scale_length-148-957 | scale_length | C | B | other | hard | large | rotated | 3 | latin |
+| claude-sonnet-5-5 | map-014-902a95c3-block_count-B | block_count | 6 | 7 | off_by_one | easy | large | rotated | 3 | latin |
+| claude-sonnet-5-5 | map-020-fccf84c6-adjacency_count-938 | adjacency_count | 3 | 2 | off_by_one | medium | medium | rotated | 3 | latin |
+| claude-sonnet-5-5 | map-022-fb092cc0-scale_length-206-498 | scale_length | D | B | other | hard | medium | rotated | 2 | latin |
+| claude-sonnet-5-5 | map-026-82bad089-direction-192-east | direction | 637 | 819 | ignored_north | hard | large | rotated | 3 | devanagari |
+| claude-sonnet-5-5 | map-030-a236ac37-adjacency_count-637 | adjacency_count | 2 | 1 | off_by_one | easy | small | rotated | 2 | devanagari |
+| claude-sonnet-5-5 | map-034-d815e4bb-direction-188-north | direction | 529 | 521 | wrong_script_read | easy | medium | none | 1 | devanagari |
+| claude-sonnet-5-5 | map-034-d815e4bb-direction-626-south | direction | 953 | 153 | wrong_script_read | easy | medium | none | 1 | devanagari |
+| claude-opus-5-5 | map-002-7422958c-direction-894-east | direction | 928 | 128 | wrong_script_read | medium | large | rotated | 0 | devanagari |
+| claude-opus-5-5 | map-010-2cb70ad1-scale_length-148-957 | scale_length | C | D | other | hard | large | rotated | 3 | latin |
+| claude-opus-5-5 | map-013-91844bfb-block_count-D | block_count | 6 | 7 | off_by_one | hard | small | none | 0 | devanagari |
+| claude-opus-5-5 | map-028-281826a7-label_symbol-well | label_symbol | 209 | 201 | wrong_script_read | hard | small | rotated | 1 | devanagari |
+| claude-opus-5-5 | map-028-281826a7-road_access-251 | road_access | no | yes | other | hard | small | rotated | 1 | devanagari |
+| claude-opus-5-5 | map-029-cad888b2-direction-163-south | direction | 866 | 896 | other | medium | medium | rotated | 2 | devanagari |
+| claude-opus-5-5 | map-030-a236ac37-adjacency_count-637 | adjacency_count | 2 | 1 | off_by_one | easy | small | rotated | 2 | devanagari |
+| claude-opus-5-5 | map-034-d815e4bb-direction-188-north | direction | 529 | 521 | wrong_script_read | easy | medium | none | 1 | devanagari |
+| claude-opus-5-5 | map-034-d815e4bb-direction-626-south | direction | 953 | 153 | wrong_script_read | easy | medium | none | 1 | devanagari |
 
 ## Failure gallery
 
@@ -133,7 +220,7 @@ Provider request failures are listed separately. Accuracy and Wilson intervals u
 | Candidates never sampled | 5418 |
 | Verifier agreement on oversample | 575/576 |
 | Render QA passes on oversample | 452/576 |
-| Determinism | pass |
+| SHA-256 repeat check | pass |
 | Perceptual deduplication | pass |
 | Minimum image hash distance | 10 |
 | Road access yes rate | 50.0% |
@@ -141,6 +228,8 @@ Provider request failures are listed separately. Accuracy and Wilson intervals u
 | Scale choice answers | A 6, B 6, C 7, D 6 |
 | Plot label vs. area Pearson r | 0.0182 |
 | Direction tasks on rotated maps | 75.0% |
+| Linux repeat generation | Byte-identical (SHA-256) |
+| Windows cross-platform comparison | Identical answers and decoded pixels across 192 tasks and 36 maps. Metadata matched at 6 decimals. |
 
 ## Quality rejections by reason
 

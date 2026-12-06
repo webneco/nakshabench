@@ -12,7 +12,7 @@ The master seed is 20261206. The frozen benchmark contains **192 tasks across 36
 | Independent verifier | 575/576 in the checked pool and 192/192 accepted. |
 | Pixel QA | 452/576 in the checked pool and 192/192 accepted. |
 | Rendered labels | 1079/1266 plots have labels. |
-| Byte-for-byte regeneration | pass, 113 matching files. |
+| Linux SHA-256 repeat comparison | pass, 113 matching files. |
 | Image deduplication | pass, 630 pairs, minimum 10 Hamming bits. |
 | Accepted duplicate tasks | 0. |
 | Road-access yes rate | 50.0%, with equal yes/no counts in each six-map batch. |

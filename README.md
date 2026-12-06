@@ -45,7 +45,7 @@ python3.12 -m venv ".venv"
 
 The equivalent setup script is `bash "./scripts/run_all.sh" --models mock`. Open [report.html](reports/report.html) in a browser after the run.
 
-The live benchmark uses the Anthropic models in [config/default.yaml](config/default.yaml) and reads `ANTHROPIC_API_KEY` from the process environment. Run `nakshabench evaluate --models live --smoke` to print five parsed answers per model before running `nakshabench evaluate --models live` against the frozen dataset. The full run reuses successful smoke replies from the same results directory, evaluates the vision models in configuration order, and then evaluates the configured question-only model on the same questions. Each model shares one 400-call cap across smoke checks, retries, and both modes. `nakshabench report` rebuilds the report from recorded results. The live results and offline references are included in the repository.
+The live benchmark uses the Anthropic models in [config/default.yaml](config/default.yaml) and reads `ANTHROPIC_API_KEY` from the process environment. Run `nakshabench evaluate --models live --smoke` to print five parsed answers per model before running `nakshabench evaluate --models live` against the frozen dataset. The full run reuses successful smoke replies and evaluates the vision models in configuration order, then runs the question-only prompt that allows refusals. Run `nakshabench baselines --best-guess` for the question-only prompt that requires a guess. Each model shares one 400-call cap across prompts, smoke checks, and retries. The best-guess run uses a reproducible sample across task families when the remaining budget is smaller than the dataset. `nakshabench report` rebuilds the report from the recorded results.
 
 ## CLI
 
@@ -66,15 +66,16 @@ The frozen dataset was byte-identical on repeat generation on Linux. Windows rep
 ## Headline results
 
 <!-- results:start -->
-| Model or baseline | Accuracy (95% Wilson CI) | Best family | Worst family | Ignored north | Devanagari minus Latin |
+| Model or baseline | Accuracy (95% Wilson CI) | Best family | Worst family | Ignored north | Devanagari minus Latin (95% CI) |
 | --- | --- | --- | --- | --- | --- |
-| claude-haiku-5-5 | 74.0% (67.3% to 79.7%) | block_count (96.0%) | direction (52.5%) | 6/30 (20.0%) | -40.1 pp |
-| claude-sonnet-5-5 | 94.3% (90.0% to 96.8%) | area_compare, label_symbol, road_access (100.0%) | direction (87.5%) | 1/30 (3.3%) | -3.2 pp |
-| claude-opus-5-5 | 95.3% (91.3% to 97.5%) | area_compare (100.0%) | direction (90.0%) | 0/30 (0.0%) | -7.4 pp |
-| blind:claude-haiku-5-5 | 9.9% (6.4% to 14.9%) | road_access (26.9%) | adjacency_count, block_count, direction, label_symbol (0.0%) | 0/30 (0.0%) | +9.6 pp |
-| Oracle (offline key check) | 100.0% (98.0% to 100.0%) | All tied (100.0%) | All tied (100.0%) | 0/30 (0.0%) | +0.0 pp |
-| Random (offline draw) | 18.2% (13.4% to 24.3%) | area_compare (44.0%) | label_symbol (0.0%) | 2/30 (6.7%) | -4.8 pp |
-| Family majority (in-sample) | 20.8% (15.7% to 27.1%) | road_access (50.0%) | label_symbol (3.8%) | 0/30 (0.0%) | +6.7 pp |
+| claude-haiku-5-5 | 74.0% (67.3% to 79.7%) | block_count (96.0%) | direction (52.5%) | 6/30 (20.0%) | -40.1 pp (-50.6 to -28.4 pp) |
+| claude-sonnet-5-5 | 94.3% (90.0% to 96.8%) | area_compare, label_symbol, road_access (100.0%) | direction (87.5%) | 1/30 (3.3%) | -3.2 pp (-10.7 to +3.8 pp) |
+| claude-opus-5-5 | 95.3% (91.3% to 97.5%) | area_compare (100.0%) | direction (90.0%) | 0/30 (0.0%) | -7.4 pp (-14.8 to -1.2 pp) |
+| Blind (best guess) - claude-haiku-5-5 | 25.0% (10.2% to 49.5%) [16/192 scored] | area_compare (100.0%) | adjacency_count, block_count, direction, label_symbol, road_access (0.0%) | 0/1 (0.0%) [1/30 scored] | +7.3 pp (-38.6 to +40.8 pp) |
+| Blind (refusals allowed) - claude-haiku-5-5 | 9.9% (6.4% to 14.9%) | road_access (26.9%) | adjacency_count, block_count, direction, label_symbol (0.0%) | 0/30 (0.0%) | +9.6 pp (+1.0 to +18.6 pp) |
+| Oracle (offline key check) | 100.0% (98.0% to 100.0%) | All tied (100.0%) | All tied (100.0%) | 0/30 (0.0%) | +0.0 pp (-3.9 to +3.8 pp) |
+| Random (offline draw) | 18.2% (13.4% to 24.3%) | area_compare (44.0%) | label_symbol (0.0%) | 2/30 (6.7%) | -4.8 pp (-15.7 to +6.2 pp) |
+| Family majority (in-sample) | 20.8% (15.7% to 27.1%) | road_access (50.0%) | label_symbol (3.8%) | 0/30 (0.0%) | +6.7 pp (-4.8 to +18.1 pp) |
 | Random (analytical) | 20.6% expected |  |  |  |  |
 | Human audit | Pending |  |  |  |  |
 

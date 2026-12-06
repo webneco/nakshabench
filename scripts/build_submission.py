@@ -114,7 +114,7 @@ The master seed is {summary['seed']}. The frozen benchmark contains **{summary['
 | Independent verifier | {agreement['agreed']}/{agreement['checked']} in the checked pool and {agreement['accepted_agreed']}/{summary['accepted']} accepted. |
 | Pixel QA | {render['passed']}/{render['checked']} in the checked pool and {render['accepted_passed']}/{summary['accepted']} accepted. |
 | Rendered labels | {render['labelled_plots']}/{render['plots']} plots have labels. |
-| Byte-for-byte regeneration | {deterministic['status']}, {deterministic.get('matching_files', 0)} matching files. |
+| Linux SHA-256 repeat comparison | {deterministic['status']}, {deterministic.get('matching_files', 0)} matching files. |
 | Image deduplication | {dedupe['status']}, {dedupe['pairs']} pairs, minimum {dedupe['minimum_hamming']} Hamming bits. |
 | Accepted duplicate tasks | {dedupe['duplicate_accepted_tasks']}. |
 | Road-access yes rate | {balance['road_yes_rate']:.1%}, with equal yes/no counts in each six-map batch. |
@@ -175,7 +175,7 @@ def curate_samples() -> None:
     root = ROOT / "samples"
     model_names = ", ".join(all_results)
     rows = ["# NakshaBench sample index", "",
-            f"Each sample includes a map and its accepted tasks with responses and correctness for {model_names}.", "",
+            f"Each sample includes a map and its accepted tasks with available responses and correctness for {model_names}.", "",
             "| Map | Plots / labels | Rotation | Scan | Script | Tasks and answers |",
             "| --- | --- | --- | ---: | --- | --- |"]
     for map_id in sorted(chosen):
@@ -186,7 +186,8 @@ def curate_samples() -> None:
         directory.mkdir(parents=True, exist_ok=True)
         copyfile(ROOT / "data" / first["image_path"], directory / "map.png")
         records = [{"task": task, "model_responses": {name: responses[task["task_id"]]
-                                                      for name, responses in all_results.items()}}
+                                                      for name, responses in all_results.items()
+                                                      if task["task_id"] in responses}}
                    for task in tasks_here]
         write_json(directory / "tasks.json", {"map_id": map_id, "scene_name": scene["name"], "records": records})
         knobs = first["knobs"]
