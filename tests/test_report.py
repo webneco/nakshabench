@@ -78,10 +78,12 @@ def test_offline_report(tmp_path: Path) -> None:
 
     index["models"]["fixture-better"] = {**index["models"]["oracle"], "provider": "gemini"}
     index["models"]["blind:fixture-live"] = {**index["models"]["random"], "provider": "gemini", "mode": "blind"}
+    index["models"]["blind_guess:fixture-live"] = {"file": "fixture.jsonl", "provider": "gemini", "mode": "blind_guess",
+                                                 "dataset_total": 14, "total": 14, "call_budget": 220}
     write_json(results / "index.json", index)
     config = config.model_copy(update={"models": {"gemini": ["fixture-live", "fixture-better"]},
                                      "blind_model": "fixture-live"})
-    build_report(tasks, results, tmp_path / "audit", output, config)
+    summary = build_report(tasks, results, tmp_path / "audit", output, config)
     metrics = read_json(output / "metrics.json")
     paired = metrics["matched_comparisons"]["fixture-better"]["blind:fixture-live"]
     assert paired["paired_tasks"] == 14 and paired["vision"]["correct"] == 14
@@ -89,4 +91,12 @@ def test_offline_report(tmp_path: Path) -> None:
     failures = metrics["detailed_failures"]["fixture-live"]
     assert failures["total"] == 12
     assert sum(failures["by_family"].values()) == 12
-    assert all(sum(levels.values()) == 12 for levels in failures["by_knob"].values())
+    for levels in failures["by_knob"].values():
+        assert sum(level["failures"] for level in levels.values()) == 12
+        assert sum(level["tasks"] for level in levels.values()) == 14
+        assert all(level["rate"] == level["failures"] / level["tasks"] for level in levels.values() if level["tasks"])
+    families = metrics["matched_blind_by_family"].values()
+    assert sum(row["blind"]["scored"] for row in families) == 13
+    assert sum(row["blind"]["parse_failures"] for row in families) == 12
+    assert all(row["blind"]["wilson_95"] for row in families if row["blind"]["scored"])
+    assert "Blind accuracy (95% Wilson CI)" in summary

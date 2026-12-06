@@ -14,7 +14,7 @@
 - Prioritize direction tasks with a distinct page-up answer within the knob-balance objective so the ignored-north category has measurable support.
 - Report the full proposal ledger separately from the verifier and pixel QA sample.
 - Try nearby anchors after the pole of inaccessibility to fit large numerals in narrow plots. Use higher-clearance symbol hosts to keep every icon within its plot.
-- Store physical API attempts before dispatch and disable SDK retries so backoff, vision and blind share one persistent call cap per model.
+- Store physical API attempts before dispatch and disable SDK retries. Vision and refusals-allowed blind requests share the standard cap per model. Best-guess blind requests and their retries use a separate cap.
 - Use cache namespaces for blind and vision and compare prompt and image fingerprints before reusing a response.
 - Use displayed plot labels as chance support for symbol and direction questions. Use the two named plots for area comparison and the configured integer ranges for count questions.
 - Bind audit exports to the task file hash and show a balanced family selection with embedded maps. Keep the answer key out of the audit HTML.

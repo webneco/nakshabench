@@ -54,8 +54,11 @@ def refresh_findings(metrics: dict) -> None:
         interval = metric.get("devanagari_minus_latin_ci_95")
         if gap is not None and interval is not None:
             lo, hi = (value * 100 for value in interval)
-            statement += (f" Its Devanagari minus Latin accuracy gap was {gap * 100:+.1f} percentage points "
-                          f"(95% CI {lo:+.1f} to {hi:+.1f}).")
+            if lo <= 0 <= hi:
+                statement += f" Its Devanagari minus Latin 95% CI was {lo:+.1f} to {hi:+.1f} percentage points."
+            else:
+                statement += (f" Its Devanagari minus Latin accuracy gap was {gap * 100:+.1f} percentage points "
+                              f"(95% CI {lo:+.1f} to {hi:+.1f}).")
         comparisons = metrics["matched_comparisons"].get(key, {})
         for reference, paired in comparisons.items():
             if measures[reference]["mode"] in {"blind", "blind_guess"} and paired["accuracy_gap"] is not None:
@@ -72,6 +75,7 @@ def refresh_findings(metrics: dict) -> None:
     tier_note = metrics.get("upper_tier_comparison", {}).get("note")
     if tier_note:
         statements.append(tier_note)
+    statements.extend(metrics.get("script_gap_findings", {}).values())
     for name, record in metrics.get("detailed_failures", {}).items():
         counts = ", ".join(f'{family.replace("_", " ")} ({count})' for family, count in record["by_family"].items() if count)
         if counts:

@@ -55,10 +55,18 @@ def failure_breakdown(tasks: dict[str, Task], responses: dict[str, Result],
                       "knobs": {name: getattr(task.knobs, name) for name in knob_levels}})
     family_counts = Counter(case["family"] for case in cases)
     knob_counts = Counter((name, level) for case in cases for name, level in case["knobs"].items())
+    task_counts = Counter((name, getattr(task.knobs, name)) for task in tasks.values() for name in knob_levels)
+    by_knob = {}
+    for name, values in knob_levels.items():
+        by_knob[name] = {}
+        for level in values:
+            failures = knob_counts[name, level]
+            total = task_counts[name, level]
+            by_knob[name][str(level)] = {"failures": failures, "tasks": total,
+                                        "rate": failures / total if total else None}
     return {"total": len(cases), "cases": cases,
             "by_family": {family: family_counts[family] for family in sorted({task.family for task in tasks.values()})},
-            "by_knob": {name: {str(level): knob_counts[name, level] for level in values}
-                        for name, values in knob_levels.items()}}
+            "by_knob": by_knob}
 
 
 def measure_model(tasks: dict[str, Task], responses: dict[str, Result],

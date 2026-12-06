@@ -47,10 +47,10 @@
       [
         "claude-haiku-5-5",
         "blind_guess",
-        16
+        192
       ]
     ],
-    "total": 784
+    "total": 960
   },
   "cross_platform": {
     "decoded_images": 36,
@@ -73,28 +73,84 @@
       },
       "by_knob": {
         "degradation": {
-          "0": 2,
-          "1": 4,
-          "2": 2,
-          "3": 1
+          "0": {
+            "failures": 2,
+            "rate": 0.04081632653061224,
+            "tasks": 49
+          },
+          "1": {
+            "failures": 4,
+            "rate": 0.08333333333333333,
+            "tasks": 48
+          },
+          "2": {
+            "failures": 2,
+            "rate": 0.0425531914893617,
+            "tasks": 47
+          },
+          "3": {
+            "failures": 1,
+            "rate": 0.020833333333333332,
+            "tasks": 48
+          }
         },
         "label_px_tier": {
-          "large": 2,
-          "medium": 3,
-          "small": 4
+          "large": {
+            "failures": 2,
+            "rate": 0.03389830508474576,
+            "tasks": 59
+          },
+          "medium": {
+            "failures": 3,
+            "rate": 0.04411764705882353,
+            "tasks": 68
+          },
+          "small": {
+            "failures": 4,
+            "rate": 0.06153846153846154,
+            "tasks": 65
+          }
         },
         "plot_count_tier": {
-          "easy": 3,
-          "hard": 4,
-          "medium": 2
+          "easy": {
+            "failures": 3,
+            "rate": 0.04477611940298507,
+            "tasks": 67
+          },
+          "hard": {
+            "failures": 4,
+            "rate": 0.06451612903225806,
+            "tasks": 62
+          },
+          "medium": {
+            "failures": 2,
+            "rate": 0.031746031746031744,
+            "tasks": 63
+          }
         },
         "rotation": {
-          "none": 3,
-          "rotated": 6
+          "none": {
+            "failures": 3,
+            "rate": 0.03488372093023256,
+            "tasks": 86
+          },
+          "rotated": {
+            "failures": 6,
+            "rate": 0.05660377358490566,
+            "tasks": 106
+          }
         },
         "script": {
-          "devanagari": 8,
-          "latin": 1
+          "devanagari": {
+            "failures": 8,
+            "rate": 0.08421052631578947,
+            "tasks": 95
+          },
+          "latin": {
+            "failures": 1,
+            "rate": 0.010309278350515464,
+            "tasks": 97
+          }
         }
       },
       "cases": [
@@ -239,28 +295,84 @@
       },
       "by_knob": {
         "degradation": {
-          "0": 1,
-          "1": 2,
-          "2": 3,
-          "3": 5
+          "0": {
+            "failures": 1,
+            "rate": 0.02040816326530612,
+            "tasks": 49
+          },
+          "1": {
+            "failures": 2,
+            "rate": 0.041666666666666664,
+            "tasks": 48
+          },
+          "2": {
+            "failures": 3,
+            "rate": 0.06382978723404255,
+            "tasks": 47
+          },
+          "3": {
+            "failures": 5,
+            "rate": 0.10416666666666667,
+            "tasks": 48
+          }
         },
         "label_px_tier": {
-          "large": 5,
-          "medium": 4,
-          "small": 2
+          "large": {
+            "failures": 5,
+            "rate": 0.0847457627118644,
+            "tasks": 59
+          },
+          "medium": {
+            "failures": 4,
+            "rate": 0.058823529411764705,
+            "tasks": 68
+          },
+          "small": {
+            "failures": 2,
+            "rate": 0.03076923076923077,
+            "tasks": 65
+          }
         },
         "plot_count_tier": {
-          "easy": 4,
-          "hard": 4,
-          "medium": 3
+          "easy": {
+            "failures": 4,
+            "rate": 0.05970149253731343,
+            "tasks": 67
+          },
+          "hard": {
+            "failures": 4,
+            "rate": 0.06451612903225806,
+            "tasks": 62
+          },
+          "medium": {
+            "failures": 3,
+            "rate": 0.047619047619047616,
+            "tasks": 63
+          }
         },
         "rotation": {
-          "none": 3,
-          "rotated": 8
+          "none": {
+            "failures": 3,
+            "rate": 0.03488372093023256,
+            "tasks": 86
+          },
+          "rotated": {
+            "failures": 8,
+            "rate": 0.07547169811320754,
+            "tasks": 106
+          }
         },
         "script": {
-          "devanagari": 7,
-          "latin": 4
+          "devanagari": {
+            "failures": 7,
+            "rate": 0.07368421052631578,
+            "tasks": 95
+          },
+          "latin": {
+            "failures": 4,
+            "rate": 0.041237113402061855,
+            "tasks": 97
+          }
         }
       },
       "cases": [
@@ -674,11 +786,11 @@
       ],
       [
         "Blind (best guess) - claude-haiku-5-5",
-        "25.0% (10.2% to 49.5%) [16/192 scored]",
-        "area_compare (100.0%)",
-        "adjacency_count, block_count, direction, label_symbol, road_access (0.0%)",
-        "0/1 (0.0%) [1/30 scored]",
-        "+7.3 pp (-38.6 to +40.8 pp)"
+        "25.0% (19.4% to 31.6%)",
+        "area_compare (52.0%)",
+        "direction, label_symbol (0.0%)",
+        "1/30 (3.3%)",
+        "-12.0 pp (-23.8 to +0.3 pp)"
       ],
       [
         "Blind (refusals allowed) - claude-haiku-5-5",
@@ -783,48 +895,48 @@
     "adjacency_count": {
       "analytical_chance": 0.1111111111111111,
       "blind": {
-        "accuracy": 0.0,
-        "correct": 0,
+        "accuracy": 0.44,
+        "correct": 11,
         "parse_failure_rate": 0.0,
         "parse_failures": 0,
-        "scored": 3,
+        "scored": 25,
         "wilson_95": [
-          5.551115123125783e-17,
-          0.5614970317550454
+          0.2666563888106735,
+          0.6293266813020122
         ]
       },
       "vision": {
         "claude-haiku-5-5": {
-          "accuracy": 0.3333333333333333,
-          "correct": 1,
+          "accuracy": 0.68,
+          "correct": 17,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 3,
+          "scored": 25,
           "wilson_95": [
-            0.06149194472039621,
-            0.7923403991979522
+            0.48410269273102247,
+            0.8279480969309202
           ]
         },
         "claude-opus-5-5": {
-          "accuracy": 0.6666666666666666,
-          "correct": 2,
+          "accuracy": 0.96,
+          "correct": 24,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 3,
+          "scored": 25,
           "wilson_95": [
-            0.2076596008020477,
-            0.9385080552796037
+            0.8045593626380625,
+            0.9929037664980127
           ]
         },
         "claude-sonnet-5-5": {
-          "accuracy": 0.6666666666666666,
-          "correct": 2,
+          "accuracy": 0.88,
+          "correct": 22,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 3,
+          "scored": 25,
           "wilson_95": [
-            0.2076596008020477,
-            0.9385080552796037
+            0.7004420607907267,
+            0.9583318284955964
           ]
         }
       }
@@ -832,48 +944,48 @@
     "area_compare": {
       "analytical_chance": 0.5,
       "blind": {
-        "accuracy": 1.0,
-        "correct": 3,
+        "accuracy": 0.52,
+        "correct": 13,
         "parse_failure_rate": 0.0,
         "parse_failures": 0,
-        "scored": 3,
+        "scored": 25,
         "wilson_95": [
-          0.4385029682449546,
-          1.0
+          0.3349851695035678,
+          0.6996871404588704
         ]
       },
       "vision": {
         "claude-haiku-5-5": {
-          "accuracy": 0.6666666666666666,
-          "correct": 2,
+          "accuracy": 0.88,
+          "correct": 22,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 3,
+          "scored": 25,
           "wilson_95": [
-            0.2076596008020477,
-            0.9385080552796037
+            0.7004420607907267,
+            0.9583318284955964
           ]
         },
         "claude-opus-5-5": {
           "accuracy": 1.0,
-          "correct": 3,
+          "correct": 25,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 3,
+          "scored": 25,
           "wilson_95": [
-            0.4385029682449546,
-            1.0
+            0.8668077490609515,
+            0.9999999999999999
           ]
         },
         "claude-sonnet-5-5": {
           "accuracy": 1.0,
-          "correct": 3,
+          "correct": 25,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 3,
+          "scored": 25,
           "wilson_95": [
-            0.4385029682449546,
-            1.0
+            0.8668077490609515,
+            0.9999999999999999
           ]
         }
       }
@@ -881,145 +993,145 @@
     "block_count": {
       "analytical_chance": 0.07692307692307693,
       "blind": {
-        "accuracy": 0.0,
-        "correct": 0,
+        "accuracy": 0.08,
+        "correct": 2,
         "parse_failure_rate": 0.0,
         "parse_failures": 0,
-        "scored": 2,
+        "scored": 25,
         "wilson_95": [
-          0.0,
-          0.6576197724933469
+          0.022220401284847563,
+          0.24966108950395313
         ]
       },
       "vision": {
         "claude-haiku-5-5": {
-          "accuracy": 1.0,
-          "correct": 2,
+          "accuracy": 0.96,
+          "correct": 24,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 25,
           "wilson_95": [
-            0.34238022750665303,
-            1.0
+            0.8045593626380625,
+            0.9929037664980127
           ]
         },
         "claude-opus-5-5": {
-          "accuracy": 1.0,
-          "correct": 2,
+          "accuracy": 0.96,
+          "correct": 24,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 25,
           "wilson_95": [
-            0.34238022750665303,
-            1.0
+            0.8045593626380625,
+            0.9929037664980127
           ]
         },
         "claude-sonnet-5-5": {
-          "accuracy": 1.0,
-          "correct": 2,
+          "accuracy": 0.96,
+          "correct": 24,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 25,
           "wilson_95": [
-            0.34238022750665303,
-            1.0
+            0.8045593626380625,
+            0.9929037664980127
           ]
         }
       }
     },
     "direction": {
-      "analytical_chance": 0.05065666041275797,
+      "analytical_chance": 0.04702876064490798,
       "blind": {
         "accuracy": 0.0,
         "correct": 0,
         "parse_failure_rate": 0.0,
         "parse_failures": 0,
-        "scored": 2,
+        "scored": 40,
         "wilson_95": [
           0.0,
-          0.6576197724933469
+          0.08762160119728664
         ]
       },
       "vision": {
         "claude-haiku-5-5": {
-          "accuracy": 0.5,
-          "correct": 1,
+          "accuracy": 0.525,
+          "correct": 21,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 40,
           "wilson_95": [
-            0.09453120573423074,
-            0.9054687942657693
+            0.3749736210669248,
+            0.670645298873211
           ]
         },
         "claude-opus-5-5": {
-          "accuracy": 1.0,
-          "correct": 2,
+          "accuracy": 0.9,
+          "correct": 36,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 40,
           "wilson_95": [
-            0.34238022750665303,
-            1.0
+            0.7694822477247771,
+            0.9604204713173936
           ]
         },
         "claude-sonnet-5-5": {
-          "accuracy": 0.5,
-          "correct": 1,
+          "accuracy": 0.875,
+          "correct": 35,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 40,
           "wilson_95": [
-            0.09453120573423074,
-            0.9054687942657693
+            0.738878801611489,
+            0.945404997490546
           ]
         }
       }
     },
     "label_symbol": {
-      "analytical_chance": 0.02,
+      "analytical_chance": 0.046527098112284025,
       "blind": {
         "accuracy": 0.0,
         "correct": 0,
         "parse_failure_rate": 0.0,
         "parse_failures": 0,
-        "scored": 2,
+        "scored": 26,
         "wilson_95": [
           0.0,
-          0.6576197724933469
+          0.1287289218592153
         ]
       },
       "vision": {
         "claude-haiku-5-5": {
-          "accuracy": 1.0,
-          "correct": 2,
+          "accuracy": 0.7307692307692307,
+          "correct": 19,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 26,
           "wilson_95": [
-            0.34238022750665303,
-            1.0
+            0.5391695962082381,
+            0.8629555167798162
           ]
         },
         "claude-opus-5-5": {
-          "accuracy": 0.5,
-          "correct": 1,
+          "accuracy": 0.9615384615384616,
+          "correct": 25,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 26,
           "wilson_95": [
-            0.09453120573423074,
-            0.9054687942657693
+            0.8110722109696524,
+            0.9931780150064564
           ]
         },
         "claude-sonnet-5-5": {
           "accuracy": 1.0,
-          "correct": 2,
+          "correct": 26,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 26,
           "wilson_95": [
-            0.34238022750665303,
+            0.8712710781407846,
             1.0
           ]
         }
@@ -1028,47 +1140,47 @@
     "road_access": {
       "analytical_chance": 0.5,
       "blind": {
-        "accuracy": 0.0,
-        "correct": 0,
+        "accuracy": 0.5,
+        "correct": 13,
         "parse_failure_rate": 0.0,
         "parse_failures": 0,
-        "scored": 2,
+        "scored": 26,
         "wilson_95": [
-          0.0,
-          0.6576197724933469
+          0.3206059352575905,
+          0.6793940647424095
         ]
       },
       "vision": {
         "claude-haiku-5-5": {
-          "accuracy": 1.0,
-          "correct": 2,
+          "accuracy": 0.7307692307692307,
+          "correct": 19,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 26,
           "wilson_95": [
-            0.34238022750665303,
-            1.0
+            0.5391695962082381,
+            0.8629555167798162
           ]
         },
         "claude-opus-5-5": {
-          "accuracy": 1.0,
-          "correct": 2,
+          "accuracy": 0.9615384615384616,
+          "correct": 25,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 26,
           "wilson_95": [
-            0.34238022750665303,
-            1.0
+            0.8110722109696524,
+            0.9931780150064564
           ]
         },
         "claude-sonnet-5-5": {
           "accuracy": 1.0,
-          "correct": 2,
+          "correct": 26,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 26,
           "wilson_95": [
-            0.34238022750665303,
+            0.8712710781407846,
             1.0
           ]
         }
@@ -1077,48 +1189,48 @@
     "scale_length": {
       "analytical_chance": 0.25,
       "blind": {
-        "accuracy": 0.5,
-        "correct": 1,
+        "accuracy": 0.36,
+        "correct": 9,
         "parse_failure_rate": 0.0,
         "parse_failures": 0,
-        "scored": 2,
+        "scored": 25,
         "wilson_95": [
-          0.09453120573423074,
-          0.9054687942657693
+          0.20247880774458224,
+          0.5548150225183514
         ]
       },
       "vision": {
         "claude-haiku-5-5": {
-          "accuracy": 1.0,
-          "correct": 2,
+          "accuracy": 0.8,
+          "correct": 20,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 25,
           "wilson_95": [
-            0.34238022750665303,
-            1.0
+            0.6086904963045967,
+            0.9113941531319742
           ]
         },
         "claude-opus-5-5": {
-          "accuracy": 1.0,
-          "correct": 2,
+          "accuracy": 0.96,
+          "correct": 24,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 25,
           "wilson_95": [
-            0.34238022750665303,
-            1.0
+            0.8045593626380625,
+            0.9929037664980127
           ]
         },
         "claude-sonnet-5-5": {
-          "accuracy": 1.0,
-          "correct": 2,
+          "accuracy": 0.92,
+          "correct": 23,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 25,
           "wilson_95": [
-            0.34238022750665303,
-            1.0
+            0.7503389104960468,
+            0.9777795987151524
           ]
         }
       }
@@ -1153,28 +1265,28 @@
         }
       },
       "blind_guess:claude-haiku-5-5": {
-        "accuracy_gap": 0.5,
-        "paired_tasks": 16,
+        "accuracy_gap": 0.4895833333333333,
+        "paired_tasks": 192,
         "reference": {
           "accuracy": 0.25,
-          "correct": 4,
+          "correct": 48,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 16,
+          "scored": 192,
           "wilson_95": [
-            0.10182067491213048,
-            0.49498316535508774
+            0.19406065206654982,
+            0.31574692096682716
           ]
         },
         "vision": {
-          "accuracy": 0.75,
-          "correct": 12,
+          "accuracy": 0.7395833333333334,
+          "correct": 142,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 16,
+          "scored": 192,
           "wilson_95": [
-            0.5050168346449122,
-            0.8981793250878696
+            0.6732400664495175,
+            0.796527676060163
           ]
         }
       },
@@ -1259,28 +1371,28 @@
         }
       },
       "blind_guess:claude-haiku-5-5": {
-        "accuracy_gap": 0.625,
-        "paired_tasks": 16,
+        "accuracy_gap": 0.703125,
+        "paired_tasks": 192,
         "reference": {
           "accuracy": 0.25,
-          "correct": 4,
+          "correct": 48,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 16,
+          "scored": 192,
           "wilson_95": [
-            0.10182067491213048,
-            0.49498316535508774
+            0.19406065206654982,
+            0.31574692096682716
           ]
         },
         "vision": {
-          "accuracy": 0.875,
-          "correct": 14,
+          "accuracy": 0.953125,
+          "correct": 183,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 16,
+          "scored": 192,
           "wilson_95": [
-            0.639771727342413,
-            0.9650225122567595
+            0.9133280073164382,
+            0.975145766560566
           ]
         }
       },
@@ -1365,28 +1477,28 @@
         }
       },
       "blind_guess:claude-haiku-5-5": {
-        "accuracy_gap": 0.625,
-        "paired_tasks": 16,
+        "accuracy_gap": 0.6927083333333334,
+        "paired_tasks": 192,
         "reference": {
           "accuracy": 0.25,
-          "correct": 4,
+          "correct": 48,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 16,
+          "scored": 192,
           "wilson_95": [
-            0.10182067491213048,
-            0.49498316535508774
+            0.19406065206654982,
+            0.31574692096682716
           ]
         },
         "vision": {
-          "accuracy": 0.875,
-          "correct": 14,
+          "accuracy": 0.9427083333333334,
+          "correct": 181,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 16,
+          "scored": 192,
           "wilson_95": [
-            0.639771727342413,
-            0.9650225122567595
+            0.9003376167838831,
+            0.9677114726361785
           ]
         }
       },
@@ -1722,36 +1834,36 @@
     "blind_guess:claude-haiku-5-5": {
       "by_family": {
         "adjacency_count": {
-          "accuracy": 0.0,
-          "correct": 0,
+          "accuracy": 0.44,
+          "correct": 11,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 3,
+          "scored": 25,
           "wilson_95": [
-            5.551115123125783e-17,
-            0.5614970317550454
+            0.2666563888106735,
+            0.6293266813020122
           ]
         },
         "area_compare": {
-          "accuracy": 1.0,
-          "correct": 3,
+          "accuracy": 0.52,
+          "correct": 13,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 3,
+          "scored": 25,
           "wilson_95": [
-            0.4385029682449546,
-            1.0
+            0.3349851695035678,
+            0.6996871404588704
           ]
         },
         "block_count": {
-          "accuracy": 0.0,
-          "correct": 0,
+          "accuracy": 0.08,
+          "correct": 2,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 25,
           "wilson_95": [
-            0.0,
-            0.6576197724933469
+            0.022220401284847563,
+            0.24966108950395313
           ]
         },
         "direction": {
@@ -1759,10 +1871,10 @@
           "correct": 0,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 40,
           "wilson_95": [
             0.0,
-            0.6576197724933469
+            0.08762160119728664
           ]
         },
         "label_symbol": {
@@ -1770,224 +1882,224 @@
           "correct": 0,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 26,
           "wilson_95": [
             0.0,
-            0.6576197724933469
+            0.1287289218592153
           ]
         },
         "road_access": {
-          "accuracy": 0.0,
-          "correct": 0,
+          "accuracy": 0.5,
+          "correct": 13,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 26,
           "wilson_95": [
-            0.0,
-            0.6576197724933469
+            0.3206059352575905,
+            0.6793940647424095
           ]
         },
         "scale_length": {
-          "accuracy": 0.5,
-          "correct": 1,
+          "accuracy": 0.36,
+          "correct": 9,
           "parse_failure_rate": 0.0,
           "parse_failures": 0,
-          "scored": 2,
+          "scored": 25,
           "wilson_95": [
-            0.09453120573423074,
-            0.9054687942657693
+            0.20247880774458224,
+            0.5548150225183514
           ]
         }
       },
       "by_knob": {
         "degradation": {
           "0": {
-            "accuracy": 0.5,
-            "correct": 1,
+            "accuracy": 0.22448979591836735,
+            "correct": 11,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 2,
+            "scored": 49,
             "wilson_95": [
-              0.09453120573423074,
-              0.9054687942657693
+              0.13024970149659185,
+              0.35878787235959997
             ]
           },
           "1": {
-            "accuracy": 0.2857142857142857,
-            "correct": 2,
+            "accuracy": 0.25,
+            "correct": 12,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 7,
+            "scored": 48,
             "wilson_95": [
-              0.08221892400405678,
-              0.6410655481673808
+              0.1492063367379791,
+              0.3878437280950796
             ]
           },
           "2": {
-            "accuracy": 0.0,
-            "correct": 0,
+            "accuracy": 0.2765957446808511,
+            "correct": 13,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 4,
+            "scored": 47,
             "wilson_95": [
-              0.0,
-              0.4898908364545973
+              0.16936563369682642,
+              0.41758563624878886
             ]
           },
           "3": {
-            "accuracy": 0.3333333333333333,
-            "correct": 1,
+            "accuracy": 0.25,
+            "correct": 12,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 3,
+            "scored": 48,
             "wilson_95": [
-              0.06149194472039621,
-              0.7923403991979522
+              0.1492063367379791,
+              0.3878437280950796
             ]
           }
         },
         "label_px_tier": {
           "large": {
-            "accuracy": 0.0,
-            "correct": 0,
+            "accuracy": 0.22033898305084745,
+            "correct": 13,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 3,
+            "scored": 59,
             "wilson_95": [
-              5.551115123125783e-17,
-              0.5614970317550454
+              0.13354197627929038,
+              0.3413269936763709
             ]
           },
           "medium": {
-            "accuracy": 0.2,
-            "correct": 1,
+            "accuracy": 0.2647058823529412,
+            "correct": 18,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 5,
+            "scored": 68,
             "wilson_95": [
-              0.03622410863243014,
-              0.6244653702374747
+              0.17449740669878908,
+              0.38007733989889125
             ]
           },
           "small": {
-            "accuracy": 0.375,
-            "correct": 3,
+            "accuracy": 0.26153846153846155,
+            "correct": 17,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 8,
+            "scored": 65,
             "wilson_95": [
-              0.13684428582359742,
-              0.6942576053973727
+              0.17018193413221394,
+              0.37950802696022556
             ]
           }
         },
         "plot_count_tier": {
           "easy": {
-            "accuracy": 0.3333333333333333,
-            "correct": 2,
+            "accuracy": 0.19402985074626866,
+            "correct": 13,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 6,
+            "scored": 67,
             "wilson_95": [
-              0.09677141110578041,
-              0.700006684861608
+              0.1170517391641159,
+              0.3041911222544419
             ]
           },
           "hard": {
-            "accuracy": 0.14285714285714285,
-            "correct": 1,
+            "accuracy": 0.20967741935483872,
+            "correct": 13,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 7,
+            "scored": 62,
             "wilson_95": [
-              0.02567962434474355,
-              0.5131278292743189
+              0.1268398928951199,
+              0.3263921489701932
             ]
           },
           "medium": {
-            "accuracy": 0.3333333333333333,
-            "correct": 1,
+            "accuracy": 0.3492063492063492,
+            "correct": 22,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 3,
+            "scored": 63,
             "wilson_95": [
-              0.06149194472039621,
-              0.7923403991979522
+              0.24325989015230323,
+              0.47248539226338215
             ]
           }
         },
         "rotation": {
           "none": {
-            "accuracy": 0.36363636363636365,
-            "correct": 4,
+            "accuracy": 0.29069767441860467,
+            "correct": 25,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 11,
+            "scored": 86,
             "wilson_95": [
-              0.15166471095367573,
-              0.6461988254921511
+              0.20532573748758295,
+              0.3939683916087743
             ]
           },
           "rotated": {
-            "accuracy": 0.0,
-            "correct": 0,
+            "accuracy": 0.2169811320754717,
+            "correct": 23,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 5,
+            "scored": 106,
             "wilson_95": [
-              0.0,
-              0.43448246478317476
+              0.14916259587167907,
+              0.3045955693585882
             ]
           }
         },
         "script": {
           "devanagari": {
-            "accuracy": 0.2727272727272727,
-            "correct": 3,
+            "accuracy": 0.18947368421052632,
+            "correct": 18,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 11,
+            "scored": 95,
             "wilson_95": [
-              0.09746059290024889,
-              0.5656453011761291
+              0.12334852229116193,
+              0.27973596569651077
             ]
           },
           "latin": {
-            "accuracy": 0.2,
-            "correct": 1,
+            "accuracy": 0.30927835051546393,
+            "correct": 30,
             "parse_failure_rate": 0.0,
             "parse_failures": 0,
-            "scored": 5,
+            "scored": 97,
             "wilson_95": [
-              0.03622410863243014,
-              0.6244653702374747
+              0.22604158272349342,
+              0.40704583555960006
             ]
           }
         }
       },
       "dataset_tasks": 192,
-      "devanagari_minus_latin": 0.0727272727272727,
+      "devanagari_minus_latin": -0.11980466630493761,
       "devanagari_minus_latin_ci_95": [
-        -0.3864995335334518,
-        0.408321542618174
+        -0.23783440057015376,
+        0.0029782273387190805
       ],
       "display_name": "Blind (best guess) - claude-haiku-5-5",
       "ignored_north": {
-        "count": 0,
-        "denominator": 1,
+        "count": 1,
+        "denominator": 30,
         "eligible": 30,
-        "rate": 0.0
+        "rate": 0.03333333333333333
       },
       "mode": "blind_guess",
       "overall": {
         "accuracy": 0.25,
-        "correct": 4,
+        "correct": 48,
         "parse_failure_rate": 0.0,
         "parse_failures": 0,
-        "scored": 16,
+        "scored": 192,
         "wilson_95": [
-          0.10182067491213048,
-          0.49498316535508774
+          0.19406065206654982,
+          0.31574692096682716
         ]
       },
       "provider": "anthropic",
@@ -3640,6 +3752,10 @@
   },
   "north_probe_count": 30,
   "north_probe_maps": 13,
+  "script_gap_findings": {
+    "claude-opus-5-5": "The 95% Devanagari minus Latin interval for claude-opus-5-5 excludes zero. Devanagari maps accounted for 8 of its 9 scored errors.",
+    "claude-sonnet-5-5": "The 95% Devanagari minus Latin interval for claude-sonnet-5-5 includes zero. The direction of its script gap is uncertain."
+  },
   "tasks_sha256": "1334e7e3ad0a9f3a85c164c68afd41f3c1216e68b54500a82e017929a7059fda",
   "upper_tier_comparison": {
     "accuracy_intervals_separate": false,
