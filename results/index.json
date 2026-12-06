@@ -12,6 +12,18 @@
       "provider": "anthropic",
       "total": 192
     },
+    "claude-opus-5-5": {
+      "cached": 5,
+      "call_errors": 0,
+      "correct": 183,
+      "failure_reasons": {},
+      "file": "model-005912bee6ee4543.jsonl",
+      "mode": "vision",
+      "model_id": "claude-opus-5-5",
+      "prompt_version": "v1",
+      "provider": "anthropic",
+      "total": 192
+    },
     "claude-sonnet-5-5": {
       "cached": 5,
       "call_errors": 0,
