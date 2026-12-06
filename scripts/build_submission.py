@@ -38,7 +38,9 @@ def refresh_findings(metrics: dict) -> None:
         f"The frozen set contains {n} tasks across {maps} maps. "
         f"{probes} of {directions} direction tasks have a visible, distinct page-up answer across {probe_maps} maps."
     ]
-    for metric in metrics["models"].values():
+    measures = metrics["models"]
+    priorities = {row[0]: position for position, row in enumerate(metrics["headline"]["rows"])}
+    for key, metric in sorted(measures.items(), key=lambda item: priorities[item[1]["display_name"]]):
         score = metric["overall"]
         name = metric["display_name"]
         if not score["scored"]:
@@ -51,10 +53,26 @@ def refresh_findings(metrics: dict) -> None:
             statement += f' It selected the page-up answer on {north["count"]}/{north["denominator"]} diagnostic questions.'
         if gap is not None:
             statement += f" Its Devanagari minus Latin accuracy gap was {gap * 100:+.1f} percentage points."
+        comparisons = metrics["matched_comparisons"].get(key, {})
+        for reference, paired in comparisons.items():
+            if measures[reference]["mode"] == "blind" and paired["accuracy_gap"] is not None:
+                statement += (f' Its accuracy gap versus the question-only baseline was '
+                              f'{paired["accuracy_gap"] * 100:+.1f} percentage points on {paired["paired_tasks"]} shared tasks.')
         statements.append(statement)
+    progression = metrics.get("family_progression", {})
+    measured_families = [family for family, values in progression.items() if values["strictly_improves"] is not None]
+    if measured_families:
+        improving = [family.replace("_", " ") for family in measured_families if progression[family]["strictly_improves"]]
+        statements.append(f"Accuracy improved at both tier transitions in {len(improving)} of "
+                          f"{len(measured_families)} comparable families."
+                          + (f" Those families were {', '.join(improving)}." if improving else ""))
     live = metrics["live_evaluation"]
     if live["status"] == "pending":
         statements.append("Live vision and blind estimates are pending. " + " ".join(live["issues"]))
+    for name, record in live["models"].items():
+        if record["status"] in {"partial", "unavailable"}:
+            reasons = ", ".join(f"{reason} ({count})" for reason, count in record["failure_reasons"].items())
+            statements.append(f'{name} returned usable responses for {record["scored"]}/{record["total"]} tasks. {reasons}.')
     human = metrics["human_audit"]
     if human["status"] == "complete":
         statements.append(f'The human audit scored {human["summary"]}.')

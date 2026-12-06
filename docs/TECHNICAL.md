@@ -40,24 +40,32 @@ A balanced map plan varies the five knobs. A constrained sample reserves extra d
 
 A separate NumPy implementation reads scene JSON and recomputes area, centroid, edge overlap, containment, and bearings. The accepted key always agrees with that computation. Pixel QA inspects pre-scan text and checks label margins, font sizes, overlaps, and symbol containment. The validation ledger records every proposed task, its quality failure, acceptance, or sampling outcome, knob coverage, answer balance, label-area correlation, perceptual hashes, and a clean regeneration comparison.
 
-The common prompt requests a final `ANSWER: value` line. Provider adapters keep raw responses, parsed answers, elapsed time, usage, and errors. The offline oracle checks the full path from the key through grading. Uniform chance, family-majority priors, a live question-only run, and a 30-question human audit supply reference points. A direction answer equal to the distinct page-up alternative is labelled `ignored_north`. The report gives the number of eligible direction questions.
+The common prompt requests a final `ANSWER: value` line. The Anthropic runs use low effort and a 2,048-token output limit. The evaluator keeps raw responses, parsed answers, elapsed time, usage, and errors. The offline oracle checks the full path from the key through grading. Uniform chance, family-majority priors, and the live question-only run supply comparison scores. The repository also includes a 30-question human audit. A direction answer equal to the distinct page-up alternative is labelled `ignored_north`. The report gives the number of eligible direction questions.
 
 ## Findings and limitations
 
 <!-- findings:start -->
 The frozen set contains 192 tasks across 36 maps. 30 of 40 direction tasks have a visible, distinct page-up answer across 13 maps.
 
-Family majority (in-sample) scored 40/192 (20.8%). Its Devanagari minus Latin accuracy gap was +6.7 percentage points.
+claude-haiku-5-5 scored 142/192 (74.0%). It selected the page-up answer on 6/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was -40.1 percentage points. Its accuracy gap versus the question-only baseline was +64.1 percentage points on 192 shared tasks.
+
+claude-sonnet-5-5 scored 181/192 (94.3%). It selected the page-up answer on 1/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was -3.2 percentage points. Its accuracy gap versus the question-only baseline was +84.4 percentage points on 192 shared tasks.
+
+claude-opus-5-5 scored 183/192 (95.3%). It selected the page-up answer on 0/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was -7.4 percentage points. Its accuracy gap versus the question-only baseline was +85.4 percentage points on 192 shared tasks.
+
+blind:claude-haiku-5-5 scored 19/192 (9.9%). It selected the page-up answer on 0/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was +9.6 percentage points.
 
 Oracle (offline key check) scored 192/192 (100.0%). It selected the page-up answer on 0/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was +0.0 percentage points.
 
 Random (offline draw) scored 35/192 (18.2%). It selected the page-up answer on 2/30 diagnostic questions. Its Devanagari minus Latin accuracy gap was -4.8 percentage points.
 
-Live vision and blind estimates are pending. Exact vision model IDs have not been configured. The Gemini model for the question-only baseline has not been configured. Credentials are unavailable in the evaluator for gemini, openrouter.
+Family majority (in-sample) scored 40/192 (20.8%). Its Devanagari minus Latin accuracy gap was +6.7 percentage points.
+
+Accuracy improved at both tier transitions in 3 of 7 comparable families. Those families were adjacency count, direction, scale length.
 
 The human audit is pending.
 <!-- findings:end -->
 
 [Measured results](../reports/summary.md) · [Validation evidence](VALIDATION.md)
 
-The maps use synthetic geometry and selected scan artefacts. Integer supports and choice construction give some families substantial chance accuracy. Wilson intervals treat task outcomes as independent even though tasks can share a map. The audit sample has limited precision.
+The maps use synthetic geometry and selected scan artefacts. All evaluated live models are from one provider. Integer supports and choice construction give some families substantial chance accuracy. Wilson intervals treat task outcomes as independent even though tasks can share a map. The audit sample has limited precision.

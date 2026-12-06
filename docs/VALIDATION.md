@@ -53,7 +53,9 @@ The pinned requirements also resolved to binary wheels for 64-bit Windows on Pyt
 
 A clone with Git's Windows-style CRLF conversion enabled preserved the committed 192-task manifest. The repository fixes hashed text artifacts to LF across checkouts.
 
-The supplied PowerShell 5.1 transcript records a successful native Windows offline run with Python 3.12.10. It generated 36 maps and 180 tasks, passed determinism, and scored the oracle 180/180 and random baseline 36/180. The transcript predates the expanded direction sample. Native Windows pytest is still pending. The expanded benchmark passed all 28 tests in the connected Linux checkout.
+The supplied PowerShell 5.1 transcript records a successful native Windows offline run with Python 3.12.10. It generated 36 maps and 180 tasks, passed determinism, and scored the oracle 180/180 and random baseline 36/180. The transcript predates the expanded direction sample. The 192-task benchmark passed all 28 tests on native Windows with Python 3.12 and in the connected Linux checkout.
+
+An independent repeat of the 192-task generation on Windows produced an identical Windows manifest. Compared with the frozen Linux dataset, it reproduced all 192 task IDs and answers and all 36 decoded map images. The encoded PNG bytes differed for all 36 maps, and the `transform` field differed in one metadata file. The live evaluation used the frozen dataset, whose 113 file hashes matched its manifest.
 
 ## Worked verifier example
 

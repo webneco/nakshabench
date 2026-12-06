@@ -1,7 +1,7 @@
 # Decisions
 
 - Build on the connected Linux machine and verify in a fresh checkout with spaces in its path. The specified Windows drive is outside the connected workspace.
-- Leave provider model IDs blank and use offline adapters until IDs and environment keys are supplied. Dashboard-specific requirements were blank in the brief.
+- Keep the Anthropic model IDs in the configuration. Use the same low effort and 2,048-token limit across live runs.
 - Derive blocks from polygon components after cutting full-width road bands. Spatial plot anchors record membership even when a block has no accepted plots.
 - Choose symbol hosts with enough interior clearance for a separately drawn plot number and symbol.
 - Dissolve the snapped land and road partition to recover the village outline with the same boundary nodes as its plots.
@@ -12,20 +12,20 @@
 - Enforce family totals, answer balance and family-by-knob coverage with a constrained solver. Minimize deviations from uniform knob counts as a secondary goal.
 - Use consecutive six-map batches to measure and enforce road-access balance.
 - Prioritize direction tasks with a distinct page-up answer within the knob-balance objective so the ignored-north category has measurable support.
-- Report the full proposal ledger separately from the 540-task verifier and pixel QA sample.
+- Report the full proposal ledger separately from the verifier and pixel QA sample.
 - Try nearby anchors after the pole of inaccessibility to fit large numerals in narrow plots. Use higher-clearance symbol hosts to keep every icon within its plot.
 - Store physical API attempts before dispatch and disable SDK retries so backoff, vision and blind share one persistent call cap per model.
 - Use cache namespaces for blind and vision and compare prompt and image fingerprints before reusing a response.
 - Use displayed plot labels as chance support for symbol and direction questions. Use the two named plots for area comparison and the configured integer ranges for count questions.
 - Bind audit exports to the task file hash and show a balanced family selection with embedded maps. Keep the answer key out of the audit HTML.
-- Report ignored-north rates over direction tasks with a distinct page-up answer. Label offline failure examples explicitly while live model responses are pending.
+- Report ignored-north rates over direction tasks with a distinct page-up answer. Draw the failure examples from recorded live vision responses.
 - Publish a newly generated dataset only after the staged run passes its quality gates, so a failed generation preserves the prior dataset.
 - Keep the human audit HTML reproducible on demand. The repository tracks the audit status and the answer-key-free builder.
 - Skip the optional CI workflow. The offline suite and fresh-checkout run are the verification gates for this submission.
 - Run the fresh checkout against empty result directories so bundled response caches cannot satisfy the offline verification.
 - Limit pytest discovery to the repository test directory so nested verification checkouts do not duplicate test modules.
 - Select Python 3.12 explicitly in setup and use wheel-only dependency installation so newer launcher defaults cannot trigger native builds of the frozen pins.
-- Reserve 40 of 192 tasks for direction and require at least 30 verified probes whose distinct page-up answer is visible. Limit probes to one per anchor and four per map to spread the sample. The 192-task design leaves 16 of the shared 400 requests for Gemini retries after vision and blind.
+- Reserve 40 of 192 tasks for direction and require at least 30 verified probes whose distinct page-up answer is visible. Limit probes to one per anchor and four per map to spread the sample. The 192-task design leaves 16 of the shared 400 calls for retries on the model used for vision and blind evaluation when all five smoke responses are reused.
 - Maintain disjoint ledgers for failed quality gates, approved tasks omitted by stratification, and proposals outside the checker pool.
 - Store hashed text assets with LF in every checkout so Git line-ending conversion preserves the published manifest on Windows.
 - Provide an explicit live evaluation command that records missing configuration and halts a failing model after repeated terminal errors while continuing the remaining models.
