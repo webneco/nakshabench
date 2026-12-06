@@ -42,7 +42,7 @@ A separate NumPy implementation reads scene JSON and recomputes area, centroid, 
 
 The prompts request a final `ANSWER: value` line. The Anthropic runs use low effort and a 2,048-token output limit. The evaluator keeps raw responses, parsed answers, elapsed time, usage, and errors. The offline oracle checks the full path from the key through grading. The question-only comparisons include a refusals-allowed run and a prompt that requires a best guess without an image. The best-guess run has its own 220-call cap. Its analysis compares responses, analytical chance, and vision accuracy on the same questions. The repository also includes a 30-question human audit. A direction answer equal to the distinct page-up alternative is labelled `ignored_north`.
 
-## Findings and limitations
+## Findings
 
 <!-- findings:start -->
 The frozen set contains 192 tasks across 36 maps. 30 of 40 direction tasks have a visible, distinct page-up answer across 13 maps.
@@ -69,6 +69,8 @@ The 95% Devanagari minus Latin interval for claude-opus-5-5 excludes zero. Devan
 
 The 95% Devanagari minus Latin interval for claude-sonnet-5-5 includes zero. The direction of its script gap is uncertain.
 
+Blind adjacency accuracy (44.0%) exceeds uniform chance (11.1%). The accepted Voronoi adjacency questions concentrate neighbour counts around a few values, so the in-sample majority gives a better comparison for an answer prior. The blind model guessed 3 on 13 tasks, 4 on 12 tasks. The majority always answers 3 and achieves 11/25 (44.0%). The blind accuracy falls within its 95% Wilson CI (26.7% to 62.9%).
+
 claude-opus-5-5 had 9 scored failures across adjacency count (1), block count (1), direction (4), label symbol (1), road access (1), scale length (1).
 
 claude-sonnet-5-5 had 11 scored failures across adjacency count (3), block count (1), direction (5), scale length (2).
@@ -78,4 +80,23 @@ The human audit is pending.
 
 [Measured results](../reports/summary.md) · [Validation evidence](VALIDATION.md)
 
+## Limitations
+
 The maps use synthetic geometry and selected scan artefacts. All evaluated live models are from one provider. Integer supports and choice construction give some families substantial chance accuracy. Wilson intervals treat task outcomes as independent even though tasks can share a map. The script gaps combine the two groups' Wilson intervals using [Newcombe's method](https://pubmed.ncbi.nlm.nih.gov/9595617/). The audit sample has limited precision.
+
+### Answer-prior audit
+
+<!-- answer-priors:start -->
+Accepted adjacency answer counts are 1=0, 2=7, 3=11, 4=6, 5=1, 6=0, 7=0, 8=0, 9=0.
+
+| Correct value's numerical rank | Tasks |
+| --- | --- |
+| 1st (smallest) | 0/25 (0.0%) |
+| 2nd | 11/25 (44.0%) |
+| 3rd | 14/25 (56.0%) |
+| 4th (largest) | 0/25 (0.0%) |
+
+The correct scale length has a middle numerical rank in 25/25 tasks (100.0%), versus 50% under uniform ranks. This is a known answer-prior bias. The configured factor pool has fewer than three factors on each side of the correct factor, so a four-choice question forces a middle rank.
+
+For a future version, rebalance adjacency answers during stratified sampling and draw distractor factors so the correct numerical rank is uniform across the four options.
+<!-- answer-priors:end -->

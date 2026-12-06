@@ -62,3 +62,42 @@ Windows reproduced all 192 task IDs and answers and all 36 decoded map images fr
 The only disputed proposal in the recorded sample is `map-034-d815e4bb-road_access-919`, which asks whether plot 919 touches a road. Literal polygon-boundary intersection gives 0 m of shared frontage and the generator answers `no`. The independent verifier answers `yes` after projecting 36.315 m of nearly coincident frontage within its 0.01 m tolerance.
 
 The plot segment runs from `(-47.86, 202.42)` to `(-55.08, 166.82)` and the matching road segment runs from `(-47.86, 202.43)` to `(-55.08, 166.83)`. Their perpendicular separation is about 0.002 m. The edges have no common line, and their separation is below a rendered pixel. This is a near-contact ambiguity at the scene precision. The proposal stays rejected, and both answers appear under `verifier_agreement.disagreement_cases` in the validation summary.
+
+## Answer-prior audit
+
+<!-- answer-priors:start -->
+The majority baseline always gives the most frequent literal answer in each family, fitted on the accepted set. Analytical chance draws uniformly from the eligible answers for each question.
+
+| Family | Analytical chance | Majority (in-sample) | Best-guess blind |
+| --- | --- | --- | --- |
+| label_symbol | 4.7% | 1/26 (3.8%) | 0/26 (0.0%) |
+| adjacency_count | 11.1% | 11/25 (44.0%) | 11/25 (44.0%) |
+| area_compare | 50.0% | 1/25 (4.0%) | 13/25 (52.0%) |
+| road_access | 50.0% | 13/26 (50.0%) | 13/26 (50.0%) |
+| scale_length | 25.0% | 7/25 (28.0%) | 9/25 (36.0%) |
+| direction | 4.7% | 2/40 (5.0%) | 0/40 (0.0%) |
+| block_count | 7.7% | 5/25 (20.0%) | 2/25 (8.0%) |
+
+| Family | Tasks | Answer counts | Majority answer |
+| --- | --- | --- | --- |
+| label_symbol | 26 | 26=1, 45=1, 57=1, 84=1, 209=1, 228=1, 390=1, 430=1, 502=1, 511=1, 560=1, 605=1, 609=1, 644=1, 651=1, 666=1, 738=1, 806=1, 834=1, 856=1, 887=1, 909=1, 954=1, 970=1, 978=1, 990=1 | 209 |
+| adjacency_count | 25 | 1=0, 2=7, 3=11, 4=6, 5=1, 6=0, 7=0, 8=0, 9=0 | 3 |
+| area_compare | 25 | 19=1, 137=1, 195=1, 218=1, 224=1, 337=1, 382=1, 440=1, 450=1, 493=1, 498=1, 562=1, 569=1, 597=1, 611=1, 646=1, 651=1, 691=1, 697=1, 718=1, 759=1, 887=1, 954=1, 971=1, 999=1 | 137 |
+| road_access | 26 | no=13, yes=13 | no |
+| scale_length | 25 | A=6, B=6, C=7, D=6 | C |
+| direction | 40 | 29=1, 63=1, 84=1, 88=1, 91=1, 96=1, 97=1, 116=1, 126=1, 158=1, 160=2, 188=1, 289=1, 337=1, 354=1, 421=1, 443=1, 529=1, 533=1, 542=1, 572=1, 573=1, 594=1, 623=1, 637=1, 639=1, 674=1, 696=1, 712=1, 741=1, 814=1, 836=1, 864=1, 866=1, 895=1, 928=1, 953=1, 957=1, 978=1 | 160 |
+| block_count | 25 | 3=4, 4=4, 5=4, 6=5, 7=2, 8=2, 10=2, 12=2 | 6 |
+
+Blind adjacency accuracy (44.0%) exceeds uniform chance (11.1%). The accepted Voronoi adjacency questions concentrate neighbour counts around a few values, so the in-sample majority gives a better comparison for an answer prior. The blind model guessed 3 on 13 tasks, 4 on 12 tasks. The majority always answers 3 and achieves 11/25 (44.0%). The blind accuracy falls within its 95% Wilson CI (26.7% to 62.9%).
+
+| Correct value's numerical rank | Tasks |
+| --- | --- |
+| 1st (smallest) | 0/25 (0.0%) |
+| 2nd | 11/25 (44.0%) |
+| 3rd | 14/25 (56.0%) |
+| 4th (largest) | 0/25 (0.0%) |
+
+The correct scale length has a middle numerical rank in 25/25 tasks (100.0%), versus 50% under uniform ranks. This is a known answer-prior bias. The configured factor pool has fewer than three factors on each side of the correct factor, so a four-choice question forces a middle rank.
+
+For a future version, rebalance adjacency answers during stratified sampling and draw distractor factors so the correct numerical rank is uniform across the four options.
+<!-- answer-priors:end -->

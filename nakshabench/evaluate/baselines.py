@@ -7,7 +7,11 @@ from nakshabench.config import Config
 from nakshabench.evaluate.adapters import valid_answers
 from nakshabench.evaluate.runner import configured_blind, run_evaluation, Model
 from nakshabench.io import read_jsonl, write_json, write_jsonl
-from nakshabench.schemas import Task
+from nakshabench.schemas import Answer, Task
+
+
+def majority_answer(distribution: Counter[Answer]) -> Answer:
+    return min(distribution, key=lambda answer: (-distribution[answer], str(answer)))
 
 
 def run_baselines(tasks_path: Path, results_dir: Path, config: Config, *, blind: bool = True,
@@ -27,7 +31,7 @@ def run_baselines(tasks_path: Path, results_dir: Path, config: Config, *, blind:
     analytical = {}
     for family, members in families.items():
         support = Counter(task.answer for task in members)
-        common = min(support, key=lambda answer: (-support[answer], str(answer)))
+        common = majority_answer(support)
         analytical[family] = sum(1 / len(valid_answers(task, config)) for task in members) / len(members)
         majority_rows.extend({"task_id": task.task_id, "prediction": common, "correct": task.answer == common}
                              for task in members)

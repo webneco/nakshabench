@@ -9,6 +9,8 @@ from nakshabench.generate.pipeline import generate
 from nakshabench.io import read_json, read_jsonl, write_json, write_jsonl
 from nakshabench.report.build import build_report, wilson
 from nakshabench.report.metrics import difference_interval, intervals_separate
+from nakshabench.report.priors import answer_prior_audit
+from nakshabench.schemas import Task
 
 
 def test_wilson() -> None:
@@ -100,3 +102,12 @@ def test_offline_report(tmp_path: Path) -> None:
     assert sum(row["blind"]["parse_failures"] for row in families) == 12
     assert all(row["blind"]["wilson_95"] for row in families if row["blind"]["scored"])
     assert "Blind accuracy (95% Wilson CI)" in summary
+    audit = metrics["answer_prior_audit"]
+    assert "Answer-prior audit" in summary
+    assert sum(row["total"] for row in audit["by_family"].values()) == 14
+    for family, row in audit["by_family"].items():
+        assert sum(entry["count"] for entry in row["distribution"]) == row["total"]
+        assert row["majority"]["correct"] == metrics["models"]["majority"]["by_family"][family]["correct"]
+    task = next(Task.model_validate(row) for row in read_jsonl(tasks) if row["family"] == "scale_length")
+    shuffled = task.model_copy(update={"choices": {"A": 90, "B": 20, "C": 50, "D": 10}, "answer": "A"})
+    assert answer_prior_audit([shuffled], config, {})["scale_length"]["counts_by_rank"] == {1: 0, 2: 0, 3: 0, 4: 1}

@@ -16,6 +16,7 @@ from nakshabench.io import read_json, read_jsonl, write_json
 from nakshabench.qa.checks import summarize_candidate_outcomes
 from nakshabench.report.charts import FAMILY_NAMES, family_chart, heatmap, knob_chart, plot_style
 from nakshabench.report.metrics import failure_breakdown, intervals_separate, matched_gap, measure_model, tally, wilson
+from nakshabench.report.priors import answer_prior_audit, prior_findings
 from nakshabench.schemas import Result, Task
 from nakshabench.tasks.sampler import levels
 
@@ -291,14 +292,42 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
 
     measured = [(name, metric) for name, metric in model_metrics.items() if metric["overall"]["scored"]]
     model_names = tuple(metric["display_name"] for _, metric in measured)
-    family_chance = chance.get("per_family", {})
-    family_rows = [(family, f"{family_chance[family]:.1%}" if family in family_chance else "n/a",
-                    *(cell(metric["by_family"][family]) for _, metric in measured))
-                   for family in FAMILY_NAMES if any(task.family == family for task in task_list)]
+    guess_key = f"blind_guess:{config.blind_model}"
+    priors = answer_prior_audit(task_list, config, series.get(guess_key, {}))
+    priors["findings"] = prior_findings(priors)
+    priors["majority_note"] = ("The majority baseline always gives the most frequent literal answer in each family, "
+                               "fitted on the accepted set. Analytical chance draws uniformly from the eligible "
+                               "answers for each question.")
+    priors["future_version"] = ("For a future version, rebalance adjacency answers during stratified sampling and draw "
+                                "distractor factors so the correct numerical rank is uniform across the four options.")
+    family_priors = priors["by_family"]
+    family_chance = {family: audit["analytical_chance"] for family, audit in family_priors.items()}
+    family_models = [name for name, _ in measured if name != "majority"]
+    if guess_key in family_models:
+        family_models.remove(guess_key)
+        family_models.insert(0, guess_key)
+    family_rows = [(family, f"{family_chance[family]:.1%}", cell(family_priors[family]["majority"]),
+                    *(cell(model_metrics[name]["by_family"][family]) for name in family_models))
+                   for family in FAMILY_NAMES if family in family_priors]
+    prior_table = [(family, f"{family_chance[family]:.1%}", cell(family_priors[family]["majority"]),
+                    cell(family_priors[family]["blind"])) for family, *_ in family_rows]
+    distribution_rows = []
+    for family, *_ in family_rows:
+        audit = family_priors[family]
+        counts = ", ".join(f'{entry["answer"]}={entry["count"]}' for entry in audit["distribution"])
+        distribution_rows.append((family, audit["total"], counts, audit["majority"]["answer"]))
+    scale = priors["scale_length"]
+    rank_rows = [(label, _rate_with_count(count, scale["total"])) for label, count in zip(
+        ("1st (smallest)", "2nd", "3rd", "4th (largest)"), scale["counts_by_rank"].values())] if scale["total"] else []
+    priors["tables"] = {
+        "family": {"columns": ("Family", "Analytical chance", "Majority (in-sample)", "Best-guess blind"),
+                   "rows": prior_table},
+        "distribution": {"columns": ("Family", "Tasks", "Answer counts", "Majority answer"), "rows": distribution_rows},
+        "scale_ranks": {"columns": ("Correct value's numerical rank", "Tasks"), "rows": rank_rows},
+    }
     parse_rows = [(family, *(f'{metric["by_family"][family]["parse_failure_rate"]:.1%}'
                             if metric["by_family"][family]["scored"] else "n/a" for _, metric in measured))
                   for family, *_ in family_rows]
-    guess_key = f"blind_guess:{config.blind_model}"
     guess_families = {}
     guess_rows = []
     guess_note = ""
@@ -309,16 +338,21 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         parse_rate = _rate_with_count(overall["parse_failures"], overall["scored"])
         guess_note = (f'The best-guess baseline scored {overall["scored"]} of {len(tasks)} tasks with a {cap}-call budget. '
                       f'Overall parse failures were {parse_rate}. Each chance estimate uses the scored blind questions '
-                      'in that family, and each vision comparison uses shared scored tasks.')
+                      'in that family. Majority predictions are fitted on the accepted set and scored on those same '
+                      'questions here. Vision comparisons also use shared scored tasks.')
         for family, *_ in family_rows:
             keys = [key for key, result in guess_results.items() if tasks[key].family == family and result.error is None]
             guess = tally(guess_results[key] for key in keys)
             chance_rate = sum(1 / len(valid_answers(tasks[key], config)) for key in keys) / len(keys) if keys else None
+            common = family_priors[family]["majority"]["answer"]
+            majority_correct = sum(tasks[key].answer == common for key in keys)
             vision = {name: tally(results[key] for key in keys) for name, results in live.items()}
-            guess_families[family] = {"blind": guess, "analytical_chance": chance_rate, "vision": vision}
+            guess_families[family] = {"blind": guess, "analytical_chance": chance_rate, "vision": vision,
+                                      "majority": {"answer": common, "correct": majority_correct, "scored": len(keys)}}
             guess_rows.append((family, f'{guess["correct"]}/{guess["scored"]}' if keys else "n/a",
                                _accuracy(guess["correct"], guess["scored"]) if keys else "n/a",
                                f"{chance_rate:.1%}" if keys else "n/a",
+                               _rate_with_count(majority_correct, len(keys)),
                                _rate_with_count(guess["parse_failures"], guess["scored"]),
                                *(cell(score) for score in vision.values())))
     family_progression = {}
@@ -445,7 +479,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
                    for name, _ in measured}
     if plot_series:
         plot_style()
-        chance_src = family_chart(task_list, plot_series, chance.get("per_family", {}))
+        chance_src = family_chart(task_list, plot_series, family_chance)
         knob_src = knob_chart(task_list, plot_series, knob_levels)
         figures = (f'<figure><img src="{chance_src}" alt="Accuracy by task family and analytical chance"></figure>'
                    f'<figure><img src="{knob_src}" alt="Accuracy across the five difficulty knobs"></figure>')
@@ -468,10 +502,15 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
                    "Reference (95% Wilson CI)", "Accuracy gap")
     script_headers = ("Model or baseline", "Devanagari", "Latin", "Devanagari minus Latin (95% CI)")
     failure_headers = ("Model or baseline", "Request status", "Count")
-    family_headers = ("Family", "Analytical chance", *model_names)
+    family_headers = ("Family", "Analytical chance", "Majority (in-sample)",
+                      *(model_metrics[name]["display_name"] for name in family_models))
     parse_headers = ("Family", *model_names)
     guess_headers = ("Family", "Blind correct / tasks", "Blind accuracy (95% Wilson CI)", "Analytical chance",
-                     "Blind parse failures / tasks (rate)", *live)
+                     "Majority (in-sample)", "Blind parse failures / tasks (rate)", *live)
+    prior_notes = [priors["majority_note"], *priors["findings"].values(), priors["future_version"]]
+    audit_tables = [priors["tables"]["distribution"], priors["tables"]["scale_ranks"]]
+    audit_html = "".join(_table(table["columns"], table["rows"]) for table in audit_tables if table["rows"])
+    audit_md = "\n".join(_md_table(table["columns"], table["rows"]) for table in audit_tables if table["rows"])
     progression_headers = ("Family", "Shared tasks", *model_order, "Improves with separated intervals at every step")
     failure_case_headers = ("Model", "Task", "Family", "Correct", "Model answer", "Error category", *knob_levels)
     failure_family_headers = ("Family", *detailed_failures)
@@ -500,7 +539,8 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
 <title>NakshaBench Benchmark Report</title><style>{STYLE}</style></head>
 <body><header><div><h1>NakshaBench</h1><p>{escape(dataset_note)}</p>
 <nav aria-label="Report sections"><a href="#results">Results</a><a href="#variation">Variation</a>
-<a href="#errors">Errors</a><a href="#validation">Validation</a><a href="#reproduce">Reproduce</a></nav></div></header>
+<a href="#priors">Answer priors</a><a href="#errors">Errors</a><a href="#validation">Validation</a>
+<a href="#reproduce">Reproduce</a></nav></div></header>
 <main>
 <section id="results"><h2>Benchmark results</h2><p>{escape(live_note)}</p>{_table(HEADERS, rows)}
 <p>{escape(chance_note)} {escape(scoring_note)}</p>{_table(gap_headers, gap_rows) if gap_rows else ""}</section>
@@ -512,6 +552,8 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
 {('<h3>Matched blind comparison by family</h3><p>' + escape(guess_note) + '</p>' + _table(guess_headers, guess_rows)) if guess_rows else ""}
 {('<h3>Accuracy across model tiers by family</h3>' + _table(progression_headers, progression_rows)) if progression_rows else ""}
 <details><summary>Accuracy by difficulty knob</summary>{_table(knob_headers, knob_rows)}</details></section>
+<section id="priors"><h2>Answer-prior audit</h2>{audit_html}
+{''.join(f'<p>{escape(note)}</p>' for note in prior_notes)}</section>
 <section id="errors"><h2>Failure patterns</h2><p>{escape(north_note)}</p>
 {_table(("Model", *errors), error_rows)}
 {_table(failure_headers, request_issues) if request_issues else ""}
@@ -540,6 +582,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
                "\n## Accuracy by family\n\n" + _md_table(family_headers, family_rows) +
                "\n## Parse-failure rates by family\n\n" + _md_table(parse_headers, parse_rows) +
                ("\n## Matched blind comparison by family\n\n" + guess_note + "\n\n" + _md_table(guess_headers, guess_rows) if guess_rows else "") +
+               "\n## Answer-prior audit\n\n" + audit_md + "\n" + "\n\n".join(prior_notes) + "\n" +
                ("\n## Accuracy across model tiers by family\n\n" + _md_table(progression_headers, progression_rows) if progression_rows else "") +
                "\n## Accuracy by difficulty knob\n\n" + _md_table(knob_headers, knob_rows) +
                "\n## Devanagari versus Latin\n\n" + _md_table(script_headers, script_rows) + "\n" + script_note + " " + tier_note + "\n" +
@@ -560,6 +603,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         "direction_tasks": direction_count, "north_probe_count": probe_count, "north_probe_maps": probe_maps,
         "models": model_metrics, "matched_comparisons": comparisons, "analytical_chance": chance,
         "matched_blind_by_family": guess_families,
+        "answer_prior_audit": priors,
         "live_evaluation": live_status, "live_failure_gallery": {"displayed": gallery_count, "target": 12},
         "failure_examples": examples, "family_progression": family_progression, "limitations": limitations,
         "detailed_failures": detailed_failures, "upper_tier_comparison": tier_comparison,

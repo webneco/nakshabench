@@ -17,6 +17,811 @@
     "rate": 0.20594640457067917,
     "total": 192
   },
+  "answer_prior_audit": {
+    "adjacency_blind_within_majority_ci": true,
+    "by_family": {
+      "adjacency_count": {
+        "analytical_chance": 0.1111111111111111,
+        "blind": {
+          "accuracy": 0.44,
+          "correct": 11,
+          "parse_failure_rate": 0.0,
+          "parse_failures": 0,
+          "scored": 25,
+          "wilson_95": [
+            0.2666563888106735,
+            0.6293266813020122
+          ]
+        },
+        "blind_predictions": [
+          {
+            "answer": 3,
+            "count": 13
+          },
+          {
+            "answer": 4,
+            "count": 12
+          }
+        ],
+        "distribution": [
+          {
+            "answer": 1,
+            "count": 0
+          },
+          {
+            "answer": 2,
+            "count": 7
+          },
+          {
+            "answer": 3,
+            "count": 11
+          },
+          {
+            "answer": 4,
+            "count": 6
+          },
+          {
+            "answer": 5,
+            "count": 1
+          },
+          {
+            "answer": 6,
+            "count": 0
+          },
+          {
+            "answer": 7,
+            "count": 0
+          },
+          {
+            "answer": 8,
+            "count": 0
+          },
+          {
+            "answer": 9,
+            "count": 0
+          }
+        ],
+        "majority": {
+          "accuracy": 0.44,
+          "answer": 3,
+          "correct": 11,
+          "scored": 25,
+          "wilson_95": [
+            0.2666563888106735,
+            0.6293266813020122
+          ]
+        },
+        "total": 25
+      },
+      "area_compare": {
+        "analytical_chance": 0.5,
+        "blind": {
+          "accuracy": 0.52,
+          "correct": 13,
+          "parse_failure_rate": 0.0,
+          "parse_failures": 0,
+          "scored": 25,
+          "wilson_95": [
+            0.3349851695035678,
+            0.6996871404588704
+          ]
+        },
+        "distribution": [
+          {
+            "answer": 19,
+            "count": 1
+          },
+          {
+            "answer": 137,
+            "count": 1
+          },
+          {
+            "answer": 195,
+            "count": 1
+          },
+          {
+            "answer": 218,
+            "count": 1
+          },
+          {
+            "answer": 224,
+            "count": 1
+          },
+          {
+            "answer": 337,
+            "count": 1
+          },
+          {
+            "answer": 382,
+            "count": 1
+          },
+          {
+            "answer": 440,
+            "count": 1
+          },
+          {
+            "answer": 450,
+            "count": 1
+          },
+          {
+            "answer": 493,
+            "count": 1
+          },
+          {
+            "answer": 498,
+            "count": 1
+          },
+          {
+            "answer": 562,
+            "count": 1
+          },
+          {
+            "answer": 569,
+            "count": 1
+          },
+          {
+            "answer": 597,
+            "count": 1
+          },
+          {
+            "answer": 611,
+            "count": 1
+          },
+          {
+            "answer": 646,
+            "count": 1
+          },
+          {
+            "answer": 651,
+            "count": 1
+          },
+          {
+            "answer": 691,
+            "count": 1
+          },
+          {
+            "answer": 697,
+            "count": 1
+          },
+          {
+            "answer": 718,
+            "count": 1
+          },
+          {
+            "answer": 759,
+            "count": 1
+          },
+          {
+            "answer": 887,
+            "count": 1
+          },
+          {
+            "answer": 954,
+            "count": 1
+          },
+          {
+            "answer": 971,
+            "count": 1
+          },
+          {
+            "answer": 999,
+            "count": 1
+          }
+        ],
+        "majority": {
+          "accuracy": 0.04,
+          "answer": 137,
+          "correct": 1,
+          "scored": 25,
+          "wilson_95": [
+            0.007096233501987265,
+            0.19544063736193734
+          ]
+        },
+        "total": 25
+      },
+      "block_count": {
+        "analytical_chance": 0.07692307692307693,
+        "blind": {
+          "accuracy": 0.08,
+          "correct": 2,
+          "parse_failure_rate": 0.0,
+          "parse_failures": 0,
+          "scored": 25,
+          "wilson_95": [
+            0.022220401284847563,
+            0.24966108950395313
+          ]
+        },
+        "distribution": [
+          {
+            "answer": 3,
+            "count": 4
+          },
+          {
+            "answer": 4,
+            "count": 4
+          },
+          {
+            "answer": 5,
+            "count": 4
+          },
+          {
+            "answer": 6,
+            "count": 5
+          },
+          {
+            "answer": 7,
+            "count": 2
+          },
+          {
+            "answer": 8,
+            "count": 2
+          },
+          {
+            "answer": 10,
+            "count": 2
+          },
+          {
+            "answer": 12,
+            "count": 2
+          }
+        ],
+        "majority": {
+          "accuracy": 0.2,
+          "answer": 6,
+          "correct": 5,
+          "scored": 25,
+          "wilson_95": [
+            0.08860584686802572,
+            0.3913095036954033
+          ]
+        },
+        "total": 25
+      },
+      "direction": {
+        "analytical_chance": 0.04702876064490798,
+        "blind": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "parse_failure_rate": 0.0,
+          "parse_failures": 0,
+          "scored": 40,
+          "wilson_95": [
+            0.0,
+            0.08762160119728664
+          ]
+        },
+        "distribution": [
+          {
+            "answer": 29,
+            "count": 1
+          },
+          {
+            "answer": 63,
+            "count": 1
+          },
+          {
+            "answer": 84,
+            "count": 1
+          },
+          {
+            "answer": 88,
+            "count": 1
+          },
+          {
+            "answer": 91,
+            "count": 1
+          },
+          {
+            "answer": 96,
+            "count": 1
+          },
+          {
+            "answer": 97,
+            "count": 1
+          },
+          {
+            "answer": 116,
+            "count": 1
+          },
+          {
+            "answer": 126,
+            "count": 1
+          },
+          {
+            "answer": 158,
+            "count": 1
+          },
+          {
+            "answer": 160,
+            "count": 2
+          },
+          {
+            "answer": 188,
+            "count": 1
+          },
+          {
+            "answer": 289,
+            "count": 1
+          },
+          {
+            "answer": 337,
+            "count": 1
+          },
+          {
+            "answer": 354,
+            "count": 1
+          },
+          {
+            "answer": 421,
+            "count": 1
+          },
+          {
+            "answer": 443,
+            "count": 1
+          },
+          {
+            "answer": 529,
+            "count": 1
+          },
+          {
+            "answer": 533,
+            "count": 1
+          },
+          {
+            "answer": 542,
+            "count": 1
+          },
+          {
+            "answer": 572,
+            "count": 1
+          },
+          {
+            "answer": 573,
+            "count": 1
+          },
+          {
+            "answer": 594,
+            "count": 1
+          },
+          {
+            "answer": 623,
+            "count": 1
+          },
+          {
+            "answer": 637,
+            "count": 1
+          },
+          {
+            "answer": 639,
+            "count": 1
+          },
+          {
+            "answer": 674,
+            "count": 1
+          },
+          {
+            "answer": 696,
+            "count": 1
+          },
+          {
+            "answer": 712,
+            "count": 1
+          },
+          {
+            "answer": 741,
+            "count": 1
+          },
+          {
+            "answer": 814,
+            "count": 1
+          },
+          {
+            "answer": 836,
+            "count": 1
+          },
+          {
+            "answer": 864,
+            "count": 1
+          },
+          {
+            "answer": 866,
+            "count": 1
+          },
+          {
+            "answer": 895,
+            "count": 1
+          },
+          {
+            "answer": 928,
+            "count": 1
+          },
+          {
+            "answer": 953,
+            "count": 1
+          },
+          {
+            "answer": 957,
+            "count": 1
+          },
+          {
+            "answer": 978,
+            "count": 1
+          }
+        ],
+        "majority": {
+          "accuracy": 0.05,
+          "answer": 160,
+          "correct": 2,
+          "scored": 40,
+          "wilson_95": [
+            0.013820667386148344,
+            0.16503877369140962
+          ]
+        },
+        "total": 40
+      },
+      "label_symbol": {
+        "analytical_chance": 0.046527098112284025,
+        "blind": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "parse_failure_rate": 0.0,
+          "parse_failures": 0,
+          "scored": 26,
+          "wilson_95": [
+            0.0,
+            0.1287289218592153
+          ]
+        },
+        "distribution": [
+          {
+            "answer": 26,
+            "count": 1
+          },
+          {
+            "answer": 45,
+            "count": 1
+          },
+          {
+            "answer": 57,
+            "count": 1
+          },
+          {
+            "answer": 84,
+            "count": 1
+          },
+          {
+            "answer": 209,
+            "count": 1
+          },
+          {
+            "answer": 228,
+            "count": 1
+          },
+          {
+            "answer": 390,
+            "count": 1
+          },
+          {
+            "answer": 430,
+            "count": 1
+          },
+          {
+            "answer": 502,
+            "count": 1
+          },
+          {
+            "answer": 511,
+            "count": 1
+          },
+          {
+            "answer": 560,
+            "count": 1
+          },
+          {
+            "answer": 605,
+            "count": 1
+          },
+          {
+            "answer": 609,
+            "count": 1
+          },
+          {
+            "answer": 644,
+            "count": 1
+          },
+          {
+            "answer": 651,
+            "count": 1
+          },
+          {
+            "answer": 666,
+            "count": 1
+          },
+          {
+            "answer": 738,
+            "count": 1
+          },
+          {
+            "answer": 806,
+            "count": 1
+          },
+          {
+            "answer": 834,
+            "count": 1
+          },
+          {
+            "answer": 856,
+            "count": 1
+          },
+          {
+            "answer": 887,
+            "count": 1
+          },
+          {
+            "answer": 909,
+            "count": 1
+          },
+          {
+            "answer": 954,
+            "count": 1
+          },
+          {
+            "answer": 970,
+            "count": 1
+          },
+          {
+            "answer": 978,
+            "count": 1
+          },
+          {
+            "answer": 990,
+            "count": 1
+          }
+        ],
+        "majority": {
+          "accuracy": 0.038461538461538464,
+          "answer": 209,
+          "correct": 1,
+          "scored": 26,
+          "wilson_95": [
+            0.006821984993543487,
+            0.18892778903034757
+          ]
+        },
+        "total": 26
+      },
+      "road_access": {
+        "analytical_chance": 0.5,
+        "blind": {
+          "accuracy": 0.5,
+          "correct": 13,
+          "parse_failure_rate": 0.0,
+          "parse_failures": 0,
+          "scored": 26,
+          "wilson_95": [
+            0.3206059352575905,
+            0.6793940647424095
+          ]
+        },
+        "distribution": [
+          {
+            "answer": "no",
+            "count": 13
+          },
+          {
+            "answer": "yes",
+            "count": 13
+          }
+        ],
+        "majority": {
+          "accuracy": 0.5,
+          "answer": "no",
+          "correct": 13,
+          "scored": 26,
+          "wilson_95": [
+            0.3206059352575905,
+            0.6793940647424095
+          ]
+        },
+        "total": 26
+      },
+      "scale_length": {
+        "analytical_chance": 0.25,
+        "blind": {
+          "accuracy": 0.36,
+          "correct": 9,
+          "parse_failure_rate": 0.0,
+          "parse_failures": 0,
+          "scored": 25,
+          "wilson_95": [
+            0.20247880774458224,
+            0.5548150225183514
+          ]
+        },
+        "distribution": [
+          {
+            "answer": "A",
+            "count": 6
+          },
+          {
+            "answer": "B",
+            "count": 6
+          },
+          {
+            "answer": "C",
+            "count": 7
+          },
+          {
+            "answer": "D",
+            "count": 6
+          }
+        ],
+        "majority": {
+          "accuracy": 0.28,
+          "answer": "C",
+          "correct": 7,
+          "scored": 25,
+          "wilson_95": [
+            0.14283853850956563,
+            0.47576605190361576
+          ]
+        },
+        "total": 25
+      }
+    },
+    "findings": {
+      "adjacency_count": "Blind adjacency accuracy (44.0%) exceeds uniform chance (11.1%). The accepted Voronoi adjacency questions concentrate neighbour counts around a few values, so the in-sample majority gives a better comparison for an answer prior. The blind model guessed 3 on 13 tasks, 4 on 12 tasks. The majority always answers 3 and achieves 11/25 (44.0%). The blind accuracy falls within its 95% Wilson CI (26.7% to 62.9%).",
+      "scale_length": "The correct scale length has a middle numerical rank in 25/25 tasks (100.0%), versus 50% under uniform ranks. This is a known answer-prior bias. The configured factor pool has fewer than three factors on each side of the correct factor, so a four-choice question forces a middle rank."
+    },
+    "future_version": "For a future version, rebalance adjacency answers during stratified sampling and draw distractor factors so the correct numerical rank is uniform across the four options.",
+    "majority_note": "The majority baseline always gives the most frequent literal answer in each family, fitted on the accepted set. Analytical chance draws uniformly from the eligible answers for each question.",
+    "scale_length": {
+      "counts_by_rank": {
+        "1": 0,
+        "2": 11,
+        "3": 14,
+        "4": 0
+      },
+      "factor_pool_forces_middle": true,
+      "middle_bias": true,
+      "middle_count": 25,
+      "middle_rate": 1.0,
+      "total": 25
+    },
+    "tables": {
+      "distribution": {
+        "columns": [
+          "Family",
+          "Tasks",
+          "Answer counts",
+          "Majority answer"
+        ],
+        "rows": [
+          [
+            "label_symbol",
+            26,
+            "26=1, 45=1, 57=1, 84=1, 209=1, 228=1, 390=1, 430=1, 502=1, 511=1, 560=1, 605=1, 609=1, 644=1, 651=1, 666=1, 738=1, 806=1, 834=1, 856=1, 887=1, 909=1, 954=1, 970=1, 978=1, 990=1",
+            209
+          ],
+          [
+            "adjacency_count",
+            25,
+            "1=0, 2=7, 3=11, 4=6, 5=1, 6=0, 7=0, 8=0, 9=0",
+            3
+          ],
+          [
+            "area_compare",
+            25,
+            "19=1, 137=1, 195=1, 218=1, 224=1, 337=1, 382=1, 440=1, 450=1, 493=1, 498=1, 562=1, 569=1, 597=1, 611=1, 646=1, 651=1, 691=1, 697=1, 718=1, 759=1, 887=1, 954=1, 971=1, 999=1",
+            137
+          ],
+          [
+            "road_access",
+            26,
+            "no=13, yes=13",
+            "no"
+          ],
+          [
+            "scale_length",
+            25,
+            "A=6, B=6, C=7, D=6",
+            "C"
+          ],
+          [
+            "direction",
+            40,
+            "29=1, 63=1, 84=1, 88=1, 91=1, 96=1, 97=1, 116=1, 126=1, 158=1, 160=2, 188=1, 289=1, 337=1, 354=1, 421=1, 443=1, 529=1, 533=1, 542=1, 572=1, 573=1, 594=1, 623=1, 637=1, 639=1, 674=1, 696=1, 712=1, 741=1, 814=1, 836=1, 864=1, 866=1, 895=1, 928=1, 953=1, 957=1, 978=1",
+            160
+          ],
+          [
+            "block_count",
+            25,
+            "3=4, 4=4, 5=4, 6=5, 7=2, 8=2, 10=2, 12=2",
+            6
+          ]
+        ]
+      },
+      "family": {
+        "columns": [
+          "Family",
+          "Analytical chance",
+          "Majority (in-sample)",
+          "Best-guess blind"
+        ],
+        "rows": [
+          [
+            "label_symbol",
+            "4.7%",
+            "1/26 (3.8%)",
+            "0/26 (0.0%)"
+          ],
+          [
+            "adjacency_count",
+            "11.1%",
+            "11/25 (44.0%)",
+            "11/25 (44.0%)"
+          ],
+          [
+            "area_compare",
+            "50.0%",
+            "1/25 (4.0%)",
+            "13/25 (52.0%)"
+          ],
+          [
+            "road_access",
+            "50.0%",
+            "13/26 (50.0%)",
+            "13/26 (50.0%)"
+          ],
+          [
+            "scale_length",
+            "25.0%",
+            "7/25 (28.0%)",
+            "9/25 (36.0%)"
+          ],
+          [
+            "direction",
+            "4.7%",
+            "2/40 (5.0%)",
+            "0/40 (0.0%)"
+          ],
+          [
+            "block_count",
+            "7.7%",
+            "5/25 (20.0%)",
+            "2/25 (8.0%)"
+          ]
+        ]
+      },
+      "scale_ranks": {
+        "columns": [
+          "Correct value's numerical rank",
+          "Tasks"
+        ],
+        "rows": [
+          [
+            "1st (smallest)",
+            "0/25 (0.0%)"
+          ],
+          [
+            "2nd",
+            "11/25 (44.0%)"
+          ],
+          [
+            "3rd",
+            "14/25 (56.0%)"
+          ],
+          [
+            "4th (largest)",
+            "0/25 (0.0%)"
+          ]
+        ]
+      }
+    }
+  },
   "api_calls": {
     "columns": [
       "Model",
@@ -905,6 +1710,11 @@
           0.6293266813020122
         ]
       },
+      "majority": {
+        "answer": 3,
+        "correct": 11,
+        "scored": 25
+      },
       "vision": {
         "claude-haiku-5-5": {
           "accuracy": 0.68,
@@ -953,6 +1763,11 @@
           0.3349851695035678,
           0.6996871404588704
         ]
+      },
+      "majority": {
+        "answer": 137,
+        "correct": 1,
+        "scored": 25
       },
       "vision": {
         "claude-haiku-5-5": {
@@ -1003,6 +1818,11 @@
           0.24966108950395313
         ]
       },
+      "majority": {
+        "answer": 6,
+        "correct": 5,
+        "scored": 25
+      },
       "vision": {
         "claude-haiku-5-5": {
           "accuracy": 0.96,
@@ -1051,6 +1871,11 @@
           0.0,
           0.08762160119728664
         ]
+      },
+      "majority": {
+        "answer": 160,
+        "correct": 2,
+        "scored": 40
       },
       "vision": {
         "claude-haiku-5-5": {
@@ -1101,6 +1926,11 @@
           0.1287289218592153
         ]
       },
+      "majority": {
+        "answer": 209,
+        "correct": 1,
+        "scored": 26
+      },
       "vision": {
         "claude-haiku-5-5": {
           "accuracy": 0.7307692307692307,
@@ -1150,6 +1980,11 @@
           0.6793940647424095
         ]
       },
+      "majority": {
+        "answer": "no",
+        "correct": 13,
+        "scored": 26
+      },
       "vision": {
         "claude-haiku-5-5": {
           "accuracy": 0.7307692307692307,
@@ -1198,6 +2033,11 @@
           0.20247880774458224,
           0.5548150225183514
         ]
+      },
+      "majority": {
+        "answer": "C",
+        "correct": 7,
+        "scored": 25
       },
       "vision": {
         "claude-haiku-5-5": {

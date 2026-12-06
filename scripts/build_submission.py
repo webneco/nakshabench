@@ -9,19 +9,50 @@ from nakshabench.qa.checks import summarize_candidate_outcomes
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def refresh_readme(headline: dict) -> None:
+def _markdown_table(table: dict) -> str:
     def row(values: list[str]) -> str:
         return "| " + " | ".join(str(value).replace("|", r"\|") for value in values) + " |"
 
-    columns = headline["columns"]
-    table = [row(columns), row(["---"] * len(columns)), *(row(values) for values in headline["rows"])]
+    columns = table["columns"]
+    return "\n".join([row(columns), row(["---"] * len(columns)), *(row(values) for values in table["rows"])])
+
+
+def refresh_readme(headline: dict) -> None:
     path = ROOT / "README.md"
     readme = path.read_text(encoding="utf-8")
     start, payload = readme.split("<!-- results:start -->", maxsplit=1)
     _, end = payload.split("<!-- results:end -->", maxsplit=1)
     note = "These rows come from the latest recorded benchmark report."
-    path.write_text(start + "<!-- results:start -->\n" + "\n".join(table)
+    path.write_text(start + "<!-- results:start -->\n" + _markdown_table(headline)
                     + "\n\n" + note + "\n<!-- results:end -->" + end, encoding="utf-8", newline="\n")
+
+
+def refresh_answer_prior_docs(audit: dict) -> None:
+    start, end = "<!-- answer-priors:start -->", "<!-- answer-priors:end -->"
+
+    def replace(relative: str, paragraphs: list[str]) -> None:
+        path = ROOT / relative
+        existing = path.read_text(encoding="utf-8")
+        before, block = existing.split(start, 1)
+        _, after = block.split(end, 1)
+        path.write_text(before + start + "\n" + "\n\n".join(paragraphs) + "\n" + end + after,
+                        encoding="utf-8", newline="\n")
+
+    tables = audit["tables"]
+    family = _markdown_table(tables["family"])
+    ranks = _markdown_table(tables["scale_ranks"])
+    findings = audit["findings"]
+    replace("README.md", [family, "The majority baseline reuses one literal answer per family. "
+                           "See the [full answer distributions and scale ranks](docs/VALIDATION.md#answer-prior-audit)."])
+    replace("docs/VALIDATION.md", [audit["majority_note"], family, _markdown_table(tables["distribution"]),
+                                   *([findings["adjacency_count"]] if "adjacency_count" in findings else []), ranks,
+                                   *([findings["scale_length"]] if "scale_length" in findings else []),
+                                   audit["future_version"]])
+    adjacency = audit["by_family"].get("adjacency_count", {})
+    histogram = ", ".join(f'{entry["answer"]}={entry["count"]}' for entry in adjacency.get("distribution", []))
+    replace("docs/TECHNICAL.md", [f"Accepted adjacency answer counts are {histogram}.", ranks,
+                                  *([findings["scale_length"]] if "scale_length" in findings else []),
+                                  audit["future_version"]])
 
 
 def refresh_findings(metrics: dict) -> None:
@@ -76,6 +107,9 @@ def refresh_findings(metrics: dict) -> None:
     if tier_note:
         statements.append(tier_note)
     statements.extend(metrics.get("script_gap_findings", {}).values())
+    adjacency_finding = metrics.get("answer_prior_audit", {}).get("findings", {}).get("adjacency_count")
+    if adjacency_finding:
+        statements.append(adjacency_finding)
     for name, record in metrics.get("detailed_failures", {}).items():
         counts = ", ".join(f'{family.replace("_", " ")} ({count})' for family, count in record["by_family"].items() if count)
         if counts:
@@ -207,6 +241,7 @@ def main() -> None:
     refresh_readme(metrics["headline"])
     refresh_findings(metrics)
     refresh_validation(read_json(ROOT / "validation" / "validation_summary.json"))
+    refresh_answer_prior_docs(metrics["answer_prior_audit"])
     curate_samples()
 
 

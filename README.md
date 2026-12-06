@@ -82,6 +82,22 @@ The frozen dataset was byte-identical on repeat generation on Linux. Windows rep
 These rows come from the latest recorded benchmark report.
 <!-- results:end -->
 
+## Answer priors by family
+
+<!-- answer-priors:start -->
+| Family | Analytical chance | Majority (in-sample) | Best-guess blind |
+| --- | --- | --- | --- |
+| label_symbol | 4.7% | 1/26 (3.8%) | 0/26 (0.0%) |
+| adjacency_count | 11.1% | 11/25 (44.0%) | 11/25 (44.0%) |
+| area_compare | 50.0% | 1/25 (4.0%) | 13/25 (52.0%) |
+| road_access | 50.0% | 13/26 (50.0%) | 13/26 (50.0%) |
+| scale_length | 25.0% | 7/25 (28.0%) | 9/25 (36.0%) |
+| direction | 4.7% | 2/40 (5.0%) | 0/40 (0.0%) |
+| block_count | 7.7% | 5/25 (20.0%) | 2/25 (8.0%) |
+
+The majority baseline reuses one literal answer per family. See the [full answer distributions and scale ranks](docs/VALIDATION.md#answer-prior-audit).
+<!-- answer-priors:end -->
+
 ## Repository map
 
 | Location | Contents |
