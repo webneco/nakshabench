@@ -13,6 +13,7 @@ from nakshabench.config import Config
 from nakshabench.generate.geometry import VILLAGES, generate_scene
 from nakshabench.io import read_json, read_jsonl, write_json, write_jsonl
 from nakshabench.qa.checks import assert_quality, file_manifest, image_hash, label_checks, summaries, symbol_failures
+from nakshabench.qa.determinism import compare_datasets
 from nakshabench.render.map_image import render_scene
 from nakshabench.schemas import Task
 from nakshabench.tasks import FAMILIES
@@ -186,7 +187,7 @@ def _generate(config: Config, output: Path) -> dict:
     return summary
 
 
-def validate(output: Path, config: Config, repeat: bool = False) -> dict:
+def validate(output: Path, config: Config, repeat: bool = False, *, cross_platform: bool = False) -> dict:
     manifest_path = output / "manifest.sha256"
     manifest = manifest_path.read_text(encoding="utf-8")
     if manifest != file_manifest(output):
@@ -213,10 +214,12 @@ def validate(output: Path, config: Config, repeat: bool = False) -> dict:
     if not all(task.checks and all(task.checks.values()) and set(task.plot_ids) <= set(task.visible_labels)
                for task in tasks):
         raise ValueError("Accepted task without its validation checks")
-    if repeat:
+    if repeat or cross_platform:
         with TemporaryDirectory(prefix="nakshabench determinism ") as second:
             other = Path(second)
             regenerated = generate(config, other)
+            if cross_platform:
+                return {**summary, "cross_platform": compare_datasets(output, other)}
             new_manifest = (other / "manifest.sha256").read_text(encoding="utf-8")
             summary_file = "validation/validation_summary.json"
             def compute_entries(content: str) -> list[str]:

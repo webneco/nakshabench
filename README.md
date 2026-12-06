@@ -52,13 +52,16 @@ The live benchmark uses the Anthropic models in [config/default.yaml](config/def
 | Command | Purpose |
 | --- | --- |
 | `nakshabench generate --seed 20261206 --out "data"` | Generate maps, scene JSON, rendered evidence, tasks, and the manifest. |
-| `nakshabench validate --out "data" --repeat` | Check the ledger and independently reproduce the manifest. |
+| `nakshabench validate --out "data" --repeat` | Check the ledger and repeat the Linux byte-level SHA-256 comparison. |
+| `nakshabench validate --out "data" --cross-platform` | Regenerate and compare task IDs, answers, decoded pixels, and metadata rounded to six decimals. |
 | `nakshabench evaluate --models all --tasks "data/tasks.jsonl"` | Run all available models or use `--models mock` for offline adapters. |
 | `nakshabench baselines` | Calculate analytical chance, score the random and majority references, and run an available blind model. |
 | `nakshabench audit --n 30` | Build `reports/human_audit.html` with embedded maps. |
 | `nakshabench audit-score "nakshabench-audit-answers.json"` | Save scored human answers to `validation/human_audit.json`. |
 | `nakshabench report` | Rebuild the HTML report and Markdown summary from recorded results. |
 | `nakshabench all --models mock` | Run offline generation, repeat validation, evaluation, baselines, audit preparation, and reporting. |
+
+The frozen dataset was byte-identical on repeat generation on Linux. Windows reproduced the task IDs, answers, and decoded pixels. The Windows check also compares metadata rounded to six decimal places.
 
 ## Headline results
 

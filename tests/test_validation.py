@@ -1,11 +1,13 @@
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 from nakshabench.config import Config, load_config
 from nakshabench.generate import pipeline
 from nakshabench.generate.pipeline import generate, validate
-from nakshabench.io import read_jsonl
+from nakshabench.io import read_jsonl, write_json, write_jsonl
+from nakshabench.qa.determinism import compare_datasets
 
 
 def test_full_dataset(tmp_path: Path) -> None:
@@ -53,3 +55,20 @@ def test_generation_preserves_previous_dataset_on_failure(
     with pytest.raises(RuntimeError, match="simulated validation failure"):
         pipeline.generate(load_config(), out)
     assert previous.read_text(encoding="utf-8") == "previous\n"
+
+
+def test_cross_platform_comparison(tmp_path: Path) -> None:
+    first, second = tmp_path / "first", tmp_path / "second"
+    for directory, compression, offset in ((first, 1, 1.0000001), (second, 9, 1.0000002)):
+        write_jsonl(directory / "tasks.jsonl", [{"task_id": "one", "answer": 4}])
+        write_json(directory / "metadata" / "map.json", {"transform": [[offset]]})
+        (directory / "images").mkdir()
+        Image.new("RGB", (20, 20), "red").save(directory / "images" / "map.png", compress_level=compression)
+    assert (first / "images" / "map.png").read_bytes() != (second / "images" / "map.png").read_bytes()
+    assert compare_datasets(first, second)["tasks"] == 1
+    write_json(second / "metadata" / "map.json", {"transform": [[1.000002]]})
+    with pytest.raises(ValueError, match="metadata differs"):
+        compare_datasets(first, second)
+    Image.new("RGB", (20, 20), "blue").save(second / "images" / "map.png")
+    with pytest.raises(ValueError, match="decoded pixels differ"):
+        compare_datasets(first, second)

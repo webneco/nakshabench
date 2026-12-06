@@ -28,12 +28,21 @@ def generate(seed: int | None = None, out: Path = Path("data"), config: Path = D
 
 @app.command()
 def validate(out: Path = Path("data"), config: Path = DEFAULT_CONFIG, repeat: bool = False,
-             seed: int | None = None) -> None:
+             seed: int | None = None, cross_platform: bool = False, comparison_out: Path | None = None) -> None:
     """Validate the dataset manifest and optionally regenerate it independently."""
     previous = read_json(out / "validation" / "validation_summary.json")
     settings = load_config(config, seed=seed if seed is not None else previous["seed"],
                            n_maps=previous["maps"], n_tasks=previous["accepted"])
-    summary = validate_dataset(out, settings, repeat)
+    if comparison_out is not None and not cross_platform:
+        raise typer.BadParameter("--comparison-out requires --cross-platform")
+    summary = validate_dataset(out, settings, repeat, cross_platform=cross_platform)
+    if cross_platform:
+        comparison = summary["cross_platform"]
+        if comparison_out is not None:
+            write_json(comparison_out, comparison)
+        typer.echo(f'Cross-platform comparison passed for {comparison["tasks"]} tasks, '
+                   f'{comparison["decoded_images"]} decoded images and {comparison["metadata_files"]} metadata files.')
+        return
     typer.echo(f'Validated {summary["accepted"]} tasks. Determinism: {summary["determinism"]["status"]}.')
 
 

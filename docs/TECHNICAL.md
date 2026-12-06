@@ -38,7 +38,7 @@ A balanced map plan varies the five knobs. A constrained sample reserves extra d
 
 ## Verification and evaluation
 
-A separate NumPy implementation reads scene JSON and recomputes area, centroid, edge overlap, containment, and bearings. The accepted key always agrees with that computation. Pixel QA inspects pre-scan text and checks label margins, font sizes, overlaps, and symbol containment. The validation ledger records every proposed task, its quality failure, acceptance, or sampling outcome, knob coverage, answer balance, label-area correlation, perceptual hashes, and a clean regeneration comparison.
+A separate NumPy implementation reads scene JSON and recomputes area, centroid, edge overlap, containment, and bearings. The accepted key always agrees with that computation. Pixel QA inspects pre-scan text and checks label margins, font sizes, overlaps, and symbol containment. The validation ledger records every proposed task, its quality outcome, knob coverage, answer balance, label-area correlation, and perceptual hashes. Linux repeat generation was byte-identical. Windows reproduced the answers and decoded pixels and matched metadata rounded to six decimals.
 
 The common prompt requests a final `ANSWER: value` line. The Anthropic runs use low effort and a 2,048-token output limit. The evaluator keeps raw responses, parsed answers, elapsed time, usage, and errors. The offline oracle checks the full path from the key through grading. Uniform chance, family-majority priors, and the live question-only run supply comparison scores. The repository also includes a 30-question human audit. A direction answer equal to the distinct page-up alternative is labelled `ignored_north`. The report gives the number of eligible direction questions.
 

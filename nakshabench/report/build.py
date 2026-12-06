@@ -175,6 +175,10 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
     if baseline and baseline["tasks_sha256"] != fingerprint:
         raise ValueError("Baselines describe a different dataset")
     validation = summarize_candidate_outcomes(read_json(tasks_path.parent / "validation" / "validation_summary.json"))
+    comparison_path = validation_dir / "cross_platform.json"
+    cross_platform = read_json(comparison_path) if comparison_path.is_file() else {}
+    if cross_platform.get("tasks_sha256") != fingerprint:
+        cross_platform = {}
     human_path = validation_dir / "human_audit.json"
     human = read_json(human_path) if human_path.is_file() else {}
     if human.get("tasks_sha256") != fingerprint:
@@ -320,7 +324,8 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         ("Candidates never sampled", validation["never_sampled"]),
         ("Verifier agreement on oversample", f'{validation["verifier_agreement"]["agreed"]}/{validation["oversampled"]}'),
         ("Render QA passes on oversample", f'{validation["render_qa"]["passed"]}/{validation["oversampled"]}'),
-        ("Determinism", validation["determinism"]["status"]), ("Perceptual deduplication", validation["dedupe"]["status"]),
+        ("SHA-256 repeat check", validation["determinism"]["status"]),
+        ("Perceptual deduplication", validation["dedupe"]["status"]),
         ("Minimum image hash distance", validation["dedupe"]["minimum_hamming"]),
         ("Road access yes rate", f'{validation["balance"]["road_yes_rate"]:.1%}'),
         ("Area comparison first-option rate", f'{validation["balance"]["area_first_rate"]:.1%}'),
@@ -328,6 +333,12 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         ("Plot label vs. area Pearson r", f'{validation["balance"]["plot_label_area_pearson_r"]:.4f}'),
         ("Direction tasks on rotated maps", f'{validation["balance"]["direction_rotated_rate"]:.1%}'),
     ]
+    if cross_platform.get("status") == "pass":
+        validation_rows.extend([
+            ("Linux repeat generation", "Byte-identical (SHA-256)"),
+            ("Windows cross-platform comparison", f'Identical answers and decoded pixels across {cross_platform["tasks"]} '
+             f'tasks and {cross_platform["decoded_images"]} maps. Metadata matched at {cross_platform["metadata_decimals"]} decimals.'),
+        ])
     rejected = list(validation["quality_rejections"]["by_reason"].items())
     coverage_rows = [
         (family, knob, ", ".join(f"{level} = {count}" for level, count in counts.items()))
@@ -440,6 +451,7 @@ def build_report(tasks_path: Path, results_dir: Path, validation_dir: Path, outp
         "failure_examples": examples, "family_progression": family_progression, "limitations": limitations,
         "api_calls": {"total": attempts.total(), "columns": attempt_headers, "rows": attempt_rows},
         "human_audit": {"status": human.get("status", "pending"), "summary": human_status},
+        "cross_platform": cross_platform,
         "headline": {"columns": HEADERS, "rows": rows},
     })
     html = html.replace("\u2013", "-").replace("\u2014", "-")

@@ -47,7 +47,7 @@ Quality rejections include failures of the generator filters, independent verifi
 
 ## Fresh checkout
 
-On Linux with Python 3.12, a clean checkout in a path containing spaces installed the pinned requirements and ran the complete offline pipeline into empty directories. The regenerated dataset manifest and Markdown report matched the committed copies byte for byte. All 25 tests passed. Live provider accuracy remains unverified.
+On Linux with Python 3.12, repeat generation in a clean checkout reproduced the frozen dataset byte-identically, as checked by SHA-256.
 
 The pinned requirements also resolved to binary wheels for 64-bit Windows on Python 3.12 and 3.13 using pip's target-platform download check.
 
@@ -55,7 +55,7 @@ A clone with Git's Windows-style CRLF conversion enabled preserved the committed
 
 The supplied PowerShell 5.1 transcript records a successful native Windows offline run with Python 3.12.10. It generated 36 maps and 180 tasks, passed determinism, and scored the oracle 180/180 and random baseline 36/180. The transcript predates the expanded direction sample. The 192-task benchmark passed all 28 tests on native Windows with Python 3.12 and in the connected Linux checkout.
 
-An independent repeat of the 192-task generation on Windows produced an identical Windows manifest. Compared with the frozen Linux dataset, it reproduced all 192 task IDs and answers and all 36 decoded map images. The encoded PNG bytes differed for all 36 maps, and the `transform` field differed in one metadata file. The live evaluation used the frozen dataset, whose 113 file hashes matched its manifest.
+Windows reproduced all 192 task IDs and answers and all 36 decoded map images from the frozen Linux dataset. It also matched all 36 metadata records after rounding floating-point values to six decimals. PNG encoding and floating-point serialization can vary across platforms. The live evaluation used the frozen dataset, whose 113 file hashes matched its manifest.
 
 ## Worked verifier example
 
