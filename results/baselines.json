@@ -1,7 +1,7 @@
 {
   "blind": {
-    "reason": "No blind model with a configured provider key was selected.",
-    "status": "pending"
+    "model": "blind:claude-haiku-5-5",
+    "status": "complete"
   },
   "chance": {
     "expected_correct": 39.5417096775704,

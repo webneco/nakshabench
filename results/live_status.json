@@ -2,9 +2,12 @@
   "issues": [],
   "models": {
     "blind:claude-haiku-5-5": {
+      "failure_reasons": {},
       "mode": "blind",
       "provider": "anthropic",
-      "status": "not_run"
+      "scored": 192,
+      "status": "complete",
+      "total": 192
     },
     "claude-haiku-5-5": {
       "failure_reasons": {},
@@ -31,6 +34,6 @@
       "total": 192
     }
   },
-  "status": "partial",
+  "status": "complete",
   "tasks_sha256": "1334e7e3ad0a9f3a85c164c68afd41f3c1216e68b54500a82e017929a7059fda"
 }
