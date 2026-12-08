@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NakshaBench · a verifiable visual benchmark on Indian village land maps</title>
+<meta name="description" content="NakshaBench generates synthetic Indian village land maps, asks questions with geometry-verified answers, and measures where multimodal AI models fail. Innodata AI Hackathon 2026, Visual Task Factory.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232C6E63'/%3E%3Cpath d='M7 9l9-3 9 4v13l-9 3-9-4z' fill='none' stroke='%23F4EEDF' stroke-width='2'/%3E%3Cpath d='M16 6v20' stroke='%23F4EEDF' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#overview"><span class="logo" aria-hidden="true"></span>NakshaBench</a>
+  <nav aria-label="Main">
+    <a href="#overview" data-nav="overview">Overview</a>
+    <a href="#try" data-nav="try">Try a task</a>
+    <a href="#explore" data-nav="explore">Explore tasks</a>
+    <a href="report.html" target="_blank" rel="noopener">Full report</a>
+    <a href="#run" data-nav="run">Run it</a>
+    <a class="gh" href="https://github.com/webneco/nakshabench" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<!-- OVERVIEW -->
+<section id="overview" class="view">
+  <div class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Innodata AI Hackathon 2026 · Challenge 02 · Visual Task Factory</p>
+      <h1>Can AI read an Indian village land map?</h1>
+      <p class="lede">NakshaBench generates synthetic cadastral maps (naksha) from a single seed, asks questions whose answers are computed from the map geometry, never by an AI model, verifies every answer independently, and measures where multimodal models fail.</p>
+      <div class="cta">
+        <a class="btn primary" href="#try">Try a task yourself</a>
+        <a class="btn" href="#explore">Explore all 192 tasks</a>
+        <a class="btn" href="report.html" target="_blank" rel="noopener">Full report</a>
+        <a class="btn video-btn" id="videoBtn" href="#" target="_blank" rel="noopener" hidden>Demo video</a>
+      </div>
+    </div>
+    <figure class="hero-map">
+      <img src="maps/map-013.webp" alt="A generated village land map named Rangvesh, with plot numbers in Devanagari numerals, roads, blocks, a north arrow and a scale bar" width="1024" height="1024">
+      <figcaption>Rangvesh, one of 36 generated maps: 51 plots, Devanagari numerals.</figcaption>
+    </figure>
+  </div>
+
+  <div class="stats">
+    <div><b>192</b><span>verified tasks</span></div>
+    <div><b>36</b><span>generated maps</span></div>
+    <div><b>7</b><span>question types</span></div>
+    <div><b>5</b><span>difficulty knobs</span></div>
+    <div><b>192/192</b><span>answers confirmed by an independent verifier</span></div>
+  </div>
+
+  <h2>Results on 192 tasks</h2>
+  <p class="muted">Accuracy in percent. Each model sees the map image and the question. The blind baseline gets the question without the image and must guess.</p>
+  <div class="bars" role="table" aria-label="Accuracy by model">
+    <div class="bar-row" role="row"><span role="cell">Claude Opus 5.5</span><div class="bar"><i style="width:95.3%"></i></div><b role="cell">95.3</b></div>
+    <div class="bar-row" role="row"><span role="cell">Claude Sonnet 5.5</span><div class="bar"><i style="width:94.3%"></i></div><b role="cell">94.3</b></div>
+    <div class="bar-row" role="row"><span role="cell">Claude Haiku 5.5</span><div class="bar"><i style="width:74%"></i></div><b role="cell">74.0</b></div>
+    <div class="bar-row base" role="row"><span role="cell">Blind guess, no image</span><div class="bar"><i style="width:25%"></i></div><b role="cell">25.0</b></div>
+    <div class="bar-row base" role="row"><span role="cell">Random</span><div class="bar"><i style="width:18.2%"></i></div><b role="cell">18.2</b></div>
+    <div class="bar-row human" role="row"><span role="cell">Human audit, 30 tasks by eye</span><div class="bar"><i style="width:80%"></i></div><b role="cell">80.0</b></div>
+  </div>
+
+  <h2>What the benchmark found</h2>
+  <div class="cards three">
+    <article class="card hl">
+      <h3>Devanagari numerals are a weak spot</h3>
+      <p>Claude Haiku 5.5 scores <b>93.8%</b> with Latin numerals and <b>53.7%</b> with Devanagari numerals (95% CI for the gap: 28 to 51 points). Even Opus makes <b>8 of its 9 errors</b> on Devanagari maps.</p>
+      <a href="#explore?script=devanagari&amp;out=anywrong">See those tasks</a>
+    </article>
+    <article class="card">
+      <h3>The north arrow is not always up</h3>
+      <p>On rotated maps, Haiku answers as if the top of the page were north in <b>6 of 30</b> probes, Sonnet in 1, Opus in 0. Compass direction is the hardest question type for every model.</p>
+      <a href="#explore?fam=direction&amp;out=anywrong">See direction failures</a>
+    </article>
+    <article class="card">
+      <h3>The image really matters</h3>
+      <p>Without the image, the blind baseline gets <b>0 of 40</b> direction answers and <b>0 of 26</b> symbol lookups right, and otherwise only matches simple guessing baselines.</p>
+      <a href="#try">Try one yourself</a>
+    </article>
+  </div>
+
+  <h2>How it works</h2>
+  <ol class="flow">
+    <li><b>Seed</b><span>one master seed and a config file</span></li>
+    <li><b>Generate</b><span>Voronoi plots, road cuts, blocks, symbols, geometry in metres</span></li>
+    <li><b>Render</b><span>map image with bundled fonts, rotation and scan noise</span></li>
+    <li><b>Ask</b><span>7 question types with strict ambiguity rules</span></li>
+    <li class="hl"><b>Verify</b><span>independent verifier, render QA, mutation tests</span></li>
+    <li><b>Evaluate</b><span>Claude models against blind, random and majority baselines</span></li>
+    <li><b>Report</b><span>findings, failure gallery, validation evidence</span></li>
+  </ol>
+
+  <h2>Validation evidence</h2>
+  <div class="tiles">
+    <div><b>10,562 → 192</b><span>candidate questions narrowed to a balanced, verified set; 4,692 rejected as ambiguous or invalid</span></div>
+    <div><b>16/16</b><span>planted faults caught by mutation testing (10 data corruptions, 6 code bugs)</span></div>
+    <div><b>113</b><span>files regenerate byte-identical on Linux from the seed; same answers and pixels on Windows</span></div>
+    <div><b>39/40</b><span>tests pass, 1 skipped (needs git history); offline Docker selftest passes with no network</span></div>
+    <div><b>24/30</b><span>human audit by eye; Claude Opus answered every task the human missed correctly</span></div>
+    <div><b>0</b><span>AI models used to create or check any answer key</span></div>
+  </div>
+
+  <details class="limits">
+    <summary>Disclosed limitations</summary>
+    <ul>
+      <li>Adjacency answers cluster at 2 to 4, so blind guessing matches the 44% majority baseline for that question type.</li>
+      <li>Scale-length options always place the correct value in a middle rank (50% guessing floor), and the correct option can be inferred from the option ratios. The unlabelled middle tick on the scale bar also misled the human auditor.</li>
+      <li>One model provider (Anthropic) was evaluated; maps are synthetic, not real scans.</li>
+    </ul>
+  </details>
+</section>
+
+<!-- TRY -->
+<section id="try" class="view" hidden>
+  <div class="try-head">
+    <div>
+      <h1>Try a task</h1>
+      <p class="muted">Answer a real benchmark question. Your answer is checked against the verified key, and you can see what each Claude model answered.</p>
+    </div>
+    <div class="score" aria-live="polite"><b id="score">0 / 0</b><span>your score</span></div>
+  </div>
+  <div class="try-filters">
+    <label>Question type <select id="tryFam"></select></label>
+    <button class="btn" id="nextTask">Next task</button>
+  </div>
+  <div class="try-body">
+    <figure class="try-map">
+      <img id="tryImg" alt="" width="1024" height="1024">
+      <figcaption><a id="tryFull" href="#" target="_blank" rel="noopener">Open the map full size</a> <span id="tryMeta"></span></figcaption>
+    </figure>
+    <div class="try-panel">
+      <p class="tag" id="tryFamLabel"></p>
+      <h2 id="tryQ"></h2>
+      <form id="tryForm" autocomplete="off"></form>
+      <div id="tryResult" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPLORE -->
+<section id="explore" class="view" hidden>
+  <h1>Explore all 192 tasks</h1>
+  <p class="muted">Every task with its map, verified answer key and each model's answer. Filter by question type, difficulty and outcome.</p>
+  <div class="filters">
+    <label>Question type <select id="fFam"></select></label>
+    <label>Numerals <select id="fScript"><option value="">Any</option><option value="latin">Latin</option><option value="devanagari">Devanagari</option></select></label>
+    <label>Rotation <select id="fRot"><option value="">Any</option><option value="none">North up</option><option value="rotated">Rotated</option></select></label>
+    <label>Plot count <select id="fTier"><option value="">Any</option><option value="easy">Easy (8 to 15)</option><option value="medium">Medium (20 to 40)</option><option value="hard">Hard (50 to 80)</option></select></label>
+    <label>Outcome <select id="fOut">
+      <option value="">All tasks</option>
+      <option value="anywrong">Any model wrong</option>
+      <option value="opus">Opus wrong</option>
+      <option value="sonnet">Sonnet wrong</option>
+      <option value="haiku">Haiku wrong</option>
+      <option value="allright">All three right</option>
+      <option value="human">In the human audit</option>
+    </select></label>
+    <span class="count" id="fCount" aria-live="polite"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- RUN -->
+<section id="run" class="view" hidden>
+  <h1>Run it yourself</h1>
+  <p class="muted">The whole pipeline is reproducible from one seed. The offline selftest needs no API keys and no network.</p>
+  <h2>Docker (recommended)</h2>
+  <div class="code"><pre><code>git clone https://github.com/webneco/nakshabench.git
+cd nakshabench
+docker build -t nakshabench .
+docker run --rm --network none nakshabench</code></pre><button class="copy" type="button">Copy</button></div>
+  <p class="muted">The selftest regenerates all 36 maps and 192 tasks, checks 113 SHA-256 hashes, runs the independent verifier and render QA, runs mutation tests, scores mock models, rebuilds the report from recorded results and runs the test suite. It ends with <code>PASS selftest | 0 API calls</code>.</p>
+  <h2>Live model evaluation</h2>
+  <div class="code"><pre><code>docker run --rm -e ANTHROPIC_API_KEY nakshabench evaluate --models claude-haiku-5-5</code></pre><button class="copy" type="button">Copy</button></div>
+  <h2>Local Python (Windows PowerShell)</h2>
+  <div class="code"><pre><code>py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\nakshabench.exe all --models mock</code></pre><button class="copy" type="button">Copy</button></div>
+  <h2>Links</h2>
+  <ul class="links">
+    <li><a href="https://github.com/webneco/nakshabench" target="_blank" rel="noopener">Source code on GitHub</a></li>
+    <li><a href="report.html" target="_blank" rel="noopener">Full benchmark report</a></li>
+    <li><a href="https://github.com/webneco/nakshabench/blob/main/docs/TECHNICAL.md" target="_blank" rel="noopener">Technical explanation</a></li>
+    <li><a href="https://github.com/webneco/nakshabench/blob/main/docs/VALIDATION.md" target="_blank" rel="noopener">Validation evidence</a></li>
+    <li id="videoLi" hidden><a id="videoLink" href="#" target="_blank" rel="noopener">Demo video</a></li>
+  </ul>
+</section>
+</main>
+
+<dialog id="detail" aria-labelledby="dTitle">
+  <div class="d-inner">
+    <button class="close" type="button" aria-label="Close">Close</button>
+    <div class="d-body">
+      <figure class="d-map"><a id="dFull" href="#" target="_blank" rel="noopener"><img id="dImg" alt="" width="1024" height="1024"></a><figcaption id="dMapCap"></figcaption></figure>
+      <div class="d-text">
+        <p class="tag" id="dFam"></p>
+        <h2 id="dTitle"></h2>
+        <div id="dBody"></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<footer>
+  <p>NakshaBench by Aditya Vikram Singh, Webneco · Innodata AI Hackathon 2026 · Maps and village names are synthetic. · <a href="https://github.com/webneco/nakshabench" target="_blank" rel="noopener">github.com/webneco/nakshabench</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
